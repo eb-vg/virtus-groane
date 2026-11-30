@@ -697,7 +697,7 @@
                             </div>
                         </div>
 
-                        <div class="form-row">
+                        <div class="form-row" style="margin-bottom: 0;">
                             <div class="form-group">
                                 <label for="ref-email">Email per Ricevuta &amp; QR Code *</label>
                                 <input type="email" id="ref-email" required placeholder="tuaemail@esempio.com">
@@ -708,7 +708,7 @@
                             </div>
                         </div>
 
-                        <div class="form-group" style="margin-top: 0.5rem;">
+                        <div class="form-group" style="display: none; margin-top: 0.5rem;" aria-hidden="true">
                             <label for="ref-note">Eventuali fratelli/sorelle tesserati Virtus o note generali</label>
                             <input type="text" id="ref-note" placeholder="Es. Fratelli iscritti all'atletica giovanile, note sul tavolo, ecc.">
                         </div>
@@ -1193,7 +1193,8 @@
             const refNome = document.getElementById('ref-nome').value.trim();
             const refEmail = document.getElementById('ref-email').value.trim();
             const refTel = document.getElementById('ref-telefono').value.trim();
-            const refNote = document.getElementById('ref-note').value.trim();
+            const refNoteEl = document.getElementById('ref-note');
+            const refNote = refNoteEl ? refNoteEl.value.trim() : '';
 
             if (!refCognome || !refNome || !refEmail || !refTel) {
                 alert("Compila tutti i campi obbligatori del referente (Cognome, Nome, Email e Telefono).");
@@ -1279,7 +1280,8 @@
             const refNome = document.getElementById('ref-nome').value.trim();
             const refEmail = document.getElementById('ref-email').value.trim();
             const refTel = document.getElementById('ref-telefono').value.trim();
-            const refNote = document.getElementById('ref-note').value.trim();
+            const refNoteEl = document.getElementById('ref-note');
+            const refNote = refNoteEl ? refNoteEl.value.trim() : '';
             const honeypotVal = document.getElementById('company_website_url') ? document.getElementById('company_website_url').value.trim() : '';
             const elapsedSeconds = Math.round((Date.now() - formStartTime) / 1000);
 
