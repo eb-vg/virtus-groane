@@ -674,19 +674,6 @@
 
             <!-- WIZARD PRENOTAZIONE ONLINE -->
             <div id="booking-wizard-container">
-                <!-- BARRA SIMULATORE COMPILAZIONE PROVA (PER STAFF E COLLAUDO) -->
-                <div id="demo-simulation-bar" style="background: rgba(43, 122, 210, 0.15); border: 1px dashed var(--color-blue-light); border-radius: 8px; padding: 0.8rem 1.2rem; margin-bottom: 1.5rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.8rem;">
-                    <div style="font-size: 0.88rem; color: #93c5fd;">
-                        🧪 <strong>Simulatore Prova per Collaboratori:</strong> Seleziona uno scenario per precompilare il modulo in 1 click:
-                    </div>
-                    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-                        <button type="button" class="btn btn-secondary" onclick="simulaCompilazione('singola')" style="padding: 0.35rem 0.7rem; font-size: 0.8rem;">1 Persona Singola</button>
-                        <button type="button" class="btn btn-secondary" onclick="simulaCompilazione('coppia')" style="padding: 0.35rem 0.7rem; font-size: 0.8rem;">Coppia (2 Adulti)</button>
-                        <button type="button" class="btn btn-secondary" onclick="simulaCompilazione('famiglia3')" style="padding: 0.35rem 0.7rem; font-size: 0.8rem;">Famiglia 3 (1 Minore)</button>
-                        <button type="button" class="btn btn-secondary" onclick="simulaCompilazione('famiglia4')" style="padding: 0.35rem 0.7rem; font-size: 0.8rem;">Famiglia 4 (2 Minori)</button>
-                    </div>
-                </div>
-
                 <form id="christmas-booking-form" novalidate>
 
                     <!-- STEP 1: DATI DEL REFERENTE -->
@@ -775,7 +762,6 @@
                                     Procedi alla Conferma 🎄 &rarr;
                                 </button>
                                 <span style="font-size: 0.76rem; color: var(--text-secondary); text-align: right;">Riceverai subito un'email con il QR Code d'ingresso</span>
-                                <span style="font-size: 0.76rem; color: #ffd100; font-weight: 600;">🔒 Anteprima &bull; Test attivo per @virtusgroane.com</span>
                             </div>
                         </div>
                     </div>
@@ -1202,7 +1188,7 @@
             return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
         }
 
-        // Apertura modale di verifica (con controllo accesso di prova riservato al direttivo)
+        // Apertura modale di verifica e riepilogo prenotazione
         bookingForm.addEventListener('submit', (e) => {
             e.preventDefault();
 
@@ -1210,16 +1196,20 @@
             const refNome = document.getElementById('ref-nome').value.trim();
             const refEmail = document.getElementById('ref-email').value.trim();
             const refTel = document.getElementById('ref-telefono').value.trim();
+            const refNote = document.getElementById('ref-note').value.trim();
 
             if (!refCognome || !refNome || !refEmail || !refTel) {
-                alert("Compila tutti i campi obbligatori del referente (Nome, Cognome, Email e Telefono).");
+                alert("Compila tutti i campi obbligatori del referente (Cognome, Nome, Email e Telefono).");
                 return;
             }
 
-            // CONTROLLO ANTEPRIMA / COLLAUDO DIRETTIVO:
-            const isStaffDirettivo = refEmail.toLowerCase().endsWith('@virtusgroane.com');
-            if (!isStaffDirettivo) {
-                alert("🔒 Adesioni in fase di apertura!\n\nLe prenotazioni online per tutti i tesserati e famiglie apriranno ufficialmente a breve.\n\nIn questa fase di pre-lancio, l'invio di prova con emissione del QR Code è abilitato esclusivamente per gli indirizzi istituzionali del direttivo (@virtusgroane.com).");
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(refEmail)) {
+                alert("Inserisci un indirizzo email valido per ricevere il QR Code e la conferma di prenotazione.");
+                return;
+            }
+
+            if (participantsList.length > 8) {
+                alert("Per prenotazioni di gruppi superiori a 8 persone, ti invitiamo a contattare direttamente la segreteria societaria all'indirizzo info@virtusgroane.com.");
                 return;
             }
 
@@ -1240,13 +1230,10 @@
 
             // Costruzione riepilogo nel modale
             let html = `
-                <div style="background: rgba(43, 122, 210, 0.15); border: 1px solid #3b82f6; border-radius: 8px; padding: 0.8rem 1rem; margin-bottom: 1.2rem; color: #93c5fd; font-size: 0.88rem; line-height: 1.5;">
-                    🛠️ <strong>Modalità Collaudo Direttivo Attiva:</strong><br>
-                    Stai provando l'invio con l'account societario <strong>${escapeHtml(refEmail)}</strong>. Verrà emesso un <strong>Codice QR di Prova</strong> e inviata la relativa notifica di test alla tua email per consentire di provare la verifica da smartphone nell'Area Riservata!
-                </div>
                 <div style="margin-bottom: 1rem;">
                     <strong>Referente:</strong> ${escapeHtml(refCognome)} ${escapeHtml(refNome)}<br>
-                    <strong>Email di prova:</strong> ${escapeHtml(refEmail)} &bull; <strong>Telefono:</strong> ${escapeHtml(refTel)}
+                    <strong>Email:</strong> ${escapeHtml(refEmail)} &bull; <strong>Telefono:</strong> ${escapeHtml(refTel)}
+                    ${refNote ? `<br><strong>Note:</strong> ${escapeHtml(refNote)}` : ''}
                 </div>
                 <div style="font-weight: 600; color: white; margin-bottom: 0.5rem; border-top: 1px solid var(--border-color); padding-top: 0.8rem;">
                     Partecipanti Selezionati (${info.count}):
@@ -1278,7 +1265,7 @@
         btnCloseModal.addEventListener('click', () => confirmModal.style.display = 'none');
         btnCancelModal.addEventListener('click', () => confirmModal.style.display = 'none');
 
-        // Invio effettivo prenotazione
+        // Invio effettivo prenotazione al registro ufficiale
         btnConfirmSend.addEventListener('click', async () => {
             if (participantsList.length > 8) {
                 alert("Per prenotazioni di gruppi superiori a 8 persone, ti invitiamo a contattare direttamente la segreteria societaria all'indirizzo info@virtusgroane.com.");
@@ -1286,7 +1273,7 @@
             }
 
             btnConfirmSend.disabled = true;
-            btnConfirmSend.innerHTML = 'Invio in corso... ⏳';
+            btnConfirmSend.innerHTML = 'Registrazione in corso... ⏳';
 
             const refCognome = document.getElementById('ref-cognome').value.trim();
             const refNome = document.getElementById('ref-nome').value.trim();
@@ -1298,15 +1285,8 @@
 
             const info = calculateTotal();
 
-            // Codice univoco di prova per il collaudo direttivo
-            const randomSuffix = Math.floor(100 + Math.random() * 900);
-            let assignedCode = `VG-TEST-2026-${randomSuffix}`;
-            let qrUrl = `https://quickchart.io/qr?text=${encodeURIComponent(assignedCode)}&size=220&margin=2`;
-
             const payload = {
                 action: 'REGISTER_CHRISTMAS_BOOKING',
-                isTest: true,
-                testCode: assignedCode,
                 honeypot: honeypotVal,
                 formElapsedSeconds: elapsedSeconds,
                 referente: {
@@ -1314,51 +1294,54 @@
                     nome: refNome,
                     email: refEmail,
                     telefono: refTel,
-                    note: refNote ? `[TEST COLLAUDO DIRETTIVO] ${refNote}` : '[TEST COLLAUDO DIRETTIVO]',
+                    note: refNote,
                     settore: participantsList[0] ? participantsList[0].settore : 'Masters Atletica e Triathlon'
                 },
                 partecipanti: participantsList
             };
 
+            let assignedCode = '';
+            let qrUrl = '';
+
             try {
-                // Invio a Google Apps Script per spedire l'email reale con il QR Code all'indirizzo @virtusgroane.com
                 const response = await fetch(APPS_SCRIPT_URL, {
                     method: 'POST',
                     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                     body: JSON.stringify(payload)
                 });
 
-                if (response.ok) {
-                    try {
-                        const result = await response.json();
-                        if (result && (result.status === 'ERROR' || result.status === 'RATE_LIMITED' || result.status === 'SOLD_OUT')) {
-                            alert("Avviso di sicurezza: " + (result.message || "Impossibile completare la registrazione."));
-                            btnConfirmSend.disabled = false;
-                            btnConfirmSend.innerHTML = 'Procedi alla Conferma 🎄 &rarr;';
-                            return;
-                        }
-                        if (result && result.bookingCode) {
-                            assignedCode = result.bookingCode;
-                            if (result.qrUrl) qrUrl = result.qrUrl;
-                        }
-                    } catch (e) {
-                        // Risposta non JSON, mantieni codice generato
-                    }
+                if (!response.ok) {
+                    throw new Error("Risposta server non valida (" + response.status + ")");
                 }
+
+                const result = await response.json();
+                if (!result || result.status !== 'SUCCESS') {
+                    alert("Attenzione: " + ((result && result.message) || "Impossibile completare la registrazione. Riprova tra qualche istante."));
+                    btnConfirmSend.disabled = false;
+                    btnConfirmSend.innerHTML = 'Invia e Ricevi QR Code via Email 🚀';
+                    return;
+                }
+
+                assignedCode = result.bookingCode || 'VG-NAT-2026-OK';
+                qrUrl = result.qrUrl || `https://quickchart.io/qr?text=${encodeURIComponent(assignedCode)}&size=220&margin=2`;
             } catch (err) {
-                console.warn("Invio test Apps Script:", err);
+                console.error("Errore invio prenotazione Pizzata di Natale:", err);
+                alert("Impossibile completare la registrazione in questo momento: verifica la connessione internet e riprova.");
+                btnConfirmSend.disabled = false;
+                btnConfirmSend.innerHTML = 'Invia e Ricevi QR Code via Email 🚀';
+                return;
             }
 
-            // Mostra la schermata finale con ricevuta e QR Code
+            // Mostra la schermata finale con ricevuta ufficiale e QR Code
             confirmModal.style.display = 'none';
             bookingWizardContainer.style.display = 'none';
 
-            receiptBookingCode.innerHTML = `<span style="color: #60a5fa;">${assignedCode}</span> <br><small style="font-size: 0.85rem; color: #ffd100; font-weight: normal; font-family: var(--font-body);">[QR CODE DI PROVA &bull; COLLAUDO DIRETTIVO]</small>`;
+            receiptBookingCode.textContent = assignedCode;
             receiptQrImg.src = qrUrl;
             receiptTotalBadge.textContent = info.total.toFixed(2).replace('.', ',') + ' €';
             receiptEmailDisplay.textContent = refEmail;
             
-            const causaleStr = `[PROVA] Cena Natale 2026 - ${assignedCode} - ${refCognome} ${refNome}`;
+            const causaleStr = `Cena Natale 2026 - ${assignedCode} - ${refCognome} ${refNome}`;
             receiptCausaleText.textContent = causaleStr;
             btnCopyCausale.onclick = function() { copyToClipboard(causaleStr, this); };
 
@@ -1383,167 +1366,10 @@
             });
         };
 
-        window.simulaCompilazione = function(tipo) {
-            participantsList = [];
-            const refCognome = document.getElementById('ref-cognome');
-            const refNome = document.getElementById('ref-nome');
-            const refEmail = document.getElementById('ref-email');
-            const refNote = document.getElementById('ref-note');
-
-            if (tipo === 'singola') {
-                refCognome.value = "Bianchi";
-                refNome.value = "Marco";
-                refEmail.value = "emiliano.bina@virtusgroane.com";
-                refNote.value = "Test persona singola (Adulto con birra extra)";
-
-                participantsList.push({
-                    id: 'p_sim_1',
-                    cognome: "Bianchi",
-                    nome: "Marco",
-                    settore: "Masters Atletica e Triathlon",
-                    pizza: "Margherita",
-                    bevanda: "Birra",
-                    birraExtra: 1,
-                    dolce: "Pandoro",
-                    intolleranze: ""
-                });
-            } else if (tipo === 'coppia') {
-                refCognome.value = "Villa";
-                refNome.value = "Roberto";
-                refEmail.value = "emiliano.bina@virtusgroane.com";
-                refNote.value = "Test coppia (2 adulti)";
-
-                participantsList.push({
-                    id: 'p_sim_1',
-                    cognome: "Villa",
-                    nome: "Roberto",
-                    settore: "Mamme che Sport!",
-                    pizza: "Margherita",
-                    bevanda: "Birra",
-                    birraExtra: 0,
-                    dolce: "Pandoro",
-                    intolleranze: ""
-                });
-                participantsList.push({
-                    id: 'p_sim_2',
-                    cognome: "Galli",
-                    nome: "Elena",
-                    settore: "Mamme che Sport!",
-                    pizza: "Rossa",
-                    bevanda: "Acqua",
-                    birraExtra: 0,
-                    dolce: "Pandoro",
-                    intolleranze: ""
-                });
-            } else if (tipo === 'famiglia3') {
-                refCognome.value = "Ferrari";
-                refNome.value = "Andrea";
-                refEmail.value = "emiliano.bina@virtusgroane.com";
-                refNote.value = "Test famiglia da 3 (2 adulti + 1 minorenne: Matteo atleta giovanile)";
-
-                participantsList.push({
-                    id: 'p_sim_1',
-                    cognome: "Ferrari",
-                    nome: "Andrea",
-                    settore: "Ospiti Virtus",
-                    pizza: "Margherita",
-                    bevanda: "Birra",
-                    birraExtra: 0,
-                    dolce: "Panettone",
-                    intolleranze: ""
-                });
-                participantsList.push({
-                    id: 'p_sim_2',
-                    cognome: "Fontana",
-                    nome: "Silvia",
-                    settore: "Ospiti Virtus",
-                    pizza: "Margherita",
-                    bevanda: "Coca-Cola",
-                    birraExtra: 0,
-                    dolce: "Pandoro",
-                    intolleranze: ""
-                });
-                // Minorenne: NESSUNA BIRRA
-                participantsList.push({
-                    id: 'p_sim_3',
-                    cognome: "Ferrari",
-                    nome: "Matteo (Minorenne)",
-                    settore: "Atletica giovanile",
-                    pizza: "Rossa",
-                    bevanda: "Aranciata",
-                    birraExtra: 0,
-                    dolce: "Pandoro",
-                    intolleranze: ""
-                });
-            } else if (tipo === 'famiglia4') {
-                refCognome.value = "Conti";
-                refNome.value = "Stefano";
-                refEmail.value = "emiliano.bina@virtusgroane.com";
-                refNote.value = "Test famiglia da 4 (2 adulti + 2 minorenni, Sofia senza lattosio)";
-
-                participantsList.push({
-                    id: 'p_sim_1',
-                    cognome: "Conti",
-                    nome: "Stefano",
-                    settore: "Masters Atletica e Triathlon",
-                    pizza: "Margherita",
-                    bevanda: "Birra",
-                    birraExtra: 1,
-                    dolce: "Pandoro",
-                    intolleranze: ""
-                });
-                participantsList.push({
-                    id: 'p_sim_2',
-                    cognome: "Riva",
-                    nome: "Francesca",
-                    settore: "Mamme che Sport!",
-                    pizza: "Margherita",
-                    bevanda: "Acqua",
-                    birraExtra: 0,
-                    dolce: "Panettone",
-                    intolleranze: ""
-                });
-                // Minorenne 1: NESSUNA BIRRA
-                participantsList.push({
-                    id: 'p_sim_3',
-                    cognome: "Conti",
-                    nome: "Tommaso (Minorenne)",
-                    settore: "Atletica giovanile",
-                    pizza: "Margherita",
-                    bevanda: "Coca-Cola",
-                    birraExtra: 0,
-                    dolce: "Pandoro",
-                    intolleranze: ""
-                });
-                // Minorenne 2: NESSUNA BIRRA
-                participantsList.push({
-                    id: 'p_sim_4',
-                    cognome: "Conti",
-                    nome: "Sofia (Minorenne)",
-                    settore: "Atletica giovanile",
-                    pizza: "Rossa",
-                    bevanda: "Aranciata",
-                    birraExtra: 0,
-                    dolce: "Pandoro",
-                    intolleranze: "Intollerante al lattosio (no formaggio)"
-                });
-            }
-
-            renderParticipants();
-            updatePriceDisplay();
-        };
-
-        // Inizializzazione: primo partecipante di default o parametro simulazione
+        // Inizializzazione: primo partecipante di default
         document.addEventListener('DOMContentLoaded', () => {
-            const urlParams = new URLSearchParams(window.location.search);
-            const simParam = urlParams.get('simula') || urlParams.get('demo') || '';
-
-            if (simParam && ['singola', 'coppia', 'famiglia3', 'famiglia4'].includes(simParam)) {
-                simulaCompilazione(simParam);
-            } else {
-                participantsList.push(createParticipant('', '', 'Masters Atletica e Triathlon'));
-                renderParticipants();
-            }
+            participantsList.push(createParticipant('', '', 'Masters Atletica e Triathlon'));
+            renderParticipants();
         });
     </script>
 </body>

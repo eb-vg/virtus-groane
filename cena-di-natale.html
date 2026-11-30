@@ -1352,43 +1352,33 @@
             }, 3500);
         }
 
-        // Gestione QR Code o Codici di Prova per il Direttivo (@virtusgroane.com)
-        function handleTestQrCode(code) {
-            playBeep();
-            const existing = allOrders.find(o => o.bookingCode && o.bookingCode.toUpperCase() === code.toUpperCase());
-            if (existing) {
-                toggleCheckin(existing.bookingCode, true);
-                return;
+        // Verifica su server di un codice QR / prenotazione non ancora presente nella cache locale
+        async function checkinRemoteCode(code) {
+            try {
+                const response = await fetch(APPS_SCRIPT_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({
+                        action: 'CHECKIN_CHRISTMAS_ATTENDEE',
+                        userEmail: currentStaffUser.email,
+                        idToken: currentStaffUser.idToken || '',
+                        code: code,
+                        presente: true
+                    })
+                });
+                if (response.ok) {
+                    const res = await response.json();
+                    if (res && res.status === 'SUCCESS') {
+                        playBeep();
+                        showToast(`🎉 Check-in confermato: ${res.referente || code}!`);
+                        await loadDashboardData();
+                        return;
+                    }
+                }
+            } catch (err) {
+                console.warn("Errore verifica remota codice QR:", err);
             }
-
-            // Inserisce al volo una riga dimostrativa per il collaudo
-            const testOrder = {
-                rowNumber: allOrders.length + 2,
-                bookingCode: code,
-                cognome: "Collaudo Direttivo",
-                nome: (currentStaffUser && currentStaffUser.name) ? currentStaffUser.name : "Staff Virtus",
-                settore: "Staff Direttivo",
-                partecipantiCount: 2,
-                margherita: 1,
-                rossa: 1,
-                acqua: 1,
-                coca: 1,
-                aranciata: 0,
-                birre: 1,
-                pandoro: 1,
-                panettone: 1,
-                note: "QR Code di Prova Direttivo",
-                email: (currentStaffUser && currentStaffUser.email) ? currentStaffUser.email : "staff@virtusgroane.com",
-                quota: 34,
-                statoPagamento: "Collaudo",
-                presente: true,
-                checkinTime: new Date().toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })
-            };
-
-            allOrders.unshift(testOrder);
-            sessionStorage.setItem('vg_christmas_orders', JSON.stringify(allOrders));
-            recalculateAndRender();
-            showToast(`🎉 [TEST COLLAUDO] Check-in convalidato per ${code}!`);
+            showToast(`⚠️ Prenotazione non trovata per il codice: ${code}`);
         }
 
         // Check-in Manuale Rapido
@@ -1400,15 +1390,15 @@
                 (o.bookingCode && o.bookingCode.toUpperCase().includes(val)) ||
                 (o.cognome && o.cognome.toUpperCase().includes(val)) ||
                 (o.nome && o.nome.toUpperCase().includes(val)) ||
-                (o.partecipantiJson && o.partecipantiJson.toUpperCase().includes(val))
+                (o.partecipantiJson && o.partecipantiJson.toLowerCase().includes(val.toLowerCase()))
             );
 
             if (order) {
                 toggleCheckin(order.bookingCode, true);
                 manualCodeInput.value = '';
                 manualCodeInput.focus();
-            } else if (val.includes('TEST') || val.includes('VG-')) {
-                handleTestQrCode(val);
+            } else if (val.includes('VG-')) {
+                checkinRemoteCode(val);
                 manualCodeInput.value = '';
                 manualCodeInput.focus();
             } else {
@@ -1452,8 +1442,8 @@
                         } else {
                             showToast(`ℹ️ ${order.cognome} ${order.nome} è già stato registrato come presente.`);
                         }
-                    } else if (cleanCode.toUpperCase().includes('TEST') || cleanCode.toUpperCase().includes('VG-')) {
-                        handleTestQrCode(cleanCode);
+                    } else if (cleanCode.toUpperCase().includes('VG-')) {
+                        checkinRemoteCode(cleanCode);
                     } else {
                         showToast(`⚠️ QR Code non riconosciuto nel sistema: ${cleanCode}`);
                     }

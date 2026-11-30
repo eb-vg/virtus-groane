@@ -1266,13 +1266,13 @@
                                     btnSheet.style.display = 'inline-flex';
                                 }
                             }
-                            if (data.orders.length > 0) {
-                                rawOrders = data.orders;
-                                sessionStorage.setItem('vg_christmas_orders', JSON.stringify(rawOrders));
-                                loaded = true;
-                                document.getElementById('data-source-status').textContent = '● Dati Live dal Foglio Google';
-                                document.getElementById('data-source-status').style.color = '#2ecc71';
-                            }
+                            rawOrders = data.orders;
+                            sessionStorage.setItem('vg_christmas_orders', JSON.stringify(rawOrders));
+                            loaded = true;
+                            document.getElementById('data-source-status').textContent = rawOrders.length > 0
+                                ? '● Dati Live dal Foglio Google'
+                                : '● Foglio Google Collegato (0 iscritti)';
+                            document.getElementById('data-source-status').style.color = '#2ecc71';
                         }
                     }
                 } catch(err) {
@@ -1280,10 +1280,10 @@
                 }
             }
 
-            // Fallback su dati dimostrativi (solo per staff autenticato)
-            if (!loaded || rawOrders.length === 0) {
+            // Fallback su dati dimostrativi solo se il collegamento al foglio non è riuscito
+            if (!loaded) {
                 rawOrders = MOCK_ORDERS;
-                document.getElementById('data-source-status').textContent = '● Modalità Dimostrativa';
+                document.getElementById('data-source-status').textContent = '● Modalità Dimostrativa (Offline)';
                 document.getElementById('data-source-status').style.color = '#ffd100';
             }
 
@@ -1349,7 +1349,7 @@
 
                         // Crea tessere singole (retrocompatibilità per modalità 'cards')
                         allCoupons.push({
-                            id: `${bookingCode}-${pIdx + 1}-PIZZA`,
+                            id: `${bookingCode}-P${pIdx + 1}-PIZZA`,
                             bookingCode, referente, settore, categoria: 'PIZZA',
                             classe: pizza.toLowerCase().includes('rossa') ? 'pizza-rossa' : 'pizza-margherita',
                             tipo: pizza.toLowerCase().includes('rossa') ? 'PIZZA ROSSA' : 'PIZZA MARGHERITA',
@@ -1359,7 +1359,7 @@
                         });
 
                         allCoupons.push({
-                            id: `${bookingCode}-${pIdx + 1}-BEV`,
+                            id: `${bookingCode}-P${pIdx + 1}-BEV`,
                             bookingCode, referente, settore, categoria: 'BEVANDA',
                             classe: bevanda.toLowerCase().includes('birra') ? 'bevanda-birra' : (bevanda.toLowerCase().includes('coca') ? 'bevanda-coca' : (bevanda.toLowerCase().includes('aranciata') ? 'bevanda-aranciata' : 'bevanda-acqua')),
                             tipo: bevanda.toUpperCase(),
@@ -1368,8 +1368,22 @@
                             destinatario: pNomeCompleto, alert: '', progressivo: `${pIdx + 1}/${parsedPart.length}`
                         });
 
+                        if (birraExtra > 0 && !bevanda.toLowerCase().includes('birra')) {
+                            for (let b = 0; b < birraExtra; b++) {
+                                allCoupons.push({
+                                    id: `${bookingCode}-P${pIdx + 1}-BIRRA-${b + 1}`,
+                                    bookingCode, referente, settore, categoria: 'BEVANDA',
+                                    classe: 'bevanda-birra',
+                                    tipo: 'BIRRA ALLA SPINA',
+                                    subtitle: 'Birra Extra Spina (+4 €)',
+                                    icon: '🍺',
+                                    destinatario: pNomeCompleto, alert: '', progressivo: `${pIdx + 1}/${parsedPart.length}`
+                                });
+                            }
+                        }
+
                         allCoupons.push({
-                            id: `${bookingCode}-${pIdx + 1}-DOLCE`,
+                            id: `${bookingCode}-P${pIdx + 1}-DOLCE`,
                             bookingCode, referente, settore, categoria: 'DOLCE',
                             classe: dolce.toLowerCase().includes('panettone') ? 'dolce-panettone' : 'dolce-pandoro',
                             tipo: dolce.toUpperCase(),
@@ -1540,44 +1554,53 @@
             }
         }
 
-        // 6. Generatore Visual Bevanda (Birra / Bibita)
+        // 6. Generatore Visual Bevanda (Birra / Bibita + eventuali Birre Extra)
         function renderBevandaVisual(bevandaStr, extraBirre) {
             const bLower = bevandaStr.toLowerCase();
             const isBirra = bLower.includes('birra');
             const isCoca = bLower.includes('coca');
             const isAranciata = bLower.includes('aranciata');
+            const extraNum = parseInt(extraBirre, 10) || 0;
 
             if (isBirra) {
-                const totalBirre = 1 + (extraBirre || 0);
+                const totalBirre = 1 + extraNum;
                 return `
                     <div class="strip-food-visual">
                         <span style="font-size: 24px; line-height: 1;">🍺</span>
-                        ${extraBirre > 0 ? `<span class="badge-extra-beer">${totalBirre}x BIRRA</span>` : ''}
+                        ${extraNum > 0 ? `<span class="badge-extra-beer">${totalBirre}x BIRRA</span>` : ''}
                     </div>
                     <div class="strip-food-label" style="color: #b45309;">
-                        ${extraBirre > 0 ? `BIRRA SPINA (${totalBirre})` : 'BIRRA SPINA'}
+                        ${extraNum > 0 ? `BIRRA SPINA (${totalBirre})` : 'BIRRA SPINA'}
                     </div>
                 `;
-            } else if (isCoca) {
+            }
+
+            const extraBadgeHtml = extraNum > 0 ? `<span class="badge-extra-beer">+${extraNum}🍺 BIRRA</span>` : '';
+            const extraLabelSuffix = extraNum > 0 ? ` + ${extraNum} BIRRA` : '';
+
+            if (isCoca) {
                 return `
                     <div class="strip-food-visual">
                         <span style="font-size: 24px; line-height: 1;">🥤</span>
+                        ${extraBadgeHtml}
                     </div>
-                    <div class="strip-food-label" style="color: #0f172a;">COCA-COLA</div>
+                    <div class="strip-food-label" style="color: #0f172a;">COCA-COLA${extraLabelSuffix}</div>
                 `;
             } else if (isAranciata) {
                 return `
                     <div class="strip-food-visual">
                         <span style="font-size: 24px; line-height: 1;">🍊</span>
+                        ${extraBadgeHtml}
                     </div>
-                    <div class="strip-food-label" style="color: #c2410c;">ARANCIATA</div>
+                    <div class="strip-food-label" style="color: #c2410c;">ARANCIATA${extraLabelSuffix}</div>
                 `;
             } else {
                 return `
                     <div class="strip-food-visual">
                         <span style="font-size: 24px; line-height: 1;">💧</span>
+                        ${extraBadgeHtml}
                     </div>
-                    <div class="strip-food-label" style="color: #0284c7;">ACQUA</div>
+                    <div class="strip-food-label" style="color: #0284c7;">ACQUA${extraLabelSuffix}</div>
                 `;
             }
         }
@@ -1683,7 +1706,7 @@
                 // MODALITÀ TESSERE SINGOLE (MINI-CARD 4x7 = 28 per foglio)
                 const matchingCodes = new Set(filteredStrips.map(s => s.id));
                 const cardsToRender = allCoupons.filter(c => {
-                    const stripId = c.id.replace(/-(PIZZA|BEV|DOLCE)$/, '');
+                    const stripId = c.id.replace(/-(PIZZA|BEV|BIRRA-\d+|DOLCE)$/, '');
                     return matchingCodes.has(stripId);
                 });
 
