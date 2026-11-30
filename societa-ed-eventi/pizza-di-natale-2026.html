@@ -665,7 +665,7 @@
                     <div>
                         <h3 style="margin: 0 0 0.3rem 0; font-size: 1.15rem; color: white;">Birra &amp; Intolleranze</h3>
                         <p style="margin: 0; color: var(--text-secondary); font-size: 0.92rem;">
-                            &bull; <strong>Birra alla Spina aggiuntiva (+4 €)</strong> per chi la desidera (>18 anni).<br>
+                            &bull; <strong>Birra alla Spina (+4 € cad.)</strong> in alternativa alla bibita (1 o 2 birre, &gt;18 anni).<br>
                             &bull; Opzioni dedicate per <strong>celiaci (senza glutine)</strong> o intolleranze da segnalare nel modulo.
                         </p>
                     </div>
@@ -749,7 +749,7 @@
                         <div class="price-summary-details">
                             <h3 class="price-summary-title">Riepilogo Quota di Iscrizione</h3>
                             <p class="price-summary-breakdown" id="price-breakdown-text">
-                                1 partecipante &times; 15,00 € = 15,00 € &bull; 0 birre extra
+                                1 partecipante &times; 15,00 € = 15,00 € &bull; 0 birre alla spina
                             </p>
                         </div>
                         <div class="price-summary-actions">
@@ -968,10 +968,19 @@
                 settore: defaultSettore,
                 pizza: 'Margherita',
                 bevanda: 'Acqua',
+                birre: 0,
                 birraExtra: 0,
                 dolce: 'Pandoro',
                 intolleranze: ''
             };
+        }
+
+        function getParticipantBeers(p) {
+            if (!p) return 0;
+            const bev = (p.bevanda || '').toLowerCase();
+            if (bev === '2 birre') return 2;
+            if (bev === '1 birra' || bev === 'birra') return 1;
+            return 0;
         }
 
         // Renderizza tutte le schede partecipanti
@@ -1033,15 +1042,16 @@
                         </div>
                     </div>
 
-                    <!-- SCELTA BEVANDA INCLUSA -->
+                    <!-- SCELTA BEVANDA (UNICA SELEZIONE MUTUAMENTE ESCLUSIVA) -->
                     <div class="form-group" style="margin-top: 1rem;">
-                        <label>Scelta Bevanda Inclusa nel Menù</label>
+                        <label>Scelta Bevanda (Bibita inclusa oppure Birra alla Spina per maggiori di 18 anni)</label>
                         <div class="choice-grid">
                             <div class="choice-option">
                                 <input type="radio" name="bevanda_${p.id}" id="bev_acqua_${p.id}" value="Acqua" ${p.bevanda === 'Acqua' ? 'checked' : ''} onchange="updateParticipantField('${p.id}', 'bevanda', 'Acqua')">
                                 <label for="bev_acqua_${p.id}" class="choice-label">
                                     <span class="choice-icon">💧</span>
                                     <span class="choice-text">Acqua</span>
+                                    <span class="choice-badge" style="color: var(--text-muted);">Inclusa quota</span>
                                 </label>
                             </div>
                             <div class="choice-option">
@@ -1049,6 +1059,7 @@
                                 <label for="bev_coca_${p.id}" class="choice-label">
                                     <span class="choice-icon">🥤</span>
                                     <span class="choice-text">Coca-Cola</span>
+                                    <span class="choice-badge" style="color: var(--text-muted);">Inclusa quota</span>
                                 </label>
                             </div>
                             <div class="choice-option">
@@ -1056,36 +1067,22 @@
                                 <label for="bev_aranciata_${p.id}" class="choice-label">
                                     <span class="choice-icon">🍊</span>
                                     <span class="choice-text">Aranciata</span>
-                                </label>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- BIRRA ALLA SPINA AGGIUNTIVA -->
-                    <div class="form-group" style="margin-top: 1rem;">
-                        <label>Birra alla Spina Aggiuntiva (Facoltativa, +4 € cad. - per i maggiori di 18 anni)</label>
-                        <div class="choice-grid">
-                            <div class="choice-option">
-                                <input type="radio" name="birra_${p.id}" id="birra_0_${p.id}" value="0" ${(!p.birraExtra || p.birraExtra === 0) ? 'checked' : ''} onchange="updateParticipantField('${p.id}', 'birraExtra', 0)">
-                                <label for="birra_0_${p.id}" class="choice-label">
-                                    <span class="choice-icon">🚫</span>
-                                    <span class="choice-text">Nessuna birra</span>
                                     <span class="choice-badge" style="color: var(--text-muted);">Inclusa quota</span>
                                 </label>
                             </div>
                             <div class="choice-option">
-                                <input type="radio" name="birra_${p.id}" id="birra_1_${p.id}" value="1" ${p.birraExtra === 1 ? 'checked' : ''} onchange="updateParticipantField('${p.id}', 'birraExtra', 1)">
-                                <label for="birra_1_${p.id}" class="choice-label">
+                                <input type="radio" name="bevanda_${p.id}" id="bev_birra1_${p.id}" value="1 Birra" ${p.bevanda === '1 Birra' ? 'checked' : ''} onchange="updateParticipantField('${p.id}', 'bevanda', '1 Birra')">
+                                <label for="bev_birra1_${p.id}" class="choice-label">
                                     <span class="choice-icon">🍺</span>
-                                    <span class="choice-text">1 Birra Spina</span>
+                                    <span class="choice-text">1 Birra</span>
                                     <span class="choice-badge">+4 € (&gt;18 anni)</span>
                                 </label>
                             </div>
                             <div class="choice-option">
-                                <input type="radio" name="birra_${p.id}" id="birra_2_${p.id}" value="2" ${p.birraExtra === 2 ? 'checked' : ''} onchange="updateParticipantField('${p.id}', 'birraExtra', 2)">
-                                <label for="birra_2_${p.id}" class="choice-label">
+                                <input type="radio" name="bevanda_${p.id}" id="bev_birra2_${p.id}" value="2 Birre" ${p.bevanda === '2 Birre' ? 'checked' : ''} onchange="updateParticipantField('${p.id}', 'bevanda', '2 Birre')">
+                                <label for="bev_birra2_${p.id}" class="choice-label">
                                     <span class="choice-icon">🍻</span>
-                                    <span class="choice-text">2 Birre Spina</span>
+                                    <span class="choice-text">2 Birre</span>
                                     <span class="choice-badge">+8 € (&gt;18 anni)</span>
                                 </label>
                             </div>
@@ -1129,11 +1126,11 @@
         window.updateParticipantField = function(id, field, value) {
             const p = participantsList.find(item => item.id === id);
             if (p) {
-                if (field === 'birraExtra') {
-                    p[field] = parseInt(value, 10) || 0;
+                p[field] = value;
+                if (field === 'bevanda') {
+                    p.birre = getParticipantBeers(p);
+                    p.birraExtra = 0;
                     updatePriceDisplay();
-                } else {
-                    p[field] = value;
                 }
             }
         };
@@ -1157,7 +1154,7 @@
             const count = participantsList.length;
             let beers = 0;
             participantsList.forEach(p => {
-                beers += (parseInt(p.birraExtra, 10) || 0);
+                beers += getParticipantBeers(p);
             });
             const total = (count * 15) + (beers * 4);
             return {
@@ -1169,14 +1166,14 @@
 
         function updatePriceDisplay() {
             const info = calculateTotal();
-            const quotaPersone = (info.count * 15).toFixed(2);
-            const extraBirre = (info.beers * 4).toFixed(2);
+            const quotaPersone = (info.count * 15).toFixed(2).replace('.', ',');
+            const costoBirre = (info.beers * 4).toFixed(2).replace('.', ',');
 
             let txt = `${info.count} ${info.count === 1 ? 'partecipante' : 'partecipanti'} &times; 15,00 € = ${quotaPersone} €`;
             if (info.beers > 0) {
-                txt += ` &bull; ${info.beers} ${info.beers === 1 ? 'birra extra' : 'birre extra'} (+${extraBirre} €)`;
+                txt += ` &bull; ${info.beers} ${info.beers === 1 ? 'birra alla spina' : 'birre alla spina'} (+${costoBirre} €)`;
             } else {
-                txt += ` &bull; 0 birre extra`;
+                txt += ` &bull; 0 birre alla spina`;
             }
 
             priceBreakdownText.innerHTML = txt;
@@ -1243,12 +1240,15 @@
 
             participantsList.forEach((p, idx) => {
                 const pNomeCompleto = `${(p.cognome || '').trim()} ${(p.nome || '').trim()}`.trim() || `Partecipante #${idx + 1}`;
-                const extraBirraText = (p.birraExtra && p.birraExtra > 0) ? ` &bull; 🍺 +${p.birraExtra} Birra${p.birraExtra > 1 ? 'e' : ''} Spina (+${p.birraExtra * 4} €)` : '';
+                const nBirre = getParticipantBeers(p);
+                const bevandaLabel = nBirre === 2
+                    ? '🍻 Bevanda: 2 Birre (+8 €)'
+                    : (nBirre === 1 ? '🍺 Bevanda: 1 Birra (+4 €)' : `🥤 Bevanda: ${escapeHtml(p.bevanda)}`);
                 html += `
                     <li style="margin-bottom: 0.4rem;">
                         <strong>${escapeHtml(pNomeCompleto)}</strong> &bull; Tavolo: <em>${escapeHtml(p.settore)}</em><br>
                         <span style="font-size: 0.88rem; color: var(--text-secondary);">
-                            🍕 Pizza: ${p.pizza} &bull; 🥤 Bevanda: ${p.bevanda}${extraBirraText} &bull; 🍰 Dolce: ${p.dolce}
+                            🍕 Pizza: ${p.pizza} &bull; ${bevandaLabel} &bull; 🍰 Dolce: ${p.dolce}
                             ${p.intolleranze ? `<br><strong style="color: #f87171;">⚠️ Intolleranze: ${escapeHtml(p.intolleranze)}</strong>` : ''}
                         </span>
                     </li>

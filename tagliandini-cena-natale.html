@@ -1041,7 +1041,7 @@
                 panettone: 0,
                 tavolo: "Tavolo 2",
                 partecipantiJson: JSON.stringify([
-                    { cognome: "Bianchi", nome: "Marco", pizza: "Margherita", bevanda: "Birra", birraExtra: 1, dolce: "Pandoro", intolleranze: "" }
+                    { cognome: "Bianchi", nome: "Marco", pizza: "Margherita", bevanda: "2 Birre", birre: 2, dolce: "Pandoro", intolleranze: "" }
                 ])
             },
             {
@@ -1059,7 +1059,7 @@
                 panettone: 1,
                 tavolo: "Tavolo 1",
                 partecipantiJson: JSON.stringify([
-                    { cognome: "Colombo", nome: "Laura", pizza: "Margherita", bevanda: "Coca-Cola", birraExtra: 0, dolce: "Panettone", intolleranze: "Celiaca (pizza gluten-free)" }
+                    { cognome: "Colombo", nome: "Laura", pizza: "Margherita", bevanda: "Coca-Cola", birre: 0, dolce: "Panettone", intolleranze: "Celiaca (pizza gluten-free)" }
                 ])
             },
             {
@@ -1077,8 +1077,8 @@
                 panettone: 0,
                 tavolo: "Tavolo 3",
                 partecipantiJson: JSON.stringify([
-                    { cognome: "Villa", nome: "Roberto", pizza: "Margherita", bevanda: "Birra", birraExtra: 0, dolce: "Pandoro", intolleranze: "" },
-                    { cognome: "Galli", nome: "Elena", pizza: "Rossa", bevanda: "Acqua", birraExtra: 0, dolce: "Pandoro", intolleranze: "" }
+                    { cognome: "Villa", nome: "Roberto", pizza: "Margherita", bevanda: "1 Birra", birre: 1, dolce: "Pandoro", intolleranze: "" },
+                    { cognome: "Galli", nome: "Elena", pizza: "Rossa", bevanda: "Acqua", birre: 0, dolce: "Pandoro", intolleranze: "" }
                 ])
             },
             {
@@ -1096,9 +1096,9 @@
                 panettone: 1,
                 tavolo: "Tavolo 4",
                 partecipantiJson: JSON.stringify([
-                    { cognome: "Ferrari", nome: "Andrea", pizza: "Margherita", bevanda: "Birra", birraExtra: 0, dolce: "Panettone", intolleranze: "" },
-                    { cognome: "Fontana", nome: "Silvia", pizza: "Margherita", bevanda: "Coca-Cola", birraExtra: 0, dolce: "Pandoro", intolleranze: "" },
-                    { cognome: "Ferrari", nome: "Matteo", pizza: "Rossa", bevanda: "Aranciata", birraExtra: 0, dolce: "Pandoro", intolleranze: "" }
+                    { cognome: "Ferrari", nome: "Andrea", pizza: "Margherita", bevanda: "1 Birra", birre: 1, dolce: "Panettone", intolleranze: "" },
+                    { cognome: "Fontana", nome: "Silvia", pizza: "Margherita", bevanda: "Coca-Cola", birre: 0, dolce: "Pandoro", intolleranze: "" },
+                    { cognome: "Ferrari", nome: "Matteo", pizza: "Rossa", bevanda: "Aranciata", birre: 0, dolce: "Pandoro", intolleranze: "" }
                 ])
             },
             {
@@ -1116,10 +1116,10 @@
                 panettone: 1,
                 tavolo: "Tavolo 5",
                 partecipantiJson: JSON.stringify([
-                    { cognome: "Conti", nome: "Stefano", pizza: "Margherita", bevanda: "Birra", birraExtra: 1, dolce: "Pandoro", intolleranze: "" },
-                    { cognome: "Riva", nome: "Francesca", pizza: "Margherita", bevanda: "Acqua", birraExtra: 0, dolce: "Panettone", intolleranze: "" },
-                    { cognome: "Conti", nome: "Tommaso", pizza: "Margherita", bevanda: "Coca-Cola", birraExtra: 0, dolce: "Pandoro", intolleranze: "" },
-                    { cognome: "Conti", nome: "Sofia", pizza: "Rossa", bevanda: "Aranciata", birraExtra: 0, dolce: "Pandoro", intolleranze: "Intollerante al lattosio (no formaggio)" }
+                    { cognome: "Conti", nome: "Stefano", pizza: "Margherita", bevanda: "2 Birre", birre: 2, dolce: "Pandoro", intolleranze: "" },
+                    { cognome: "Riva", nome: "Francesca", pizza: "Margherita", bevanda: "Acqua", birre: 0, dolce: "Panettone", intolleranze: "" },
+                    { cognome: "Conti", nome: "Tommaso", pizza: "Margherita", bevanda: "Coca-Cola", birre: 0, dolce: "Pandoro", intolleranze: "" },
+                    { cognome: "Conti", nome: "Sofia", pizza: "Rossa", bevanda: "Aranciata", birre: 0, dolce: "Pandoro", intolleranze: "Intollerante al lattosio (no formaggio)" }
                 ])
             }
         ];
@@ -1291,6 +1291,34 @@
             applyFilters();
         }
 
+        function normalizzaBevandaStrip(p) {
+            const rawBev = (p && p.bevanda ? String(p.bevanda) : 'Acqua').trim();
+            const bLow = rawBev.toLowerCase();
+            const explicitBirre = parseInt(p && p.birre, 10);
+            const extraBirre = parseInt(p && (p.birraExtra || p.birreExtra || 0), 10) || 0;
+
+            if (!isNaN(explicitBirre) && explicitBirre > 0) {
+                return { tipo: 'birra', birre: explicitBirre, isBirra: true, label: explicitBirre === 2 ? '2 Birre' : '1 Birra' };
+            }
+            if (bLow.includes('2 birr')) {
+                return { tipo: 'birra', birre: 2, isBirra: true, label: '2 Birre' };
+            }
+            if (bLow.includes('birr')) {
+                const tot = 1 + extraBirre;
+                return { tipo: 'birra', birre: tot, isBirra: true, label: tot === 2 ? '2 Birre' : '1 Birra' };
+            }
+            if (extraBirre > 0 && bLow === 'acqua') {
+                return { tipo: 'birra', birre: extraBirre, isBirra: true, label: extraBirre === 2 ? '2 Birre' : '1 Birra' };
+            }
+            if (bLow.includes('coca')) {
+                return { tipo: 'coca', birre: 0, isBirra: false, label: 'Coca-Cola' };
+            }
+            if (bLow.includes('aranciata')) {
+                return { tipo: 'aranciata', birre: 0, isBirra: false, label: 'Aranciata' };
+            }
+            return { tipo: 'acqua', birre: 0, isBirra: false, label: 'Acqua' };
+        }
+
         // 2. Costruzione Strisce Partecipanti e Tagliandini Singoli
         function costruisciStrisceETagliandini() {
             allStrips = [];
@@ -1324,10 +1352,9 @@
                         const pNomeSolo = (p.nome || '').trim();
                         const pNomeCompleto = (pCognome ? (pCognome + ' ' + pNomeSolo) : pNomeSolo) || ('Partecipante ' + (pIdx + 1));
                         const pizza = (p.pizza || 'Margherita').trim();
-                        const bevanda = (p.bevanda || 'Acqua').trim();
+                        const bevInfo = normalizzaBevandaStrip(p);
                         const dolce = (p.dolce || 'Pandoro').trim();
                         const intoll = (p.intolleranze || '').trim();
-                        const birraExtra = parseInt(p.birraExtra || p.birreExtra || 0, 10);
 
                         // Crea la STRISCIA per persona (Formato Ufficiale 2025/2026)
                         allStrips.push({
@@ -1340,8 +1367,10 @@
                             nome: pNomeSolo,
                             nominativoCompleto: pNomeCompleto,
                             pizza: pizza,
-                            bevanda: bevanda,
-                            birraExtra: birraExtra,
+                            bevanda: bevInfo.label,
+                            isBirra: bevInfo.isBirra,
+                            birreCount: bevInfo.birre,
+                            birraExtra: 0,
                             dolce: dolce,
                             intolleranze: intoll,
                             progressivoGruppo: `${pIdx + 1}/${parsedPart.length}`
@@ -1358,28 +1387,28 @@
                             destinatario: pNomeCompleto, alert: intoll, progressivo: `${pIdx + 1}/${parsedPart.length}`
                         });
 
-                        allCoupons.push({
-                            id: `${bookingCode}-P${pIdx + 1}-BEV`,
-                            bookingCode, referente, settore, categoria: 'BEVANDA',
-                            classe: bevanda.toLowerCase().includes('birra') ? 'bevanda-birra' : (bevanda.toLowerCase().includes('coca') ? 'bevanda-coca' : (bevanda.toLowerCase().includes('aranciata') ? 'bevanda-aranciata' : 'bevanda-acqua')),
-                            tipo: bevanda.toUpperCase(),
-                            subtitle: bevanda.toLowerCase().includes('birra') ? (birraExtra > 0 ? `Spina + ${birraExtra} Extra` : 'Spina Media') : 'Inclusa nel Menù',
-                            icon: bevanda.toLowerCase().includes('birra') ? '🍺' : (bevanda.toLowerCase().includes('aranciata') ? '🍊' : (bevanda.toLowerCase().includes('coca') ? '🥤' : '💧')),
-                            destinatario: pNomeCompleto, alert: '', progressivo: `${pIdx + 1}/${parsedPart.length}`
-                        });
-
-                        if (birraExtra > 0 && !bevanda.toLowerCase().includes('birra')) {
-                            for (let b = 0; b < birraExtra; b++) {
+                        if (bevInfo.isBirra) {
+                            for (let b = 0; b < bevInfo.birre; b++) {
                                 allCoupons.push({
                                     id: `${bookingCode}-P${pIdx + 1}-BIRRA-${b + 1}`,
                                     bookingCode, referente, settore, categoria: 'BEVANDA',
                                     classe: 'bevanda-birra',
                                     tipo: 'BIRRA ALLA SPINA',
-                                    subtitle: 'Birra Extra Spina (+4 €)',
+                                    subtitle: bevInfo.birre > 1 ? `Birra Spina (${b + 1}/${bevInfo.birre})` : 'Spina Media',
                                     icon: '🍺',
                                     destinatario: pNomeCompleto, alert: '', progressivo: `${pIdx + 1}/${parsedPart.length}`
                                 });
                             }
+                        } else {
+                            allCoupons.push({
+                                id: `${bookingCode}-P${pIdx + 1}-BEV`,
+                                bookingCode, referente, settore, categoria: 'BEVANDA',
+                                classe: bevInfo.tipo === 'coca' ? 'bevanda-coca' : (bevInfo.tipo === 'aranciata' ? 'bevanda-aranciata' : 'bevanda-acqua'),
+                                tipo: bevInfo.label.toUpperCase(),
+                                subtitle: 'Inclusa nel Menù',
+                                icon: bevInfo.tipo === 'aranciata' ? '🍊' : (bevInfo.tipo === 'coca' ? '🥤' : '💧'),
+                                destinatario: pNomeCompleto, alert: '', progressivo: `${pIdx + 1}/${parsedPart.length}`
+                            });
                         }
 
                         allCoupons.push({
@@ -1396,7 +1425,6 @@
                     // Fallback se partecipantiJson non presente
                     const numPart = parseInt(ord.margherita || 0, 10) + parseInt(ord.rossa || 0, 10) || 1;
                     const marg = parseInt(ord.margherita || 0, 10);
-                    const acq = parseInt(ord.acqua || 0, 10);
                     const coc = parseInt(ord.coca || 0, 10);
                     const ara = parseInt(ord.aranciata || 0, 10);
                     const bir = parseInt(ord.birre || 0, 10);
@@ -1405,9 +1433,17 @@
                     for (let i = 0; i < numPart; i++) {
                         const pPizza = i < marg ? 'Margherita' : 'Rossa';
                         let pBev = 'Acqua';
-                        if (i < bir) pBev = 'Birra';
-                        else if (i < bir + coc) pBev = 'Coca-Cola';
-                        else if (i < bir + coc + ara) pBev = 'Aranciata';
+                        let pIsBirra = false;
+                        let pBirreCount = 0;
+                        if (i < bir) {
+                            pBev = '1 Birra';
+                            pIsBirra = true;
+                            pBirreCount = 1;
+                        } else if (i < bir + coc) {
+                            pBev = 'Coca-Cola';
+                        } else if (i < bir + coc + ara) {
+                            pBev = 'Aranciata';
+                        }
 
                         const pDolce = i < pan ? 'Pandoro' : 'Panettone';
 
@@ -1422,6 +1458,8 @@
                             nominativoCompleto: `${referente} (${i + 1})`,
                             pizza: pPizza,
                             bevanda: pBev,
+                            isBirra: pIsBirra,
+                            birreCount: pBirreCount,
                             birraExtra: 0,
                             dolce: pDolce,
                             intolleranze: ord.note || '',
@@ -1443,9 +1481,9 @@
                 } else if (currentCategory === 'PIZZA_ROSSA') {
                     if (!s.pizza.toLowerCase().includes('rossa')) return false;
                 } else if (currentCategory === 'BEVANDA_BIRRA') {
-                    if (!s.bevanda.toLowerCase().includes('birra') && s.birraExtra <= 0) return false;
+                    if (!s.isBirra && !s.bevanda.toLowerCase().includes('birr')) return false;
                 } else if (currentCategory === 'BEVANDA_BIBITA') {
-                    if (s.bevanda.toLowerCase().includes('birra')) return false;
+                    if (s.isBirra || s.bevanda.toLowerCase().includes('birr')) return false;
                 } else if (currentCategory === 'DOLCE_PANDORO') {
                     if (!s.dolce.toLowerCase().includes('pandoro')) return false;
                 } else if (currentCategory === 'DOLCE_PANETTONE') {
@@ -1491,9 +1529,11 @@
             let birreCount = 0;
             let bibiteCount = 0;
             filteredStrips.forEach(s => {
-                if (s.bevanda.toLowerCase().includes('birra')) birreCount++;
-                else bibiteCount++;
-                if (s.birraExtra > 0) birreCount += s.birraExtra;
+                if (s.isBirra || s.bevanda.toLowerCase().includes('birr')) {
+                    birreCount += (s.birreCount || (s.bevanda.toLowerCase().includes('2 birr') ? 2 : 1));
+                } else {
+                    bibiteCount++;
+                }
             });
 
             const pandCount = filteredStrips.filter(s => s.dolce.toLowerCase().includes('pandoro')).length;
@@ -1554,53 +1594,46 @@
             }
         }
 
-        // 6. Generatore Visual Bevanda (Birra / Bibita + eventuali Birre Extra)
-        function renderBevandaVisual(bevandaStr, extraBirre) {
-            const bLower = bevandaStr.toLowerCase();
-            const isBirra = bLower.includes('birra');
+        // 6. Generatore Visual Bevanda (Acqua | Coca-Cola | Aranciata | 1 Birra | 2 Birre)
+        function renderBevandaVisual(bevandaStr, birreCount) {
+            const bLower = (bevandaStr || '').toLowerCase();
+            const isBirra = bLower.includes('birr') || (parseInt(birreCount, 10) > 0);
             const isCoca = bLower.includes('coca');
             const isAranciata = bLower.includes('aranciata');
-            const extraNum = parseInt(extraBirre, 10) || 0;
 
             if (isBirra) {
-                const totalBirre = 1 + extraNum;
+                const totalBirre = parseInt(birreCount, 10) || (bLower.includes('2 birr') ? 2 : 1);
                 return `
                     <div class="strip-food-visual">
-                        <span style="font-size: 24px; line-height: 1;">🍺</span>
-                        ${extraNum > 0 ? `<span class="badge-extra-beer">${totalBirre}x BIRRA</span>` : ''}
+                        <span style="font-size: 24px; line-height: 1;">${totalBirre >= 2 ? '🍻' : '🍺'}</span>
+                        ${totalBirre >= 2 ? `<span class="badge-extra-beer">${totalBirre}x BIRRE</span>` : ''}
                     </div>
                     <div class="strip-food-label" style="color: #b45309;">
-                        ${extraNum > 0 ? `BIRRA SPINA (${totalBirre})` : 'BIRRA SPINA'}
+                        ${totalBirre >= 2 ? `${totalBirre} BIRRE SPINA` : '1 BIRRA SPINA'}
                     </div>
                 `;
             }
-
-            const extraBadgeHtml = extraNum > 0 ? `<span class="badge-extra-beer">+${extraNum}🍺 BIRRA</span>` : '';
-            const extraLabelSuffix = extraNum > 0 ? ` + ${extraNum} BIRRA` : '';
 
             if (isCoca) {
                 return `
                     <div class="strip-food-visual">
                         <span style="font-size: 24px; line-height: 1;">🥤</span>
-                        ${extraBadgeHtml}
                     </div>
-                    <div class="strip-food-label" style="color: #0f172a;">COCA-COLA${extraLabelSuffix}</div>
+                    <div class="strip-food-label" style="color: #0f172a;">COCA-COLA</div>
                 `;
             } else if (isAranciata) {
                 return `
                     <div class="strip-food-visual">
                         <span style="font-size: 24px; line-height: 1;">🍊</span>
-                        ${extraBadgeHtml}
                     </div>
-                    <div class="strip-food-label" style="color: #c2410c;">ARANCIATA${extraLabelSuffix}</div>
+                    <div class="strip-food-label" style="color: #c2410c;">ARANCIATA</div>
                 `;
             } else {
                 return `
                     <div class="strip-food-visual">
                         <span style="font-size: 24px; line-height: 1;">💧</span>
-                        ${extraBadgeHtml}
                     </div>
-                    <div class="strip-food-label" style="color: #0284c7;">ACQUA${extraLabelSuffix}</div>
+                    <div class="strip-food-label" style="color: #0284c7;">ACQUA</div>
                 `;
             }
         }
@@ -1649,7 +1682,7 @@
 
                     <!-- Colonna 3: Bevanda (Birra 🍺 / Bibita 🥤) -->
                     <td class="strip-col-food">
-                        ${renderBevandaVisual(s.bevanda, s.birraExtra)}
+                        ${renderBevandaVisual(s.bevanda, s.birreCount)}
                     </td>
 
                     <!-- Colonna 4: Dolce (Pandoro ⭐ / Panettone 🍞) -->

@@ -829,11 +829,11 @@
                 panettone: 0,
                 note: "",
                 email: "marco.bianchi@esempio.com",
-                quota: 19,
+                quota: 23,
                 statoPagamento: "In attesa di pagamento",
                 presente: false,
                 checkinTime: "",
-                partecipantiJson: JSON.stringify([{ cognome: "Bianchi", nome: "Marco", settore: "Masters Atletica e Triathlon", pizza: "Margherita", bevanda: "Birra", birraExtra: 1, dolce: "Pandoro" }])
+                partecipantiJson: JSON.stringify([{ cognome: "Bianchi", nome: "Marco", settore: "Masters Atletica e Triathlon", pizza: "Margherita", bevanda: "2 Birre", birre: 2, dolce: "Pandoro" }])
             },
             {
                 rowNumber: 3,
@@ -856,7 +856,7 @@
                 statoPagamento: "In attesa di pagamento",
                 presente: false,
                 checkinTime: "",
-                partecipantiJson: JSON.stringify([{ cognome: "Colombo", nome: "Laura", settore: "Running School", pizza: "Margherita", bevanda: "Coca-Cola", birraExtra: 0, dolce: "Panettone", intolleranze: "Celiaca (pizza gluten-free)" }])
+                partecipantiJson: JSON.stringify([{ cognome: "Colombo", nome: "Laura", settore: "Running School", pizza: "Margherita", bevanda: "Coca-Cola", birre: 0, dolce: "Panettone", intolleranze: "Celiaca (pizza gluten-free)" }])
             },
             {
                 rowNumber: 4,
@@ -880,8 +880,8 @@
                 presente: false,
                 checkinTime: "",
                 partecipantiJson: JSON.stringify([
-                    { cognome: "Villa", nome: "Roberto", settore: "Mamme che Sport!", pizza: "Margherita", bevanda: "Birra", birraExtra: 0, dolce: "Pandoro" },
-                    { cognome: "Galli", nome: "Elena", settore: "Mamme che Sport!", pizza: "Rossa", bevanda: "Acqua", birraExtra: 0, dolce: "Pandoro" }
+                    { cognome: "Villa", nome: "Roberto", settore: "Mamme che Sport!", pizza: "Margherita", bevanda: "1 Birra", birre: 1, dolce: "Pandoro" },
+                    { cognome: "Galli", nome: "Elena", settore: "Mamme che Sport!", pizza: "Rossa", bevanda: "Acqua", birre: 0, dolce: "Pandoro" }
                 ])
             },
             {
@@ -906,9 +906,9 @@
                 presente: false,
                 checkinTime: "",
                 partecipantiJson: JSON.stringify([
-                    { cognome: "Ferrari", nome: "Andrea", settore: "Ospiti Virtus", pizza: "Margherita", bevanda: "Birra", birraExtra: 0, dolce: "Panettone" },
-                    { cognome: "Fontana", nome: "Silvia", settore: "Ospiti Virtus", pizza: "Margherita", bevanda: "Coca-Cola", birraExtra: 0, dolce: "Pandoro" },
-                    { cognome: "Ferrari", nome: "Matteo (Minorenne)", settore: "Atletica giovanile", pizza: "Rossa", bevanda: "Aranciata", birraExtra: 0, dolce: "Pandoro" }
+                    { cognome: "Ferrari", nome: "Andrea", settore: "Ospiti Virtus", pizza: "Margherita", bevanda: "1 Birra", birre: 1, dolce: "Panettone" },
+                    { cognome: "Fontana", nome: "Silvia", settore: "Ospiti Virtus", pizza: "Margherita", bevanda: "Coca-Cola", birre: 0, dolce: "Pandoro" },
+                    { cognome: "Ferrari", nome: "Matteo (Minorenne)", settore: "Atletica giovanile", pizza: "Rossa", bevanda: "Aranciata", birre: 0, dolce: "Pandoro" }
                 ])
             },
             {
@@ -928,15 +928,15 @@
                 panettone: 1,
                 note: "Sofia: intollerante al lattosio",
                 email: "stefano.conti@esempio.com",
-                quota: 64,
+                quota: 68,
                 statoPagamento: "In attesa di pagamento",
                 presente: false,
                 checkinTime: "",
                 partecipantiJson: JSON.stringify([
-                    { cognome: "Conti", nome: "Stefano", settore: "Masters Atletica e Triathlon", pizza: "Margherita", bevanda: "Birra", birraExtra: 1, dolce: "Pandoro" },
-                    { cognome: "Riva", nome: "Francesca", settore: "Mamme che Sport!", pizza: "Margherita", bevanda: "Acqua", birraExtra: 0, dolce: "Panettone" },
-                    { cognome: "Conti", nome: "Tommaso (Minorenne)", settore: "Atletica giovanile", pizza: "Margherita", bevanda: "Coca-Cola", birraExtra: 0, dolce: "Pandoro" },
-                    { cognome: "Conti", nome: "Sofia (Minorenne)", settore: "Atletica giovanile", pizza: "Rossa", bevanda: "Aranciata", birraExtra: 0, dolce: "Pandoro", intolleranze: "Intollerante al lattosio (no formaggio)" }
+                    { cognome: "Conti", nome: "Stefano", settore: "Masters Atletica e Triathlon", pizza: "Margherita", bevanda: "2 Birre", birre: 2, dolce: "Pandoro" },
+                    { cognome: "Riva", nome: "Francesca", settore: "Mamme che Sport!", pizza: "Margherita", bevanda: "Acqua", birre: 0, dolce: "Panettone" },
+                    { cognome: "Conti", nome: "Tommaso (Minorenne)", settore: "Atletica giovanile", pizza: "Margherita", bevanda: "Coca-Cola", birre: 0, dolce: "Pandoro" },
+                    { cognome: "Conti", nome: "Sofia (Minorenne)", settore: "Atletica giovanile", pizza: "Rossa", bevanda: "Aranciata", birre: 0, dolce: "Pandoro", intolleranze: "Intollerante al lattosio (no formaggio)" }
                 ])
             }
         ];
@@ -1233,9 +1233,23 @@
                                 const fullName = (c ? (c + ' ' + n) : n) || ('Partecipante ' + (pIdx + 1));
                                 const pizza = p.pizza || 'Margherita';
                                 const isRossa = pizza.toLowerCase().includes('rossa');
-                                const bev = p.bevanda || 'Acqua';
-                                const isBirra = bev.toLowerCase().includes('birra');
-                                const extra = (p.birraExtra && p.birraExtra > 0) ? ` (+${p.birraExtra}🍺)` : '';
+                                const rawBev = (p.bevanda || 'Acqua').trim();
+                                const bLow = rawBev.toLowerCase();
+                                const explicitBirre = parseInt(p.birre, 10);
+                                const extraBirre = parseInt(p.birraExtra || p.birreExtra || 0, 10) || 0;
+                                let bevDisplay = '';
+                                if ((!isNaN(explicitBirre) && explicitBirre > 0) || bLow.includes('birr') || (extraBirre > 0 && bLow === 'acqua')) {
+                                    const nBirre = (!isNaN(explicitBirre) && explicitBirre > 0)
+                                        ? explicitBirre
+                                        : (bLow.includes('2 birr') ? 2 : (bLow.includes('birr') ? (1 + extraBirre) : extraBirre));
+                                    bevDisplay = nBirre >= 2 ? `🍻 ${nBirre} Birre` : '🍺 1 Birra';
+                                } else if (bLow.includes('coca')) {
+                                    bevDisplay = '🥤 Coca-Cola';
+                                } else if (bLow.includes('aranciata')) {
+                                    bevDisplay = '🍊 Aranciata';
+                                } else {
+                                    bevDisplay = '💧 Acqua';
+                                }
                                 const dolce = p.dolce || 'Pandoro';
                                 const isPane = dolce.toLowerCase().includes('panettone');
                                 const alert = p.intolleranze ? ` <span style="color: #f87171; font-weight: 700;">[⚠️ ${escapeHtml(p.intolleranze)}]</span>` : '';
@@ -1243,7 +1257,7 @@
                                     <div style="margin-top: 0.2rem; font-size: 0.76rem; color: #cbd5e1; line-height: 1.35;">
                                         &bull; <strong>${escapeHtml(fullName)}</strong>: 
                                         ${isRossa ? '🔴 Rossa' : '🌼 Marg.'} &bull; 
-                                        ${isBirra ? '🍺 Birra' : ('🥤 ' + escapeHtml(bev))}${extra} &bull; 
+                                        ${bevDisplay} &bull; 
                                         ${isPane ? '🍞 Panett.' : '⭐ Pand.'}${alert}
                                     </div>
                                 `;
