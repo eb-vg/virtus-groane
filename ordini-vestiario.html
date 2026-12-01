@@ -1374,21 +1374,36 @@
             };
 
             try {
-                await fetch(APPS_SCRIPT_URL, {
+                const response = await fetch(APPS_SCRIPT_URL, {
                     method: 'POST',
-                    mode: 'no-cors',
                     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                     body: JSON.stringify(payload)
                 });
 
+                if (!response.ok) {
+                    throw new Error("Risposta server non valida (" + response.status + ")");
+                }
+
+                const result = await response.json();
+                if (result && result.status === 'UNAUTHORIZED') {
+                    showToast("❌ Sessione scaduta: effettua nuovamente l'accesso per salvare.", true);
+                    showLoginError(result.message || "La sessione è scaduta. Accedi nuovamente con Google per ripetere il salvataggio.");
+                    logout();
+                    return;
+                }
+                if (!result || result.status !== 'SUCCESS') {
+                    showToast("❌ " + ((result && result.message) || "Errore durante il salvataggio sul foglio."), true);
+                    return;
+                }
+
                 showToast(`✔ Salvate con successo ${actionsList.length} modifiche!`);
                 pendingActions = {};
                 updateStickyBar();
-                setTimeout(fetchOrdersFromSheet, 1200);
+                await fetchOrdersFromSheet();
 
             } catch (err) {
                 console.error("Errore executeBatch:", err);
-                showToast("❌ Errore durante l'invio del salvataggio.", true);
+                showToast("❌ Errore di rete durante l'invio del salvataggio. Le modifiche sono ancora in sospeso.", true);
             } finally {
                 dataLoadingIndicator.style.display = 'none';
             }
@@ -1828,7 +1843,7 @@
 
         function escapeHtml(str) {
             if (!str) return '';
-            return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+            return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
         }
 
         // =====================================================================
@@ -2033,12 +2048,27 @@
             };
 
             try {
-                await fetch(APPS_SCRIPT_URL, {
+                const response = await fetch(APPS_SCRIPT_URL, {
                     method: 'POST',
-                    mode: 'no-cors',
                     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                     body: JSON.stringify(payload)
                 });
+
+                if (!response.ok) {
+                    throw new Error("Risposta server non valida (" + response.status + ")");
+                }
+
+                const result = await response.json();
+                if (result && result.status === 'UNAUTHORIZED') {
+                    showToast("❌ Sessione scaduta: effettua nuovamente l'accesso.", true);
+                    showLoginError(result.message || "La sessione è scaduta. Accedi nuovamente con Google.");
+                    logout();
+                    return;
+                }
+                if (!result || result.status !== 'SUCCESS') {
+                    showToast("❌ " + ((result && result.message) || "Impossibile registrare il carico fornitore."), true);
+                    return;
+                }
 
                 const totalPezzi = validItems.reduce((acc, r) => acc + r.quantita, 0);
                 showToast(`✔ Carico fornitore registrato con successo! (+${totalPezzi} pezzi aggiunti a magazzino)`);
@@ -2047,7 +2077,7 @@
                 if (noteInput) noteInput.value = '';
                 toggleCaricoPanel();
 
-                setTimeout(fetchOrdersFromSheet, 1200);
+                await fetchOrdersFromSheet();
             } catch (err) {
                 console.error("Errore submitCaricoFornitore:", err);
                 showToast("❌ Errore durante il salvataggio del carico fornitore.", true);

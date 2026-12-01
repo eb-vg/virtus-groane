@@ -1054,7 +1054,7 @@
                         allOrders = data.orders;
                         sessionStorage.setItem('vg_christmas_orders', JSON.stringify(allOrders));
                         localStorage.removeItem('vg_christmas_orders');
-                        if (data.spreadsheetUrl) {
+                        if (data.spreadsheetUrl && String(data.spreadsheetUrl).startsWith('https://docs.google.com/spreadsheets/')) {
                             const btnSheet = document.getElementById('btn-open-sheet');
                             if (btnSheet) {
                                 btnSheet.href = data.spreadsheetUrl;
@@ -1159,9 +1159,9 @@
                 allergiesBox.style.display = 'block';
                 allergiesContainer.innerHTML = allergies.map(a => `
                     <div style="background: rgba(0,0,0,0.25); border: 1px solid rgba(239, 68, 68, 0.3); border-radius: 6px; padding: 0.8rem;">
-                        <div style="font-weight: 700; color: white; font-size: 0.95rem;">${a.referente} <small style="color: #60a5fa;">(${a.bookingCode})</small></div>
-                        <div style="font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 0.3rem;">Tavolo: ${a.settore}</div>
-                        <div style="font-size: 0.88rem; color: #fca5a5; font-weight: 500;">🚨 ${a.note}</div>
+                        <div style="font-weight: 700; color: white; font-size: 0.95rem;">${escapeHtml(a.referente)} <small style="color: #60a5fa;">(${escapeHtml(a.bookingCode)})</small></div>
+                        <div style="font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 0.3rem;">Tavolo: ${escapeHtml(a.settore)}</div>
+                        <div style="font-size: 0.88rem; color: #fca5a5; font-weight: 500;">🚨 ${escapeHtml(a.note)}</div>
                     </div>
                 `).join('');
             } else {
@@ -1271,26 +1271,29 @@
                         }
                     } catch(e) {}
                 }
+                const safeCode = escapeHtml(o.bookingCode);
+                const encodedCode = encodeURIComponent(o.bookingCode || '');
+                const safeCheckinClock = o.checkinTime ? escapeHtml(String(o.checkinTime).split(' ')[1] || o.checkinTime) : 'OK';
                 return `
-                <tr class="${o.presente ? 'row-presente' : ''}" id="row_${o.bookingCode}">
+                <tr class="${o.presente ? 'row-presente' : ''}" id="row_${safeCode}">
                     <td style="font-family: monospace; font-weight: 700; color: #60a5fa;">
-                        ${o.bookingCode}
+                        ${safeCode}
                     </td>
                     <td>
-                        <strong style="color: white; font-size: 1rem;">${o.cognome} ${o.nome}</strong>
-                        ${o.email ? `<div style="font-size: 0.78rem; color: var(--text-muted);">${o.email}</div>` : ''}
+                        <strong style="color: white; font-size: 1rem;">${escapeHtml(o.cognome)} ${escapeHtml(o.nome)}</strong>
+                        ${o.email ? `<div style="font-size: 0.78rem; color: var(--text-muted);">${escapeHtml(o.email)}</div>` : ''}
                         ${partListHtml}
                     </td>
-                    <td><span style="font-size: 0.85rem; color: var(--text-secondary);">${o.settore}</span></td>
-                    <td style="text-align: center;"><strong style="font-size: 1.1rem; color: white;">${o.partecipantiCount}</strong></td>
+                    <td><span style="font-size: 0.85rem; color: var(--text-secondary);">${escapeHtml(o.settore)}</span></td>
+                    <td style="text-align: center;"><strong style="font-size: 1.1rem; color: white;">${parseInt(o.partecipantiCount, 10) || 1}</strong></td>
                     <td style="font-size: 0.85rem; color: var(--text-secondary);">
-                        🍕 ${o.margherita} Marg. / ${o.rossa} Rossa<br>
-                        🥤 ${o.acqua} Acq. / ${o.coca} Coca / ${o.aranciata} Aran.
-                        ${o.birre > 0 ? ` &bull; <strong style="color: #ffd100;">🍺 ${o.birre} Birre</strong>` : ''}
-                        ${o.note ? `<div style="color: #f87171; font-size: 0.82rem; margin-top: 0.2rem;">⚠️ ${o.note}</div>` : ''}
+                        🍕 ${parseInt(o.margherita, 10) || 0} Marg. / ${parseInt(o.rossa, 10) || 0} Rossa<br>
+                        🥤 ${parseInt(o.acqua, 10) || 0} Acq. / ${parseInt(o.coca, 10) || 0} Coca / ${parseInt(o.aranciata, 10) || 0} Aran.
+                        ${(parseInt(o.birre, 10) || 0) > 0 ? ` &bull; <strong style="color: #ffd100;">🍺 ${parseInt(o.birre, 10)} Birre</strong>` : ''}
+                        ${o.note ? `<div style="color: #f87171; font-size: 0.82rem; margin-top: 0.2rem;">⚠️ ${escapeHtml(o.note)}</div>` : ''}
                     </td>
                     <td style="font-size: 0.85rem; color: var(--text-secondary);">
-                        ⭐ ${o.pandoro} Pan. / 🍞 ${o.panettone} Panet.
+                        ⭐ ${parseInt(o.pandoro, 10) || 0} Pan. / 🍞 ${parseInt(o.panettone, 10) || 0} Panet.
                     </td>
                     <td style="font-weight: 700; color: var(--color-green-light);">
                         € ${(parseFloat(o.quota) || 0).toFixed(2).replace('.', ',')}
@@ -1298,16 +1301,16 @@
                     <td>
                         ${o.presente ? `
                             <div style="display: flex; flex-direction: column; gap: 0.3rem;">
-                                <span class="badge-status badge-presente">✅ Presente (${o.checkinTime ? o.checkinTime.split(' ')[1] : 'OK'})</span>
-                                <button type="button" class="btn-checkin-cancel" onclick="toggleCheckin('${o.bookingCode}', false)">Annulla</button>
-                                <a href="tagliandini-cena-natale.html?code=${o.bookingCode}" target="_blank" rel="opener" onclick="salvaOrdiniInSessione()" style="font-size: 0.76rem; color: #60a5fa; text-decoration: underline; margin-top: 0.2rem;">🏷️ Tagliandini Referente</a>
+                                <span class="badge-status badge-presente">✅ Presente (${safeCheckinClock})</span>
+                                <button type="button" class="btn-checkin-cancel" data-code="${safeCode}" onclick="toggleCheckin(this.dataset.code, false)">Annulla</button>
+                                <a href="tagliandini-cena-natale.html?code=${encodedCode}" target="_blank" rel="opener" onclick="salvaOrdiniInSessione()" style="font-size: 0.76rem; color: #60a5fa; text-decoration: underline; margin-top: 0.2rem;">🏷️ Tagliandini Referente</a>
                             </div>
                         ` : `
                             <div style="display: flex; flex-direction: column; gap: 0.3rem;">
-                                <button type="button" class="btn-checkin" onclick="toggleCheckin('${o.bookingCode}', true)">
+                                <button type="button" class="btn-checkin" data-code="${safeCode}" onclick="toggleCheckin(this.dataset.code, true)">
                                     <span>✓</span> Convalida Arrivo
                                 </button>
-                                <a href="tagliandini-cena-natale.html?code=${o.bookingCode}" target="_blank" rel="opener" onclick="salvaOrdiniInSessione()" style="font-size: 0.76rem; color: #60a5fa; text-decoration: underline; text-align: center;">🏷️ Tagliandini Referente</a>
+                                <a href="tagliandini-cena-natale.html?code=${encodedCode}" target="_blank" rel="opener" onclick="salvaOrdiniInSessione()" style="font-size: 0.76rem; color: #60a5fa; text-decoration: underline; text-align: center;">🏷️ Tagliandini Referente</a>
                             </div>
                         `}
                     </td>

@@ -280,9 +280,12 @@
         .choice-option input[type="radio"] {
             position: absolute;
             opacity: 0;
-            cursor: pointer;
+            pointer-events: none;
             height: 0;
             width: 0;
+            padding: 0;
+            margin: 0;
+            border: 0;
         }
 
         .choice-label {
@@ -1007,15 +1010,15 @@
                     <div class="form-row">
                         <div class="form-group">
                             <label>Cognome Partecipante *</label>
-                            <input type="text" class="p-input-cognome" value="${escapeHtml(p.cognome || '')}" required placeholder="Es. Rossi" oninput="updateParticipantField('${p.id}', 'cognome', this.value)">
+                            <input type="text" class="p-input-cognome" value="${escapeHtml(p.cognome || '')}" required placeholder="Es. Rossi" oninput="updateParticipantField('${p.id}', 'cognome', this.value)" onchange="updateParticipantField('${p.id}', 'cognome', this.value)">
                         </div>
                         <div class="form-group">
                             <label>Nome Partecipante *</label>
-                            <input type="text" class="p-input-nome" value="${escapeHtml(p.nome || '')}" required placeholder="Es. Mario" oninput="updateParticipantField('${p.id}', 'nome', this.value)">
+                            <input type="text" class="p-input-nome" value="${escapeHtml(p.nome || '')}" required placeholder="Es. Mario" oninput="updateParticipantField('${p.id}', 'nome', this.value)" onchange="updateParticipantField('${p.id}', 'nome', this.value)">
                         </div>
                         <div class="form-group">
                             <label>Settore / Tavolo Desiderato *</label>
-                            <select onchange="updateParticipantField('${p.id}', 'settore', this.value)">
+                            <select class="p-input-settore" onchange="updateParticipantField('${p.id}', 'settore', this.value)">
                                 ${SETTORI_DISPONIBILI.map(s => `<option value="${s}" ${p.settore === s ? 'selected' : ''}>${s}</option>`).join('')}
                             </select>
                         </div>
@@ -1113,7 +1116,7 @@
                     <!-- INTOLLERANZE SPECIFICHE -->
                     <div class="form-group" style="margin-top: 1rem;">
                         <label>Intolleranze o allergie per questo partecipante</label>
-                        <input type="text" value="${escapeHtml(p.intolleranze)}" placeholder="Es. Celiaco (pizza gluten-free), no lattosio, ecc." oninput="updateParticipantField('${p.id}', 'intolleranze', this.value)">
+                        <input type="text" class="p-input-intolleranze" value="${escapeHtml(p.intolleranze)}" placeholder="Es. Celiaco (pizza gluten-free), no lattosio, ecc." oninput="updateParticipantField('${p.id}', 'intolleranze', this.value)" onchange="updateParticipantField('${p.id}', 'intolleranze', this.value)">
                     </div>
                 `;
 
@@ -1121,6 +1124,33 @@
             });
 
             updatePriceDisplay();
+        }
+
+        // Sincronizza eventuali valori inseriti da autofill mobile / dettatura prima di re-render o submit
+        function syncParticipantsFromDom() {
+            participantsList.forEach(p => {
+                const card = document.getElementById(`card_${p.id}`);
+                if (!card) return;
+                const cogEl = card.querySelector('.p-input-cognome');
+                const nomEl = card.querySelector('.p-input-nome');
+                const setEl = card.querySelector('.p-input-settore');
+                const intEl = card.querySelector('.p-input-intolleranze');
+                const pizEl = card.querySelector(`input[name="pizza_${p.id}"]:checked`);
+                const bevEl = card.querySelector(`input[name="bevanda_${p.id}"]:checked`);
+                const dolEl = card.querySelector(`input[name="dolce_${p.id}"]:checked`);
+
+                if (cogEl) p.cognome = cogEl.value;
+                if (nomEl) p.nome = nomEl.value;
+                if (setEl) p.settore = setEl.value;
+                if (intEl) p.intolleranze = intEl.value;
+                if (pizEl) p.pizza = pizEl.value;
+                if (bevEl) {
+                    p.bevanda = bevEl.value;
+                    p.birre = getParticipantBeers(p);
+                    p.birraExtra = 0;
+                }
+                if (dolEl) p.dolce = dolEl.value;
+            });
         }
 
         window.updateParticipantField = function(id, field, value) {
@@ -1137,11 +1167,17 @@
 
         window.removeParticipant = function(id) {
             if (participantsList.length <= 1) return;
+            syncParticipantsFromDom();
             participantsList = participantsList.filter(item => item.id !== id);
             renderParticipants();
         };
 
         function addParticipant() {
+            syncParticipantsFromDom();
+            if (participantsList.length >= 8) {
+                alert("È possibile inserire fino a 8 partecipanti per singola compilazione. Per gruppi più numerosi contatta info@virtusgroane.com.");
+                return;
+            }
             participantsList.push(createParticipant('', '', 'Masters Atletica e Triathlon'));
             renderParticipants();
         }
@@ -1182,12 +1218,13 @@
 
         function escapeHtml(str) {
             if (!str) return '';
-            return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+            return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
         }
 
         // Apertura modale di verifica e riepilogo prenotazione
         bookingForm.addEventListener('submit', (e) => {
             e.preventDefault();
+            syncParticipantsFromDom();
 
             const refCognome = document.getElementById('ref-cognome').value.trim();
             const refNome = document.getElementById('ref-nome').value.trim();
@@ -1203,6 +1240,12 @@
 
             if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(refEmail)) {
                 alert("Inserisci un indirizzo email valido per ricevere il QR Code e la conferma di prenotazione.");
+                return;
+            }
+
+            const phoneDigits = refTel.replace(/\D/g, '');
+            if (phoneDigits.length < 7 || phoneDigits.length > 15) {
+                alert("Inserisci un numero di telefono cellulare valido per il referente.");
                 return;
             }
 
@@ -1222,8 +1265,19 @@
                     alert(`Inserisci il Nome per il Partecipante #${i + 1}.`);
                     return;
                 }
+                const pBeers = getParticipantBeers(p);
+                if (p.settore === 'Atletica giovanile' && pBeers > 0) {
+                    const pLabel = `${p.cognome.trim()} ${p.nome.trim()}`;
+                    const okAdult = confirm(
+                        `⚠️ Attenzione: per "${pLabel}" (tavolo Atletica giovanile) hai selezionato "${p.bevanda}".\n\n` +
+                        `La birra alla spina è riservata esclusivamente ai maggiorenni (>18 anni).\n` +
+                        `Premi "Annulla" se vuoi correggere la bevanda, oppure "OK" se confermi che il partecipante è maggiorenne.`
+                    );
+                    if (!okAdult) return;
+                }
             }
 
+            updatePriceDisplay();
             const info = calculateTotal();
 
             // Costruzione riepilogo nel modale
@@ -1243,13 +1297,13 @@
                 const pNomeCompleto = `${(p.cognome || '').trim()} ${(p.nome || '').trim()}`.trim() || `Partecipante #${idx + 1}`;
                 const nBirre = getParticipantBeers(p);
                 const bevandaLabel = nBirre === 2
-                    ? '🍻 Bevanda: 2 Birre (+8 €)'
-                    : (nBirre === 1 ? '🍺 Bevanda: 1 Birra (+4 €)' : `🥤 Bevanda: ${escapeHtml(p.bevanda)}`);
+                    ? '<strong style="color: #ffd100;">🍻 Bevanda: 2 Birre (+8 €)</strong>'
+                    : (nBirre === 1 ? '<strong style="color: #ffd100;">🍺 Bevanda: 1 Birra (+4 €)</strong>' : `🥤 Bevanda: <strong>${escapeHtml(p.bevanda)}</strong>`);
                 html += `
-                    <li style="margin-bottom: 0.4rem;">
+                    <li style="margin-bottom: 0.5rem;">
                         <strong>${escapeHtml(pNomeCompleto)}</strong> &bull; Tavolo: <em>${escapeHtml(p.settore)}</em><br>
                         <span style="font-size: 0.88rem; color: var(--text-secondary);">
-                            🍕 Pizza: ${p.pizza} &bull; ${bevandaLabel} &bull; 🍰 Dolce: ${p.dolce}
+                            🍕 Pizza: ${escapeHtml(p.pizza)} &bull; ${bevandaLabel} &bull; 🍰 Dolce: ${escapeHtml(p.dolce)}
                             ${p.intolleranze ? `<br><strong style="color: #f87171;">⚠️ Intolleranze: ${escapeHtml(p.intolleranze)}</strong>` : ''}
                         </span>
                     </li>

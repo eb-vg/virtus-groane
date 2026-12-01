@@ -1259,7 +1259,7 @@
                             return;
                         }
                         if (data && data.status === 'SUCCESS' && Array.isArray(data.orders)) {
-                            if (data.spreadsheetUrl) {
+                            if (data.spreadsheetUrl && String(data.spreadsheetUrl).startsWith('https://docs.google.com/spreadsheets/')) {
                                 const btnSheet = document.getElementById('btn-open-sheet');
                                 if (btnSheet) {
                                     btnSheet.href = data.spreadsheetUrl;
