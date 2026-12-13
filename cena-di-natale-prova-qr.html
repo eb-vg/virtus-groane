@@ -1,0 +1,1630 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prova Controllo QR Code - Cena di Natale 2026 - Virtus Groane ASD</title>
+    <meta name="description" content="Ambiente di simulazione riservato allo staff Virtus Groane ASD per provare la generazione e la lettura dei QR Code con smartphone prima della Pizzata di Natale.">
+    <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+
+    <!-- Google Identity Services (GIS) per Autenticazione Staff @virtusgroane.com -->
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+
+    <!-- Generatore QR Code Client-Side Istantaneo & Libreria Scanner Fotocamera -->
+    <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+    <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+
+    <!-- Fonts & Stile Ufficiale Virtus Groane -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,600;1,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css?v=1.3">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" sizes="192x192" href="/favicon.png">
+    <link rel="shortcut icon" href="/favicon.ico">
+
+    <!-- Geo Meta Tags -->
+    <meta name="geo.region" content="IT-MI">
+    <meta name="geo.placename" content="Senago, Solaro, Limbiate, Parco delle Groane (Nord-Ovest Milano)">
+    <meta name="geo.position" content="45.570603;9.126529">
+    <meta name="ICBM" content="45.570603, 9.126529">
+
+    <style>
+        .user-panel-bar {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.1rem 1.4rem;
+            margin-bottom: 1.4rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 0.9rem;
+        }
+
+        .user-avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 2px solid var(--color-green);
+            object-fit: cover;
+            background: var(--bg-tertiary);
+        }
+
+        .user-details h3 {
+            margin: 0;
+            font-size: 1.1rem;
+            color: white;
+            text-transform: none;
+            letter-spacing: normal;
+        }
+
+        .user-details p {
+            margin: 0;
+            font-size: 0.85rem;
+            color: var(--color-green-light);
+        }
+
+        .auth-card {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 2.8rem 1.8rem;
+            max-width: 520px;
+            margin: 1.5rem auto 3rem;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+        }
+
+        .auth-badge {
+            display: inline-block;
+            background: rgba(255, 209, 0, 0.14);
+            color: #ffd100;
+            border: 1px solid rgba(255, 209, 0, 0.35);
+            padding: 0.35rem 0.85rem;
+            border-radius: 20px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            margin-bottom: 1.2rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* Banner Simulazione Sicura */
+        .simulation-banner {
+            background: rgba(255, 209, 0, 0.08);
+            border: 1.5px solid rgba(255, 209, 0, 0.4);
+            border-radius: 12px;
+            padding: 1rem 1.3rem;
+            margin-bottom: 1.6rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+        }
+
+        .simulation-banner-text {
+            font-size: 0.92rem;
+            color: #fef08a;
+            line-height: 1.45;
+        }
+
+        .simulation-banner-text strong {
+            color: #ffd100;
+        }
+
+        /* DUE TASTI PRINCIPALI DI SCELTA RUOLO */
+        .mode-selector-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+            gap: 1.2rem;
+            margin-bottom: 1.8rem;
+        }
+
+        .mode-big-btn {
+            background: var(--bg-secondary);
+            border: 2px solid var(--border-color);
+            border-radius: 14px;
+            padding: 1.4rem 1.3rem;
+            text-align: left;
+            color: white;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            gap: 0.45rem;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+            width: 100%;
+        }
+
+        .mode-big-btn:hover {
+            border-color: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .mode-big-btn.active-generate {
+            background: linear-gradient(135deg, rgba(27, 88, 155, 0.32) 0%, var(--bg-secondary) 100%);
+            border-color: #60a5fa;
+            box-shadow: 0 8px 25px rgba(43, 122, 210, 0.28);
+        }
+
+        .mode-big-btn.active-verify {
+            background: linear-gradient(135deg, rgba(36, 178, 103, 0.28) 0%, var(--bg-secondary) 100%);
+            border-color: var(--color-green-light);
+            box-shadow: 0 8px 25px rgba(36, 178, 103, 0.28);
+        }
+
+        .mode-step-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 0.22rem 0.65rem;
+            border-radius: 20px;
+            width: fit-content;
+        }
+
+        .pill-phone-1 {
+            background: rgba(96, 165, 250, 0.18);
+            color: #93c5fd;
+            border: 1px solid rgba(96, 165, 250, 0.35);
+        }
+
+        .pill-phone-2 {
+            background: rgba(46, 204, 113, 0.18);
+            color: #86efac;
+            border: 1px solid rgba(46, 204, 113, 0.35);
+        }
+
+        .mode-btn-title {
+            font-family: var(--font-title);
+            font-size: 1.55rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            line-height: 1.15;
+            margin-top: 0.2rem;
+        }
+
+        .mode-btn-desc {
+            font-size: 0.88rem;
+            color: var(--text-secondary);
+            line-height: 1.45;
+        }
+
+        /* PANNELLI MODALITÀ */
+        .panel-card {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.6rem;
+            margin-bottom: 1.8rem;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+        }
+
+        /* BIGLIETTO SIMULATO (SFONDO CHIARO PER MASSIMA LEGGIBILITÀ FOTOCAMERA) */
+        .simulated-ticket {
+            background: #ffffff;
+            color: #1a202c;
+            border-radius: 14px;
+            max-width: 440px;
+            margin: 1.2rem auto;
+            overflow: hidden;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+            border: 2px solid #e2e8f0;
+        }
+
+        .simulated-ticket-header {
+            background: #0c0f12;
+            color: #ffffff;
+            padding: 1rem 1.2rem;
+            text-align: center;
+            border-bottom: 3px solid var(--color-green);
+        }
+
+        .simulated-ticket-body {
+            padding: 1.4rem 1.2rem;
+            text-align: center;
+        }
+
+        .ticket-code-label {
+            font-size: 0.74rem;
+            font-weight: 700;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+
+        .ticket-code-value {
+            font-family: monospace;
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #1b589b;
+            margin: 0.25rem 0 0.9rem;
+        }
+
+        .qr-display-box {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: #ffffff;
+            padding: 12px;
+            border-radius: 10px;
+            border: 2px dashed #cbd5e1;
+            min-width: 224px;
+            min-height: 224px;
+        }
+
+        .qr-display-box img,
+        .qr-display-box svg {
+            display: block;
+            width: 205px;
+            height: 205px;
+        }
+
+        .ticket-summary-box {
+            margin-top: 1.1rem;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 0.85rem 1rem;
+            text-align: left;
+            font-size: 0.88rem;
+            color: #334155;
+        }
+
+        .scenario-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.45rem;
+            justify-content: center;
+            margin-top: 1rem;
+        }
+
+        .scenario-pill {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            padding: 0.4rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .scenario-pill:hover {
+            color: white;
+            border-color: rgba(255, 255, 255, 0.35);
+        }
+
+        .scenario-pill.active {
+            background: var(--color-blue);
+            color: white;
+            border-color: #60a5fa;
+        }
+
+        /* SCANNER & RISULTATO SCANSIONE */
+        #qr-reader {
+            width: 100%;
+            max-width: 460px;
+            margin: 1rem auto;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 2px dashed var(--color-green);
+            background: #000;
+        }
+
+        .scan-result-card {
+            display: none;
+            border-radius: 10px;
+            padding: 1.2rem 1.3rem;
+            margin: 1.1rem 0;
+            animation: fadeInResult 0.25s ease-out;
+        }
+
+        @keyframes fadeInResult {
+            from { opacity: 0; transform: translateY(-4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .scan-result-ok {
+            background: rgba(36, 178, 103, 0.14);
+            border: 2px solid var(--color-green-light);
+        }
+
+        .scan-result-duplicate {
+            background: rgba(245, 158, 11, 0.14);
+            border: 2px solid #fbbf24;
+        }
+
+        .scan-result-error {
+            background: rgba(239, 68, 68, 0.14);
+            border: 2px solid #f87171;
+        }
+
+        /* Check-in Progress Bar */
+        .checkin-progress-card {
+            background: linear-gradient(135deg, var(--bg-secondary) 0%, #152233 100%);
+            border: 1.5px solid var(--color-blue);
+            border-radius: 12px;
+            padding: 1.3rem 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .progress-bar-container {
+            background: rgba(255, 255, 255, 0.1);
+            height: 16px;
+            border-radius: 8px;
+            overflow: hidden;
+            margin: 0.7rem 0 0.45rem;
+        }
+
+        .progress-bar-fill {
+            background: linear-gradient(90deg, var(--color-green) 0%, var(--color-green-light) 100%);
+            height: 100%;
+            width: 0%;
+            transition: width 0.4s ease-in-out;
+        }
+
+        /* Tabella Prenotazioni di Prova */
+        .orders-table-wrapper {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            overflow-x: auto;
+        }
+
+        .table-custom {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+            text-align: left;
+        }
+
+        .table-custom th {
+            background-color: var(--bg-tertiary);
+            color: var(--text-secondary);
+            padding: 0.85rem 0.9rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.76rem;
+            letter-spacing: 0.05em;
+            border-bottom: 1px solid var(--border-color);
+            white-space: nowrap;
+        }
+
+        .table-custom td {
+            padding: 0.85rem 0.9rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            vertical-align: middle;
+        }
+
+        .table-custom tr.row-presente {
+            background-color: rgba(36, 178, 103, 0.08);
+        }
+
+        .search-input {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            color: white;
+            padding: 0.6rem 1rem;
+            border-radius: 8px;
+            font-size: 0.92rem;
+            min-width: 220px;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--color-green);
+        }
+
+        .badge-status {
+            display: inline-block;
+            padding: 0.28rem 0.6rem;
+            border-radius: 12px;
+            font-size: 0.76rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .badge-presente {
+            background: rgba(46, 204, 113, 0.15);
+            color: #2ecc71;
+            border: 1px solid rgba(46, 204, 113, 0.35);
+        }
+
+        .btn-checkin {
+            background: rgba(36, 178, 103, 0.2);
+            border: 1px solid var(--color-green);
+            color: var(--color-green-light);
+            padding: 0.45rem 0.85rem;
+            border-radius: 6px;
+            font-size: 0.84rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-checkin:hover {
+            background: var(--color-green);
+            color: black;
+        }
+
+        .btn-checkin-cancel {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: var(--text-muted);
+            padding: 0.4rem 0.8rem;
+            border-radius: 6px;
+            font-size: 0.82rem;
+            cursor: pointer;
+        }
+
+        .btn-checkin-cancel:hover {
+            color: #f87171;
+            border-color: #ef4444;
+        }
+
+        .toast-banner {
+            display: none;
+            position: fixed;
+            bottom: 1.5rem;
+            right: 1.5rem;
+            left: 1.5rem;
+            max-width: 460px;
+            margin: 0 auto;
+            background: #10b981;
+            color: black;
+            padding: 0.95rem 1.3rem;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.45);
+            z-index: 99999;
+            text-align: center;
+        }
+
+        @media (max-width: 600px) {
+            .panel-card {
+                padding: 1.15rem;
+            }
+            .mode-big-btn {
+                padding: 1.15rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Accessibilità: Skip Link -->
+    <a href="#main-content" class="skip-link" style="position: absolute; top: -9999px; left: -9999px;">Salta al contenuto principale</a>
+
+    <!-- HEADER / NAVIGATION -->
+    <header>
+        <div class="container nav-container">
+            <a href="index.html" class="logo-link">
+                <img src="logo.webp" alt="Virtus Groane ASD" class="logo-img"
+                    onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
+                <div class="logo-placeholder" style="display:none;">VG</div>
+            </a>
+
+            <input type="checkbox" id="menu-toggle" class="menu-checkbox" aria-label="Menu di navigazione">
+            <label for="menu-toggle" class="menu-toggle-label" aria-label="Apri o chiudi il menu di navigazione" role="button" tabindex="0">
+                <span></span>
+                <span></span>
+                <span></span>
+            </label>
+
+            <nav class="nav-menu">
+                <ul class="nav-list">
+                    <li class="nav-item">
+                        <a href="virtus.html" class="nav-dropdown-trigger">Chi Siamo</a>
+                        <ul class="dropdown-menu">
+                            <li><a href="virtus/organigramma.html">Organigramma</a></li>
+                            <li><a href="virtus/allenatori.html">Allenatori</a></li>
+                            <li><a href="virtus/safeguarding.html">Safeguarding</a></li>
+                            <li><a href="virtus/tesseramento.html">Tesseramento</a></li>
+                            <li><a href="virtus/statuto-sociale.html">Statuto Sociale</a></li>
+                            <li><a href="virtus/associarsi.html">Associarsi</a></li>
+                            <li><a href="virtus/regolamenti.html">Regolamenti</a></li>
+                            <li><a href="virtus/collaborazioni.html">Collaborazioni</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item">
+                        <a href="info-iscrizioni.html" class="nav-dropdown-trigger">Info-Iscrizioni</a>
+                        <ul class="dropdown-menu">
+                            <li><a href="info-iscrizioni/atletica-leggera.html">Atletica Leggera</a></li>
+                            <li><a href="info-iscrizioni/triathlon.html">Triathlon</a></li>
+                            <li><a href="info-iscrizioni/running-school.html">Running School</a></li>
+                            <li><a href="info-iscrizioni/mamme-che-sport.html">Mamme che Sport!</a></li>
+                            <li><a href="info-iscrizioni/nordic-walking.html">Nordic Walking</a></li>
+                            <li><a href="info-iscrizioni/visita-medica.html">Visita Medica</a></li>
+                            <li><a href="info-iscrizioni/convenzioni.html">Convenzioni</a></li>
+                            <li><a href="info-iscrizioni/golee.html">Golee</a></li>
+                            <li><a href="info-iscrizioni/dove-ci-alleniamo.html">Dove ci Alleniamo</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item">
+                        <a href="abbigliamento.html" class="nav-dropdown-trigger">Abbigliamento</a>
+                        <ul class="dropdown-menu">
+                            <li><a href="abbigliamento/catalogo.html">Catalogo</a></li>
+                            <li><a href="abbigliamento/ordini.html">Ordini</a></li>
+                            <li><a href="abbigliamento/fornitori.html">Fornitori</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item">
+                        <a href="societa-ed-eventi.html" class="nav-dropdown-trigger">Società ed Eventi</a>
+                        <ul class="dropdown-menu">
+                            <li><a href="societa-ed-eventi/pizza-di-natale-2026.html" style="color: var(--color-green-light);">🎄 Pizza Natale 26</a></li>
+                            <li><a href="societa-ed-eventi/10k-delle-groane.html">10K delle Groane</a></li>
+                            <li><a href="societa-ed-eventi/record-societari.html">Record Societari</a></li>
+                            <li><a href="societa-ed-eventi/gara-sociale.html">Gara Sociale</a></li>
+                            <li><a href="societa-ed-eventi/24x1-ora.html">24x1 Ora</a></li>
+                            <li><a href="societa-ed-eventi/estate-correndo.html">E...state Correndo</a></li>
+                            <li><a href="societa-ed-eventi/fametta-run.html">Fametta Run</a></li>
+                            <li><a href="societa-ed-eventi/prova-l-atletica.html">Prova l'Atletica</a></li>
+                            <li><a href="societa-ed-eventi/dicono-di-noi.html">Dicono di Noi</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item">
+                        <a href="sostieni-virtus.html" class="nav-dropdown-trigger">Sostieni Virtus</a>
+                        <ul class="dropdown-menu">
+                            <li><a href="sostieni-virtus/donazioni.html">Donazioni</a></li>
+                            <li><a href="sostieni-virtus/giocoatletica-2025.html">GiocoAtletica 2025</a></li>
+                            <li><a href="sostieni-virtus/estate-correndo-2026.html">Sponsor E...state Correndo 2026</a></li>
+                            <li><a href="sostieni-virtus/5x1000.html">5x1000</a></li>
+                            <li><a href="sostieni-virtus/tutti-in-campo.html">Tutti in Campo</a></li>
+                            <li><a href="sostieni-virtus/amici-dello-sport.html">Amici dello Sport</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item">
+                        <a href="contatti.html">Contatti</a>
+                    </li>
+                    <li class="nav-item nav-item-lang">
+                        <a href="english.html"><img src="uk-flag.png" alt="English" style="width: 24px; height: auto; vertical-align: middle;"></a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- PAGE HERO -->
+    <section id="main-content" class="page-hero">
+        <div class="container">
+            <h1>
+                <a href="area-riservata.html" class="parent-link">Area Riservata</a>
+                <span class="parent-separator">/</span>
+                <a href="cena-di-natale.html" class="parent-link">Cena di Natale</a>
+                <span class="parent-separator">/</span>
+                📱 Prova Controllo QR Code
+            </h1>
+            <p style="color: var(--text-secondary); margin-top: 0.5rem;">
+                Simulazione guidata per provare la lettura dei QR Code con due smartphone (nessun dato reale viene toccato)
+            </p>
+        </div>
+    </section>
+
+    <!-- CONTENUTO PRINCIPALE -->
+    <main class="internal-layout" style="padding: 2rem 0 5rem;">
+        <div class="container">
+
+            <!-- STATO 1: NON AUTENTICATO -->
+            <div id="login-container">
+                <div class="auth-card">
+                    <div class="auth-badge">
+                        🔒 Ambiente di Prova Staff
+                    </div>
+                    <h2 style="font-size: 1.8rem; margin-bottom: 0.8rem;">Prova Controllo QR Code</h2>
+                    <p style="font-size: 0.95rem; color: var(--text-secondary); margin-bottom: 2rem;">
+                        Accedi con il tuo account <strong>@virtusgroane.com</strong> per provare sul tuo smartphone come funziona il controllo dei QR Code la sera della pizzata.
+                    </p>
+
+                    <div id="login-error-alert" style="display:none; background: rgba(239, 68, 68, 0.15); border: 1px solid #ef4444; color: #fca5a5; padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem; text-align: left;">
+                        <strong>❌ Accesso Negato:</strong>
+                        <div id="login-error-message" style="margin-top: 0.3rem; font-size: 0.88rem;"></div>
+                    </div>
+
+                    <div style="display: flex; justify-content: center; margin-bottom: 1.5rem;">
+                        <div id="g_id_onload"
+                             data-client_id="430736319015-ogb4t5t2tkn4r5nn3mgnn7pelbqmgiea.apps.googleusercontent.com"
+                             data-context="signin"
+                             data-ux_mode="popup"
+                             data-callback="handleCredentialResponse"
+                             data-auto_prompt="false">
+                        </div>
+                        <div id="g_id_signin_button" class="g_id_signin"
+                             data-type="standard"
+                             data-shape="rectangular"
+                             data-theme="outline"
+                             data-text="signin_with"
+                             data-size="large"
+                             data-logo_alignment="left">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STATO 2: AUTENTICATO -->
+            <div id="practice-container" style="display: none;">
+
+                <!-- Barra Profilo Utente -->
+                <div class="user-panel-bar">
+                    <div class="user-info">
+                        <img id="user-avatar-img" class="user-avatar" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%232ecc71'%3E%3Cpath d='M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z'/%3E%3C/svg%3E" alt="Avatar">
+                        <div class="user-details">
+                            <h3 id="user-display-name">Operatore Staff</h3>
+                            <p id="user-display-email">email@virtusgroane.com</p>
+                        </div>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 0.7rem; flex-wrap: wrap;">
+                        <a href="docs/guida-pizzata-natale-2026.html" target="_blank" rel="opener" class="btn btn-secondary" style="padding: 0.48rem 0.95rem; font-size: 0.84rem; border-color: rgba(255, 209, 0, 0.4); color: #ffd100;">
+                            📖 Guida Serata &nearr;
+                        </a>
+                        <a href="cena-di-natale.html" class="btn btn-secondary" style="padding: 0.48rem 0.95rem; font-size: 0.84rem;">
+                            🎄 Dashboard Ufficiale
+                        </a>
+                        <a href="area-riservata.html" class="btn btn-secondary" style="padding: 0.48rem 0.95rem; font-size: 0.84rem;">
+                            ⬅️ Area Riservata
+                        </a>
+                        <button type="button" id="btn-logout" class="btn btn-secondary" style="padding: 0.48rem 0.95rem; font-size: 0.84rem;">
+                            Esci
+                        </button>
+                    </div>
+                </div>
+
+                <!-- AVVISO MODALITÀ PROVA SICURA -->
+                <div class="simulation-banner">
+                    <div class="simulation-banner-text">
+                        <strong>🧪 MODALITÀ DI PROVA (DATI FITTIZI):</strong> puoi fare tutte le scansioni e i test che vuoi in totale tranquillità. <strong>Nessuna prenotazione reale viene toccata.</strong><br>
+                        <span style="color: var(--text-secondary); font-size: 0.85rem;">Consiglio pratico: aprite questa stessa pagina su <strong>due telefoni</strong> (oppure su un PC e uno smartphone) e scegliete un tasto diverso su ciascuno.</span>
+                    </div>
+                    <button type="button" id="btn-reset-all" class="btn btn-secondary" style="padding: 0.5rem 1rem; font-size: 0.84rem; border-color: rgba(255, 209, 0, 0.45); color: #ffd100; white-space: nowrap;">
+                        🔄 Azzera Tutte le Prove
+                    </button>
+                </div>
+
+                <!-- I DUE TASTI PRINCIPALI RICHIESTI -->
+                <div class="mode-selector-grid" role="tablist" aria-label="Scegli cosa fare su questo dispositivo">
+                    <button type="button" id="btn-mode-generate" class="mode-big-btn" role="tab" aria-selected="false">
+                        <span class="mode-step-pill pill-phone-1">📲 Da usare sul 1° Telefono (o PC)</span>
+                        <span class="mode-btn-title"><span>🎟️</span> Genera QR Code</span>
+                        <span class="mode-btn-desc">
+                            Simula l'arrivo di un partecipante: mostra sullo schermo un biglietto QR Code di prova pronto per essere inquadrato.
+                        </span>
+                    </button>
+
+                    <button type="button" id="btn-mode-verify" class="mode-big-btn" role="tab" aria-selected="false">
+                        <span class="mode-step-pill pill-phone-2">📷 Da usare sul 2° Telefono</span>
+                        <span class="mode-btn-title"><span>✅</span> Verifica QR Code</span>
+                        <span class="mode-btn-desc">
+                            Simula l'addetto all'ingresso: attiva la fotocamera dello smartphone, inquadra il QR Code e verifica la prenotazione.
+                        </span>
+                    </button>
+                </div>
+
+                <!-- ========================================================== -->
+                <!-- PANNELLO 1: GENERA QR CODE (TELEFONO DEL PARTECIPANTE)     -->
+                <!-- ========================================================== -->
+                <div id="panel-generate" class="panel-card" style="display: none;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 0.8rem;">
+                        <div>
+                            <h2 style="margin: 0; font-size: 1.4rem; color: white;">
+                                🎟️ Biglietto QR Code di Prova (Telefono 1)
+                            </h2>
+                            <p style="margin: 0.25rem 0 0; color: var(--text-secondary); font-size: 0.9rem;">
+                                Fai inquadrare questo QR Code dalla fotocamera dell'altro telefono (in modalità <strong>Verifica QR Code</strong>).
+                            </p>
+                        </div>
+                        <button type="button" id="btn-next-qr" class="btn btn-primary" style="padding: 0.65rem 1.25rem; font-size: 0.92rem; background: var(--color-blue); color: white; font-weight: 700;">
+                            🎲 Genera un altro QR Code
+                        </button>
+                    </div>
+
+                    <!-- Selettore rapido casi specifici -->
+                    <div class="scenario-pills" id="scenario-pills-container"></div>
+
+                    <!-- Card Bianca stile Email di Conferma -->
+                    <div class="simulated-ticket" id="simulated-ticket-card">
+                        <div class="simulated-ticket-header">
+                            <div style="font-family: var(--font-title); font-size: 1.2rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;">
+                                🎄 Pizzata Natalizia Virtus Groane
+                            </div>
+                            <div style="font-size: 0.78rem; color: #2ecc71; font-weight: 600; margin-top: 2px;">
+                                Biglietto di Prova &bull; Simulazione Ingresso
+                            </div>
+                        </div>
+                        <div class="simulated-ticket-body">
+                            <div class="ticket-code-label">Codice Prenotazione</div>
+                            <div class="ticket-code-value" id="gen-ticket-code">VG-PROVA-2026-001</div>
+
+                            <div class="qr-display-box" id="gen-qr-box" aria-label="QR Code generato"></div>
+
+                            <div class="ticket-summary-box" id="gen-ticket-details"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ========================================================== -->
+                <!-- PANNELLO 2: VERIFICA QR CODE (TELEFONO DELL'ADDETTO)       -->
+                <!-- ========================================================== -->
+                <div id="panel-verify" style="display: none;">
+
+                    <!-- CARD SCANNER FOTOCAMERA -->
+                    <div class="panel-card">
+                        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1rem;">
+                            <div>
+                                <h2 style="margin: 0; font-size: 1.4rem; color: white; display: flex; align-items: center; gap: 0.5rem;">
+                                    <span>📷</span> Scanner Fotocamera Check-in (Telefono 2)
+                                </h2>
+                                <p style="margin: 0.25rem 0 0; color: var(--text-secondary); font-size: 0.88rem;">
+                                    Premi <strong>Avvia Scanner Fotocamera</strong> (consenti l'uso della fotocamera se richiesto dal browser) e inquadra il QR Code.
+                                </p>
+                            </div>
+                            <div style="display: flex; gap: 0.7rem; flex-wrap: wrap;">
+                                <button type="button" id="btn-toggle-scanner" class="btn btn-primary" style="padding: 0.65rem 1.3rem; font-size: 0.92rem; background: var(--color-green); color: black; font-weight: 700;">
+                                    📷 Avvia Scanner Fotocamera
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Riquadro Video Fotocamera -->
+                        <div id="qr-reader" style="display: none;"></div>
+
+                        <!-- ESITO ULTIMA SCANSIONE (CHIARISSIMO PER L'OPERATORE) -->
+                        <div id="scan-result-box" class="scan-result-card" role="status" aria-live="polite"></div>
+
+                        <!-- PIANO B: Ricerca / Check-in Manuale -->
+                        <div style="margin-top: 1.2rem; padding-top: 1.1rem; border-top: 1px solid var(--border-color);">
+                            <div style="font-size: 0.83rem; color: var(--text-secondary); margin-bottom: 0.5rem; font-weight: 600;">
+                                🔎 <strong>Piano B (senza QR Code):</strong> se uno schermo è rotto o troppo scuro, prova a digitare il cognome o gli ultimi numeri del codice:
+                            </div>
+                            <div style="display: flex; gap: 0.7rem; max-width: 540px; flex-wrap: wrap;">
+                                <input type="text" id="manual-code-input" class="search-input" style="flex: 1;" placeholder="Es. Bianchi, Conti, oppure 001...">
+                                <button type="button" id="btn-manual-checkin" class="btn btn-secondary" style="padding: 0.6rem 1.15rem; font-size: 0.9rem; font-weight: 600;">
+                                    Conferma Presenza ✓
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- BARRA AVANZAMENTO PRESENZE DI PROVA -->
+                    <div class="checkin-progress-card">
+                        <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 0.5rem;">
+                            <div>
+                                <span style="font-size: 0.78rem; color: var(--color-green-light); text-transform: uppercase; font-weight: 700; letter-spacing: 0.05em;">
+                                    📊 Contatore Simulazione Ingresso
+                                </span>
+                                <h3 style="margin: 0.2rem 0 0; font-size: 1.35rem; color: white;">
+                                    Arrivi Registrati nella Prova
+                                </h3>
+                            </div>
+                            <div style="text-align: right;">
+                                <span style="font-size: 1.65rem; font-weight: 800; color: white;" id="kpi-presenti-display">0</span>
+                                <span style="font-size: 1.05rem; color: var(--text-secondary);"> / <span id="kpi-totale-display">0</span> persone</span>
+                                <span style="margin-left: 0.6rem; background: var(--color-green); color: black; padding: 0.2rem 0.55rem; border-radius: 4px; font-weight: bold; font-size: 0.82rem;" id="kpi-perc-display">0%</span>
+                            </div>
+                        </div>
+                        <div class="progress-bar-container">
+                            <div class="progress-bar-fill" id="progress-bar-fill"></div>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; font-size: 0.84rem; color: var(--text-secondary); margin-top: 0.35rem;">
+                            <span>🟢 Arrivati: <strong id="kpi-presenti-sub" style="color: white;">0</strong></span>
+                            <span>🔴 Da arrivare: <strong id="kpi-mancanti-sub" style="color: #fca5a5;">0</strong></span>
+                        </div>
+                    </div>
+
+                    <!-- ELENCO PRENOTAZIONI FITTIZIE DI PROVA -->
+                    <div class="panel-card" style="padding: 1.3rem;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.8rem; margin-bottom: 1rem;">
+                            <h3 style="margin: 0; font-size: 1.2rem; color: white;">
+                                📋 Lista Prenotazioni Fittizie di Prova
+                            </h3>
+                            <input type="text" id="table-search" class="search-input" placeholder="🔍 Filtra lista per nome o codice..." oninput="renderOrdersTable()">
+                        </div>
+
+                        <div class="orders-table-wrapper">
+                            <table class="table-custom">
+                                <thead>
+                                    <tr>
+                                        <th>Codice</th>
+                                        <th>Referente &amp; Partecipanti</th>
+                                        <th>Persone</th>
+                                        <th>Strisce da Consegnare</th>
+                                        <th>Stato Check-in</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="orders-tbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+    </main>
+
+    <!-- TOAST NOTIFICA CHECK-IN -->
+    <div id="toast-banner" class="toast-banner"></div>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="container footer-content">
+            <div class="footer-grid">
+                <div>
+                    <h3 class="footer-title">Virtus Groane ASD</h3>
+                    <p style="color: var(--text-secondary); margin-bottom: 1rem; font-size: 0.95rem;">
+                        Associazione Sportiva Dilettantistica fondata nel 1978. Atletica leggera, running e triathlon nel Parco delle Groane.
+                    </p>
+                    <p style="color: var(--text-muted); font-size: 0.85rem;">
+                        Affiliata FIDAL (MI102) &bull; FITRI &bull; AICS &bull; FIASP &bull; CONI (n. 36746)
+                    </p>
+                </div>
+                <div>
+                    <h4 class="footer-title">Link Rapidi</h4>
+                    <ul class="footer-links">
+                        <li><a href="index.html">Home</a></li>
+                        <li><a href="virtus.html">Chi Siamo</a></li>
+                        <li><a href="info-iscrizioni.html">Iscrizioni</a></li>
+                        <li><a href="abbigliamento.html">Abbigliamento</a></li>
+                        <li><a href="societa-ed-eventi.html">Società ed Eventi</a></li>
+                        <li><a href="contatti.html">Contatti</a></li>
+                        <li><a href="area-riservata.html" style="color: var(--color-green-light);">Area Riservata</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="footer-title">Contatti &amp; Sedi</h4>
+                    <ul class="footer-links" style="color: var(--text-secondary);">
+                        <li>Pista di Senago (Via Di Vittorio)</li>
+                        <li>Pista di Solaro (C.S. Gaetano Scirea)</li>
+                        <li>Limbiate (C.S. Comunale)</li>
+                        <li>Email: info@virtusgroane.com</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <p>&copy; 2026 Virtus Groane ASD. CF e P.IVA: 04577740964 &bull; <a href="area-riservata.html" style="color: var(--color-green-light);">Area Riservata</a> &bull; Ambiente di simulazione uso interno staff</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- LOGICA SIMULAZIONE GENERAZIONE E CONTROLLO QR CODE -->
+    <script>
+        if (window.location.hostname === 'virtusgroane.com') {
+            window.location.replace('https://www.virtusgroane.com' + window.location.pathname + window.location.search);
+        }
+
+        const DOMINIO_AUTORIZZATO = 'virtusgroane.com';
+        const GOOGLE_OAUTH_CLIENT_ID = '430736319015-ogb4t5t2tkn4r5nn3mgnn7pelbqmgiea.apps.googleusercontent.com';
+        const SESSION_PRACTICE_KEY = 'vg_christmas_practice_orders_v1';
+
+        // Prenotazioni 100% fittizie (nessun dato reale o personale) per simulare tutti i casi della serata
+        const DEFAULT_PRACTICE_ORDERS = [
+            {
+                bookingCode: 'VG-PROVA-2026-001',
+                shortLabel: '1. Singolo (2 Birre)',
+                cognome: 'Bianchi',
+                nome: 'Marco',
+                settore: 'Masters Atletica e Triathlon',
+                partecipantiCount: 1,
+                margherita: 1,
+                rossa: 0,
+                acqua: 0,
+                coca: 0,
+                aranciata: 0,
+                birre: 2,
+                pandoro: 1,
+                panettone: 0,
+                note: '',
+                quota: 23,
+                presente: false,
+                checkinTime: '',
+                partecipanti: [
+                    { nomeCompleto: 'Bianchi Marco', pizza: 'Margherita', bevanda: '2 Birre 🍻', dolce: 'Pandoro', intolleranze: '' }
+                ]
+            },
+            {
+                bookingCode: 'VG-PROVA-2026-002',
+                shortLabel: '2. Caso Celiachia ⚠️',
+                cognome: 'Colombo',
+                nome: 'Laura',
+                settore: 'Running School',
+                partecipantiCount: 1,
+                margherita: 1,
+                rossa: 0,
+                acqua: 0,
+                coca: 1,
+                aranciata: 0,
+                birre: 0,
+                pandoro: 0,
+                panettone: 1,
+                note: 'Colombo Laura: Celiaca (pizza senza glutine)',
+                quota: 15,
+                presente: false,
+                checkinTime: '',
+                partecipanti: [
+                    { nomeCompleto: 'Colombo Laura', pizza: 'Margherita', bevanda: 'Coca-Cola 🥤', dolce: 'Panettone', intolleranze: 'Celiaca (pizza senza glutine)' }
+                ]
+            },
+            {
+                bookingCode: 'VG-PROVA-2026-003',
+                shortLabel: '3. Coppia (2 pers.)',
+                cognome: 'Villa',
+                nome: 'Roberto',
+                settore: 'Mamme che Sport!',
+                partecipantiCount: 2,
+                margherita: 1,
+                rossa: 1,
+                acqua: 1,
+                coca: 0,
+                aranciata: 0,
+                birre: 1,
+                pandoro: 2,
+                panettone: 0,
+                note: '',
+                quota: 34,
+                presente: false,
+                checkinTime: '',
+                partecipanti: [
+                    { nomeCompleto: 'Villa Roberto', pizza: 'Margherita', bevanda: '1 Birra 🍺', dolce: 'Pandoro', intolleranze: '' },
+                    { nomeCompleto: 'Galli Elena', pizza: 'Rossa', bevanda: 'Acqua 💧', dolce: 'Pandoro', intolleranze: '' }
+                ]
+            },
+            {
+                bookingCode: 'VG-PROVA-2026-004',
+                shortLabel: '4. Famiglia (3 pers.)',
+                cognome: 'Ferrari',
+                nome: 'Andrea',
+                settore: 'Atletica giovanile',
+                partecipantiCount: 3,
+                margherita: 2,
+                rossa: 1,
+                acqua: 0,
+                coca: 1,
+                aranciata: 1,
+                birre: 1,
+                pandoro: 2,
+                panettone: 1,
+                note: '',
+                quota: 49,
+                presente: false,
+                checkinTime: '',
+                partecipanti: [
+                    { nomeCompleto: 'Ferrari Andrea', pizza: 'Margherita', bevanda: '1 Birra 🍺', dolce: 'Panettone', intolleranze: '' },
+                    { nomeCompleto: 'Fontana Silvia', pizza: 'Margherita', bevanda: 'Coca-Cola 🥤', dolce: 'Pandoro', intolleranze: '' },
+                    { nomeCompleto: 'Ferrari Matteo', pizza: 'Rossa', bevanda: 'Aranciata 🍊', dolce: 'Pandoro', intolleranze: '' }
+                ]
+            },
+            {
+                bookingCode: 'VG-PROVA-2026-005',
+                shortLabel: '5. Famiglia 4 + Lattosio ⚠️',
+                cognome: 'Conti',
+                nome: 'Stefano',
+                settore: 'Atletica giovanile',
+                partecipantiCount: 4,
+                margherita: 3,
+                rossa: 1,
+                acqua: 1,
+                coca: 1,
+                aranciata: 1,
+                birre: 2,
+                pandoro: 3,
+                panettone: 1,
+                note: 'Conti Sofia: Intollerante al lattosio (no mozzarella)',
+                quota: 68,
+                presente: false,
+                checkinTime: '',
+                partecipanti: [
+                    { nomeCompleto: 'Conti Stefano', pizza: 'Margherita', bevanda: '2 Birre 🍻', dolce: 'Pandoro', intolleranze: '' },
+                    { nomeCompleto: 'Riva Francesca', pizza: 'Margherita', bevanda: 'Acqua 💧', dolce: 'Panettone', intolleranze: '' },
+                    { nomeCompleto: 'Conti Tommaso', pizza: 'Margherita', bevanda: 'Coca-Cola 🥤', dolce: 'Pandoro', intolleranze: '' },
+                    { nomeCompleto: 'Conti Sofia', pizza: 'Rossa', bevanda: 'Aranciata 🍊', dolce: 'Pandoro', intolleranze: 'Intollerante al lattosio' }
+                ]
+            }
+        ];
+
+        // Caso extra per far provare cosa succede se qualcuno mostra un QR code errato/sconosciuto
+        const INVALID_TEST_SCENARIO = {
+            bookingCode: 'VG-ERRORE-999',
+            shortLabel: '❌ QR Non Valido',
+            isInvalidTest: true
+        };
+
+        let practiceOrders = [];
+        let currentScenarioIndex = 0;
+        let activeMode = ''; // 'generate' | 'verify'
+        let html5QrCode = null;
+        let isScannerRunning = false;
+        let lastScannedCode = '';
+        let lastScannedAt = 0;
+
+        const loginContainer = document.getElementById('login-container');
+        const practiceContainer = document.getElementById('practice-container');
+        const loginErrorAlert = document.getElementById('login-error-alert');
+        const loginErrorMessage = document.getElementById('login-error-message');
+        const userDisplayName = document.getElementById('user-display-name');
+        const userDisplayEmail = document.getElementById('user-display-email');
+        const userAvatarImg = document.getElementById('user-avatar-img');
+
+        const btnModeGenerate = document.getElementById('btn-mode-generate');
+        const btnModeVerify = document.getElementById('btn-mode-verify');
+        const panelGenerate = document.getElementById('panel-generate');
+        const panelVerify = document.getElementById('panel-verify');
+        const btnToggleScanner = document.getElementById('btn-toggle-scanner');
+        const qrReaderDiv = document.getElementById('qr-reader');
+        const scanResultBox = document.getElementById('scan-result-box');
+        const toastBanner = document.getElementById('toast-banner');
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function playBeep(freq = 880, duration = 0.22) {
+            try {
+                const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.value = freq;
+                gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (e) {}
+            try {
+                if (navigator.vibrate) navigator.vibrate(freq >= 600 ? 120 : [90, 60, 90]);
+            } catch (e) {}
+        }
+
+        function showToast(msg, bgColor = '#10b981') {
+            toastBanner.textContent = msg;
+            toastBanner.style.background = bgColor;
+            toastBanner.style.color = '#000000';
+            toastBanner.style.display = 'block';
+            clearTimeout(window._vgToastTimer);
+            window._vgToastTimer = setTimeout(() => {
+                toastBanner.style.display = 'none';
+            }, 3500);
+        }
+
+        // Autenticazione Google Identity Services (@virtusgroane.com)
+        function parseJwt(token) {
+            try {
+                const base64Url = token.split('.')[1];
+                const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+                const jsonPayload = decodeURIComponent(atob(base64).split('').map(c => {
+                    return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+                }).join(''));
+                return JSON.parse(jsonPayload);
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function isValidStaffSession(user) {
+            if (!user || !user.email || !user.idToken) return false;
+            const email = user.email.toLowerCase().trim();
+            if (!email.endsWith('@' + DOMINIO_AUTORIZZATO)) return false;
+            const payload = parseJwt(user.idToken);
+            if (!payload || (payload.email || '').toLowerCase().trim() !== email) return false;
+            if (payload.aud && payload.aud !== GOOGLE_OAUTH_CLIENT_ID) return false;
+            if (payload.email_verified === false || payload.email_verified === 'false') return false;
+            if (payload.exp && (payload.exp * 1000) < Date.now()) return false;
+            return true;
+        }
+
+        window.handleCredentialResponse = function(response) {
+            loginErrorAlert.style.display = 'none';
+            const data = parseJwt(response.credential);
+            if (!data || !data.email || data.email_verified === false) {
+                loginErrorMessage.textContent = 'Impossibile verificare le credenziali fornite da Google.';
+                loginErrorAlert.style.display = 'block';
+                return;
+            }
+            if (data.aud && data.aud !== GOOGLE_OAUTH_CLIENT_ID) {
+                loginErrorMessage.textContent = 'Client OAuth non autorizzato.';
+                loginErrorAlert.style.display = 'block';
+                return;
+            }
+            const email = data.email.toLowerCase().trim();
+            if (email.endsWith('@' + DOMINIO_AUTORIZZATO)) {
+                const user = {
+                    email: email,
+                    name: data.name || email,
+                    picture: data.picture || '',
+                    idToken: response.credential,
+                    exp: data.exp || 0
+                };
+                const serialized = JSON.stringify(user);
+                sessionStorage.setItem('vg_staff_user', serialized);
+                localStorage.setItem('vg_staff_user', serialized);
+                unlockPracticeArea(user);
+            } else {
+                loginErrorMessage.innerHTML = `L'account <strong>${escapeHtml(email)}</strong> non appartiene al dominio societario (@${DOMINIO_AUTORIZZATO}).`;
+                loginErrorAlert.style.display = 'block';
+            }
+        };
+
+        function unlockPracticeArea(user) {
+            userDisplayName.textContent = user.name;
+            userDisplayEmail.textContent = user.email;
+            if (user.picture) userAvatarImg.src = user.picture;
+
+            loginContainer.style.display = 'none';
+            practiceContainer.style.display = 'block';
+
+            initPracticeData();
+            renderScenarioGenerator(currentScenarioIndex);
+            updateProgressAndTable();
+        }
+
+        document.getElementById('btn-logout').addEventListener('click', () => {
+            if (isScannerRunning) stopScanner();
+            sessionStorage.removeItem('vg_staff_user');
+            localStorage.removeItem('vg_staff_user');
+            sessionStorage.removeItem(SESSION_PRACTICE_KEY);
+            loginContainer.style.display = 'block';
+            practiceContainer.style.display = 'none';
+        });
+
+        // Gestione dati di simulazione (solo in sessionStorage locale)
+        function initPracticeData() {
+            try {
+                const saved = sessionStorage.getItem(SESSION_PRACTICE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        practiceOrders = parsed;
+                        return;
+                    }
+                }
+            } catch (e) {}
+            practiceOrders = JSON.parse(JSON.stringify(DEFAULT_PRACTICE_ORDERS));
+            savePracticeData();
+        }
+
+        function savePracticeData() {
+            try {
+                sessionStorage.setItem(SESSION_PRACTICE_KEY, JSON.stringify(practiceOrders));
+            } catch (e) {}
+        }
+
+        document.getElementById('btn-reset-all').addEventListener('click', () => {
+            practiceOrders = JSON.parse(JSON.stringify(DEFAULT_PRACTICE_ORDERS));
+            savePracticeData();
+            lastScannedCode = '';
+            scanResultBox.style.display = 'none';
+            updateProgressAndTable();
+            showToast('🔄 Tutte le prenotazioni di prova sono state azzerate!');
+        });
+
+        // Scelta tra i 2 Tasti Principali: GENERA QR vs VERIFICA QR
+        function setMode(mode) {
+            activeMode = mode;
+            if (mode === 'generate') {
+                if (isScannerRunning) stopScanner();
+                btnModeGenerate.classList.add('active-generate');
+                btnModeGenerate.setAttribute('aria-selected', 'true');
+                btnModeVerify.classList.remove('active-verify');
+                btnModeVerify.setAttribute('aria-selected', 'false');
+                panelGenerate.style.display = 'block';
+                panelVerify.style.display = 'none';
+                renderScenarioGenerator(currentScenarioIndex);
+            } else if (mode === 'verify') {
+                btnModeVerify.classList.add('active-verify');
+                btnModeVerify.setAttribute('aria-selected', 'true');
+                btnModeGenerate.classList.remove('active-generate');
+                btnModeGenerate.setAttribute('aria-selected', 'false');
+                panelGenerate.style.display = 'none';
+                panelVerify.style.display = 'block';
+                updateProgressAndTable();
+            }
+        }
+
+        btnModeGenerate.addEventListener('click', () => setMode('generate'));
+        btnModeVerify.addEventListener('click', () => setMode('verify'));
+
+        // =====================================================================
+        // MODALITÀ 1: GENERATORE QR CODE DI PROVA
+        // =====================================================================
+        function getAllScenarios() {
+            return [...practiceOrders, INVALID_TEST_SCENARIO];
+        }
+
+        function buildQrElement(text) {
+            const box = document.getElementById('gen-qr-box');
+            box.innerHTML = '';
+            if (typeof window.qrcode === 'function') {
+                try {
+                    const qr = window.qrcode(0, 'M');
+                    qr.addData(text);
+                    qr.make();
+                    box.innerHTML = qr.createSvgTag({ cellSize: 6, margin: 2, scalable: true });
+                    return;
+                } catch (e) {}
+            }
+            const img = document.createElement('img');
+            img.alt = 'QR Code ' + text;
+            img.src = 'https://quickchart.io/qr?text=' + encodeURIComponent(text) + '&size=220&margin=2';
+            box.appendChild(img);
+        }
+
+        function renderScenarioGenerator(index) {
+            const scenarios = getAllScenarios();
+            currentScenarioIndex = ((index % scenarios.length) + scenarios.length) % scenarios.length;
+            const item = scenarios[currentScenarioIndex];
+
+            // Pillole di selezione rapida
+            const pillsContainer = document.getElementById('scenario-pills-container');
+            pillsContainer.innerHTML = scenarios.map((sc, idx) => `
+                <button type="button" class="scenario-pill ${idx === currentScenarioIndex ? 'active' : ''}" onclick="selectScenario(${idx})">
+                    ${escapeHtml(sc.shortLabel)}
+                </button>
+            `).join('');
+
+            document.getElementById('gen-ticket-code').textContent = item.bookingCode;
+            buildQrElement(item.bookingCode);
+
+            const detailsBox = document.getElementById('gen-ticket-details');
+            if (item.isInvalidTest) {
+                detailsBox.innerHTML = `
+                    <div style="color: #b91c1c; font-weight: 700; margin-bottom: 0.3rem;">
+                        🧪 Test Codice Sconosciuto / Errato
+                    </div>
+                    <div style="font-size: 0.84rem; color: #475569;">
+                        Inquadra questo QR Code con l'altro telefono per vedere l'avviso rosso di <strong>codice non presente in lista</strong>.
+                    </div>
+                `;
+            } else {
+                const pRows = item.partecipanti.map(p => `
+                    <li style="margin-bottom: 0.25rem;">
+                        <strong>${escapeHtml(p.nomeCompleto)}</strong>: ${escapeHtml(p.pizza)}, ${escapeHtml(p.bevanda)}, ${escapeHtml(p.dolce)}
+                        ${p.intolleranze ? `<br><span style="color: #dc2626; font-weight: 700;">⚠️ ${escapeHtml(p.intolleranze)}</span>` : ''}
+                    </li>
+                `).join('');
+
+                detailsBox.innerHTML = `
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.45rem;">
+                        <strong style="color: #0f172a; font-size: 0.98rem;">👤 Ref: ${escapeHtml(item.cognome)} ${escapeHtml(item.nome)}</strong>
+                        <span style="background: #dbeafe; color: #1e40af; font-weight: 700; font-size: 0.78rem; padding: 2px 8px; border-radius: 12px;">
+                            ${item.partecipantiCount} ${item.partecipantiCount === 1 ? 'persona' : 'persone'}
+                        </span>
+                    </div>
+                    <div style="font-size: 0.8rem; color: #64748b; margin-bottom: 0.45rem;">
+                        Tavolo/Settore: <strong>${escapeHtml(item.settore)}</strong>
+                    </div>
+                    <ul style="margin: 0; padding-left: 1.1rem; font-size: 0.83rem; line-height: 1.4;">
+                        ${pRows}
+                    </ul>
+                `;
+            }
+        }
+
+        window.selectScenario = function(idx) {
+            renderScenarioGenerator(idx);
+        };
+
+        document.getElementById('btn-next-qr').addEventListener('click', () => {
+            renderScenarioGenerator(currentScenarioIndex + 1);
+        });
+
+        // =====================================================================
+        // MODALITÀ 2: VERIFICA / SCANNER QR CODE (TELEFONO ADDETTO)
+        // =====================================================================
+        function showScanOutcome(type, order, rawCode) {
+            scanResultBox.style.display = 'block';
+            scanResultBox.className = 'scan-result-card';
+
+            if (type === 'ok') {
+                scanResultBox.classList.add('scan-result-ok');
+                scanResultBox.innerHTML = `
+                    <div style="font-size: 1.15rem; font-weight: 800; color: #2ecc71; margin-bottom: 0.35rem;">
+                        ✅ CHECK-IN CONFERMATO!
+                    </div>
+                    <div style="font-size: 1.05rem; color: white; font-weight: 700;">
+                        ${escapeHtml(order.cognome)} ${escapeHtml(order.nome)} &mdash; <span style="color: #ffd100;">${order.partecipantiCount} ${order.partecipantiCount === 1 ? 'persona' : 'persone'}</span>
+                    </div>
+                    <div style="font-size: 0.86rem; color: var(--text-secondary); margin-top: 0.25rem;">
+                        Codice: <strong style="color: #93c5fd;">${escapeHtml(order.bookingCode)}</strong> &bull; Settore: <strong>${escapeHtml(order.settore)}</strong>
+                    </div>
+                    <div style="margin-top: 0.65rem; background: rgba(0, 0, 0, 0.3); padding: 0.65rem 0.85rem; border-radius: 6px; font-size: 0.88rem; color: #e2e8f0;">
+                        🏷️ <strong>Consegna bustina con ${order.partecipantiCount} ${order.partecipantiCount === 1 ? 'striscia' : 'strisce'}:</strong><br>
+                        🍕 ${order.margherita} Margherita, ${order.rossa} Rossa &bull;
+                        🥤 ${order.acqua} Acqua, ${order.coca} Coca, ${order.aranciata} Aranciata
+                        ${order.birre > 0 ? ` &bull; <strong style="color: #ffd100;">🍺 ${order.birre} Birre</strong>` : ''} &bull;
+                        ⭐ ${order.pandoro} Pandoro, 🍞 ${order.panettone} Panettone
+                    </div>
+                    ${order.note ? `
+                        <div style="margin-top: 0.6rem; background: rgba(239, 68, 68, 0.2); border: 1px solid #f87171; color: #fecaca; padding: 0.55rem 0.8rem; border-radius: 6px; font-weight: 700; font-size: 0.88rem;">
+                            🚨 ATTENZIONE ALLERGIA / INTOLLERANZA: ${escapeHtml(order.note)}
+                        </div>
+                    ` : ''}
+                `;
+            } else if (type === 'duplicate') {
+                scanResultBox.classList.add('scan-result-duplicate');
+                scanResultBox.innerHTML = `
+                    <div style="font-size: 1.1rem; font-weight: 800; color: #fbbf24; margin-bottom: 0.3rem;">
+                        ⚠️ PRENOTAZIONE GIÀ REGISTRATA PRESENTE!
+                    </div>
+                    <div style="font-size: 0.95rem; color: white;">
+                        <strong>${escapeHtml(order.cognome)} ${escapeHtml(order.nome)}</strong> (${escapeHtml(order.bookingCode)}) risulta già entrato alle ore <strong>${escapeHtml(order.checkinTime || 'precedenti')}</strong>.
+                    </div>
+                `;
+            } else {
+                scanResultBox.classList.add('scan-result-error');
+                scanResultBox.innerHTML = `
+                    <div style="font-size: 1.1rem; font-weight: 800; color: #f87171; margin-bottom: 0.3rem;">
+                        ❌ QR CODE NON RICONOSCIUTO
+                    </div>
+                    <div style="font-size: 0.92rem; color: #fecaca;">
+                        Il codice letto (<strong>${escapeHtml(rawCode)}</strong>) non corrisponde a nessuna prenotazione in lista. Usa la ricerca per cognome qui sotto.
+                    </div>
+                `;
+            }
+        }
+
+        window.togglePracticeCheckin = function(bookingCode, isPresent, fromScanner = false) {
+            const target = practiceOrders.find(o => o.bookingCode === bookingCode);
+            if (!target) return;
+
+            if (isPresent && target.presente && fromScanner) {
+                playBeep(440, 0.3);
+                showScanOutcome('duplicate', target, bookingCode);
+                showToast(`ℹ️ ${target.cognome} ${target.nome} è già registrato come presente!`, '#fbbf24');
+                return;
+            }
+
+            target.presente = isPresent;
+            target.checkinTime = isPresent
+                ? new Date().toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })
+                : '';
+
+            savePracticeData();
+            updateProgressAndTable();
+
+            if (isPresent) {
+                playBeep(880, 0.22);
+                showScanOutcome('ok', target, bookingCode);
+                showToast(`🎉 Check-in di prova confermato: ${target.cognome} ${target.nome} (${target.partecipantiCount} pers.)!`);
+            } else {
+                scanResultBox.style.display = 'none';
+                showToast(`↩️ Presenza annullata per ${target.cognome} ${target.nome}`, '#94a3b8');
+            }
+        };
+
+        function handleScannedCode(rawText) {
+            const cleanCode = (rawText || '').trim();
+            if (!cleanCode) return;
+
+            // Evita letture multiple involontarie dello stesso frame entro 3 secondi
+            const now = Date.now();
+            if (cleanCode.toUpperCase() === lastScannedCode && (now - lastScannedAt) < 3000) {
+                return;
+            }
+            lastScannedCode = cleanCode.toUpperCase();
+            lastScannedAt = now;
+
+            const order = practiceOrders.find(o =>
+                cleanCode.toUpperCase().includes(o.bookingCode.toUpperCase())
+            );
+
+            if (order) {
+                window.togglePracticeCheckin(order.bookingCode, true, true);
+            } else {
+                playBeep(320, 0.35);
+                showScanOutcome('error', null, cleanCode);
+                showToast(`⚠️ QR Code non presente in lista: ${cleanCode}`, '#f87171');
+            }
+        }
+
+        btnToggleScanner.addEventListener('click', () => {
+            if (isScannerRunning) {
+                stopScanner();
+            } else {
+                startScanner();
+            }
+        });
+
+        function startScanner() {
+            qrReaderDiv.style.display = 'block';
+            btnToggleScanner.textContent = '⏹️ Ferma Fotocamera';
+            btnToggleScanner.className = 'btn btn-secondary';
+            btnToggleScanner.style.background = '';
+            btnToggleScanner.style.color = '';
+
+            html5QrCode = new Html5Qrcode('qr-reader');
+            const config = { fps: 10, qrbox: { width: 240, height: 240 } };
+
+            html5QrCode.start(
+                { facingMode: 'environment' },
+                config,
+                (decodedText) => {
+                    handleScannedCode(decodedText);
+                },
+                () => {}
+            ).then(() => {
+                isScannerRunning = true;
+            }).catch(() => {
+                alert('Impossibile accedere alla fotocamera: assicurati di aver premuto "Consenti" alla richiesta del browser o usa la ricerca manuale qui sotto.');
+                stopScanner();
+            });
+        }
+
+        function stopScanner() {
+            if (html5QrCode) {
+                html5QrCode.stop().then(() => {
+                    html5QrCode.clear();
+                    resetScannerButton();
+                }).catch(() => {
+                    resetScannerButton();
+                });
+            } else {
+                resetScannerButton();
+            }
+        }
+
+        function resetScannerButton() {
+            qrReaderDiv.style.display = 'none';
+            btnToggleScanner.textContent = '📷 Avvia Scanner Fotocamera';
+            btnToggleScanner.className = 'btn btn-primary';
+            btnToggleScanner.style.background = 'var(--color-green)';
+            btnToggleScanner.style.color = 'black';
+            isScannerRunning = false;
+        }
+
+        // Piano B: Check-in Manuale per codice o cognome
+        const manualCodeInput = document.getElementById('manual-code-input');
+        const btnManualCheckin = document.getElementById('btn-manual-checkin');
+
+        btnManualCheckin.addEventListener('click', () => {
+            const val = manualCodeInput.value.trim().toLowerCase();
+            if (!val) return;
+
+            const order = practiceOrders.find(o =>
+                o.bookingCode.toLowerCase().includes(val) ||
+                o.cognome.toLowerCase().includes(val) ||
+                o.nome.toLowerCase().includes(val) ||
+                o.partecipanti.some(p => p.nomeCompleto.toLowerCase().includes(val))
+            );
+
+            if (order) {
+                window.togglePracticeCheckin(order.bookingCode, true, true);
+                manualCodeInput.value = '';
+            } else {
+                playBeep(320, 0.35);
+                showScanOutcome('error', null, manualCodeInput.value.trim());
+                showToast(`⚠️ Nessuna prenotazione di prova trovata per "${manualCodeInput.value.trim()}"`, '#f87171');
+            }
+        });
+
+        manualCodeInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') btnManualCheckin.click();
+        });
+
+        // Aggiornamento barra avanzamento e tabella
+        function updateProgressAndTable() {
+            let totPosti = 0;
+            let totPresenti = 0;
+            practiceOrders.forEach(o => {
+                totPosti += o.partecipantiCount;
+                if (o.presente) totPresenti += o.partecipantiCount;
+            });
+            const perc = totPosti > 0 ? Math.round((totPresenti / totPosti) * 100) : 0;
+
+            document.getElementById('kpi-presenti-display').textContent = totPresenti;
+            document.getElementById('kpi-totale-display').textContent = totPosti;
+            document.getElementById('kpi-perc-display').textContent = perc + '%';
+            document.getElementById('progress-bar-fill').style.width = perc + '%';
+            document.getElementById('kpi-presenti-sub').textContent = totPresenti;
+            document.getElementById('kpi-mancanti-sub').textContent = Math.max(0, totPosti - totPresenti);
+
+            renderOrdersTable();
+        }
+
+        window.renderOrdersTable = function() {
+            const tbody = document.getElementById('orders-tbody');
+            const q = (document.getElementById('table-search').value || '').trim().toLowerCase();
+
+            const filtered = practiceOrders.filter(o => {
+                if (!q) return true;
+                return o.bookingCode.toLowerCase().includes(q) ||
+                    o.cognome.toLowerCase().includes(q) ||
+                    o.nome.toLowerCase().includes(q) ||
+                    o.settore.toLowerCase().includes(q) ||
+                    o.partecipanti.some(p => p.nomeCompleto.toLowerCase().includes(q));
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--text-muted); padding: 1.5rem;">Nessuna prenotazione di prova trovata.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(o => {
+                const safeCode = escapeHtml(o.bookingCode);
+                const partHtml = o.partecipanti.map(p => `
+                    <div style="font-size: 0.78rem; color: #cbd5e1; margin-top: 2px;">
+                        &bull; <strong>${escapeHtml(p.nomeCompleto)}</strong>: ${escapeHtml(p.pizza)}, ${escapeHtml(p.bevanda)}, ${escapeHtml(p.dolce)}
+                        ${p.intolleranze ? ` <span style="color: #f87171; font-weight: 700;">[⚠️ ${escapeHtml(p.intolleranze)}]</span>` : ''}
+                    </div>
+                `).join('');
+
+                return `
+                    <tr class="${o.presente ? 'row-presente' : ''}">
+                        <td style="font-family: monospace; font-weight: 700; color: #60a5fa; white-space: nowrap;">${safeCode}</td>
+                        <td>
+                            <strong style="color: white;">${escapeHtml(o.cognome)} ${escapeHtml(o.nome)}</strong>
+                            <div style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 4px;">${escapeHtml(o.settore)}</div>
+                            ${partHtml}
+                        </td>
+                        <td style="text-align: center;"><strong style="font-size: 1.05rem; color: white;">${o.partecipantiCount}</strong></td>
+                        <td style="font-size: 0.83rem; color: var(--text-secondary);">
+                            🍕 ${o.margherita} Marg. / ${o.rossa} Rossa<br>
+                            🥤 ${o.acqua} Acq. / ${o.coca} Coca / ${o.aranciata} Aran.
+                            ${o.birre > 0 ? ` &bull; <strong style="color: #ffd100;">🍺 ${o.birre} Birre</strong>` : ''}<br>
+                            ⭐ ${o.pandoro} Pand. / 🍞 ${o.panettone} Panett.
+                        </td>
+                        <td>
+                            ${o.presente ? `
+                                <div style="display: flex; flex-direction: column; gap: 0.35rem; align-items: flex-start;">
+                                    <span class="badge-status badge-presente">✅ Presente (${escapeHtml(o.checkinTime || 'OK')})</span>
+                                    <button type="button" class="btn-checkin-cancel" data-code="${safeCode}" onclick="togglePracticeCheckin(this.dataset.code, false)">Annulla</button>
+                                </div>
+                            ` : `
+                                <button type="button" class="btn-checkin" data-code="${safeCode}" onclick="togglePracticeCheckin(this.dataset.code, true)">
+                                    ✓ Convalida Arrivo
+                                </button>
+                            `}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        };
+
+        // Ripristino automatico sessione @virtusgroane.com se già autenticato
+        document.addEventListener('DOMContentLoaded', () => {
+            const savedUser = sessionStorage.getItem('vg_staff_user') || localStorage.getItem('vg_staff_user');
+            if (savedUser) {
+                try {
+                    const user = JSON.parse(savedUser);
+                    if (isValidStaffSession(user)) {
+                        unlockPracticeArea(user);
+                    } else {
+                        sessionStorage.removeItem('vg_staff_user');
+                        localStorage.removeItem('vg_staff_user');
+                    }
+                } catch (e) {
+                    sessionStorage.removeItem('vg_staff_user');
+                    localStorage.removeItem('vg_staff_user');
+                }
+            }
+        });
+    </script>
+</body>
+</html>
