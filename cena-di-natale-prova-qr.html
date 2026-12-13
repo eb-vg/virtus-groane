@@ -502,6 +502,17 @@
             text-align: center;
         }
 
+        /* Blocco CSS pre-autenticazione (anche in caso di stampa forzata) */
+        body:not(.staff-authenticated) #practice-container {
+            display: none !important;
+        }
+
+        @media print {
+            body:not(.staff-authenticated) * {
+                display: none !important;
+            }
+        }
+
         @media (max-width: 600px) {
             .panel-card {
                 padding: 1.15rem;
@@ -674,7 +685,7 @@
                         </div>
                     </div>
                     <div style="display: flex; align-items: center; gap: 0.7rem; flex-wrap: wrap;">
-                        <a href="docs/guida-pizzata-natale-2026.html" target="_blank" rel="opener" class="btn btn-secondary" style="padding: 0.48rem 0.95rem; font-size: 0.84rem; border-color: rgba(255, 209, 0, 0.4); color: #ffd100;">
+                        <a href="docs/guida-pizzata-natale-2026.html" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" style="padding: 0.48rem 0.95rem; font-size: 0.84rem; border-color: rgba(255, 209, 0, 0.4); color: #ffd100;">
                             📖 Guida Serata &nearr;
                         </a>
                         <a href="cena-di-natale.html" class="btn btn-secondary" style="padding: 0.48rem 0.95rem; font-size: 0.84rem;">
@@ -1134,31 +1145,34 @@
             if (!email.endsWith('@' + DOMINIO_AUTORIZZATO)) return false;
             const payload = parseJwt(user.idToken);
             if (!payload || (payload.email || '').toLowerCase().trim() !== email) return false;
-            if (payload.aud && payload.aud !== GOOGLE_OAUTH_CLIENT_ID) return false;
-            if (payload.email_verified === false || payload.email_verified === 'false') return false;
-            if (payload.exp && (payload.exp * 1000) < Date.now()) return false;
+            if (payload.iss && payload.iss !== 'accounts.google.com' && payload.iss !== 'https://accounts.google.com') return false;
+            if (payload.aud !== GOOGLE_OAUTH_CLIENT_ID) return false;
+            if (payload.hd && payload.hd.toLowerCase() !== DOMINIO_AUTORIZZATO) return false;
+            if (payload.email_verified !== true && payload.email_verified !== 'true') return false;
+            if (!payload.exp || (payload.exp * 1000) < Date.now()) return false;
             return true;
         }
 
         window.handleCredentialResponse = function(response) {
             loginErrorAlert.style.display = 'none';
             const data = parseJwt(response.credential);
-            if (!data || !data.email || data.email_verified === false) {
+            if (!data || !data.email || (data.email_verified !== true && data.email_verified !== 'true')) {
                 loginErrorMessage.textContent = 'Impossibile verificare le credenziali fornite da Google.';
                 loginErrorAlert.style.display = 'block';
                 return;
             }
-            if (data.aud && data.aud !== GOOGLE_OAUTH_CLIENT_ID) {
+            if ((data.iss && data.iss !== 'accounts.google.com' && data.iss !== 'https://accounts.google.com') || data.aud !== GOOGLE_OAUTH_CLIENT_ID) {
                 loginErrorMessage.textContent = 'Client OAuth non autorizzato.';
                 loginErrorAlert.style.display = 'block';
                 return;
             }
             const email = data.email.toLowerCase().trim();
-            if (email.endsWith('@' + DOMINIO_AUTORIZZATO)) {
+            if (email.endsWith('@' + DOMINIO_AUTORIZZATO) && (!data.hd || data.hd.toLowerCase() === DOMINIO_AUTORIZZATO)) {
+                const safePicture = (data.picture && /^https:\/\/lh3\.googleusercontent\.com\//i.test(data.picture)) ? data.picture : '';
                 const user = {
                     email: email,
                     name: data.name || email,
-                    picture: data.picture || '',
+                    picture: safePicture,
                     idToken: response.credential,
                     exp: data.exp || 0
                 };
@@ -1173,9 +1187,12 @@
         };
 
         function unlockPracticeArea(user) {
+            document.body.classList.add('staff-authenticated');
             userDisplayName.textContent = user.name;
             userDisplayEmail.textContent = user.email;
-            if (user.picture) userAvatarImg.src = user.picture;
+            if (user.picture && /^https:\/\/lh3\.googleusercontent\.com\//i.test(user.picture)) {
+                userAvatarImg.src = user.picture;
+            }
 
             loginContainer.style.display = 'none';
             practiceContainer.style.display = 'block';
@@ -1187,8 +1204,11 @@
 
         document.getElementById('btn-logout').addEventListener('click', () => {
             if (isScannerRunning) stopScanner();
+            document.body.classList.remove('staff-authenticated');
             sessionStorage.removeItem('vg_staff_user');
             localStorage.removeItem('vg_staff_user');
+            sessionStorage.removeItem('vg_christmas_orders');
+            localStorage.removeItem('vg_christmas_orders');
             sessionStorage.removeItem(SESSION_PRACTICE_KEY);
             loginContainer.style.display = 'block';
             practiceContainer.style.display = 'none';
@@ -1270,10 +1290,10 @@
                     return;
                 } catch (e) {}
             }
-            const img = document.createElement('img');
-            img.alt = 'QR Code ' + text;
-            img.src = 'https://quickchart.io/qr?text=' + encodeURIComponent(text) + '&size=220&margin=2';
-            box.appendChild(img);
+            const fallback = document.createElement('div');
+            fallback.style.cssText = 'padding: 1rem; color: #b91c1c; font-size: 0.85rem; font-weight: 600;';
+            fallback.textContent = 'Libreria QR non caricata: ricarica la pagina verificando la connessione.';
+            box.appendChild(fallback);
         }
 
         function renderScenarioGenerator(index) {
