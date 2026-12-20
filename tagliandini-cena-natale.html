@@ -1136,13 +1136,15 @@
         }
 
         function isValidStaffSession(user) {
-            if (!user || !user.email || !user.idToken) return false;
+            if (!user || !user.email) return false;
             const email = user.email.toLowerCase().trim();
             if (!email.endsWith('@' + DOMINIO_AUTORIZZATO)) return false;
+            if (user.sessionToken && user.sessionExp && (Number(user.sessionExp) * 1000) > Date.now()) return true;
+            if (!user.idToken) return false;
             const payload = parseJwt(user.idToken);
-            if (!payload || payload.email.toLowerCase().trim() !== email) return false;
+            if (!payload || (payload.email || '').toLowerCase().trim() !== email) return false;
             if (payload.email_verified === false || payload.email_verified === 'false') return false;
-            if (payload.exp && (payload.exp * 1000) < Date.now()) return false;
+            if (!payload.exp || (payload.exp * 1000) <= Date.now()) return false;
             return true;
         }
 
@@ -1248,11 +1250,19 @@
                         body: JSON.stringify({
                             action: 'GET_CHRISTMAS_DASHBOARD',
                             userEmail: user.email,
-                            idToken: user.idToken || ''
+                            idToken: user.idToken || '',
+                            sessionToken: user.sessionToken || ''
                         })
                     });
                     if (res.ok) {
                         const data = await res.json();
+                        if (data && data.sessionToken && data.sessionExp) {
+                            user.sessionToken = data.sessionToken;
+                            user.sessionExp = Number(data.sessionExp);
+                            const serialized = JSON.stringify(user);
+                            sessionStorage.setItem('vg_staff_user', serialized);
+                            localStorage.setItem('vg_staff_user', serialized);
+                        }
                         if (data && data.status === 'UNAUTHORIZED') {
                             staffLogout();
                             showGateError(data.message || "Sessione scaduta o non autorizzata.");

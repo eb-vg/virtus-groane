@@ -1112,13 +1112,15 @@
         }
 
         function isValidStaffSession(user) {
-            if (!user || !user.email || !user.idToken) return false;
+            if (!user || !user.email) return false;
             const email = user.email.toLowerCase().trim();
             if (!email.endsWith('@' + DOMINIO_AUTORIZZATO)) return false;
+            if (user.sessionToken && user.sessionExp && (Number(user.sessionExp) * 1000) > Date.now()) return true;
+            if (!user.idToken) return false;
             const payload = parseJwt(user.idToken);
             if (!payload || !payload.email || payload.email.toLowerCase().trim() !== email) return false;
             if (payload.email_verified === false || payload.email_verified === 'false') return false;
-            if (payload.exp && (payload.exp * 1000) < Date.now()) return false;
+            if (!payload.exp || (payload.exp * 1000) <= Date.now()) return false;
             return true;
         }
 
@@ -1686,7 +1688,8 @@
 
             const payload = {
                 action: 'REGISTER_CHRISTMAS_BOOKING',
-                idToken: currentStaffUser.idToken,
+                idToken: currentStaffUser.idToken || '',
+                sessionToken: currentStaffUser.sessionToken || '',
                 userEmail: currentStaffUser.email,
                 honeypot: honeypotVal,
                 formElapsedSeconds: elapsedSeconds,
@@ -1716,6 +1719,13 @@
                 }
 
                 const result = await response.json();
+                if (result && result.sessionToken && result.sessionExp && currentStaffUser) {
+                    currentStaffUser.sessionToken = result.sessionToken;
+                    currentStaffUser.sessionExp = Number(result.sessionExp);
+                    const serialized = JSON.stringify(currentStaffUser);
+                    sessionStorage.setItem('vg_staff_user', serialized);
+                    localStorage.setItem('vg_staff_user', serialized);
+                }
                 if (result && result.status === 'UNAUTHORIZED') {
                     btnConfirmSend.disabled = false;
                     btnConfirmSend.innerHTML = 'Invia e Ricevi QR Code via Email 🚀';

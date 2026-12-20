@@ -352,15 +352,91 @@
             position: fixed;
             bottom: 2rem;
             right: 2rem;
+            left: 2rem;
+            max-width: 520px;
+            margin: 0 auto;
             background: #10b981;
             color: black;
-            padding: 1rem 1.6rem;
+            padding: 1rem 1.4rem;
             border-radius: 10px;
             font-weight: 700;
-            font-size: 1rem;
-            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+            font-size: 0.96rem;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.45);
             z-index: 99999;
+            text-align: center;
             transition: opacity 0.3s;
+        }
+
+        /* Esito Scansione QR / Check-in (Conferma Server Reale) */
+        .scan-result-card {
+            display: none;
+            border-radius: 10px;
+            padding: 1.15rem 1.3rem;
+            margin: 1.1rem 0 0.4rem;
+        }
+
+        .scan-result-pending {
+            background: rgba(59, 130, 246, 0.14);
+            border: 2px solid #60a5fa;
+        }
+
+        .scan-result-ok {
+            background: rgba(36, 178, 103, 0.15);
+            border: 2px solid var(--color-green-light);
+        }
+
+        .scan-result-duplicate {
+            background: rgba(245, 158, 11, 0.15);
+            border: 2px solid #fbbf24;
+        }
+
+        .scan-result-error {
+            background: rgba(239, 68, 68, 0.16);
+            border: 2px solid #f87171;
+        }
+
+        /* Banner Allerta Sessione Scaduta & Coda Offline */
+        .critical-alert-banner {
+            display: none;
+            background: rgba(185, 28, 28, 0.22);
+            border: 2px solid #ef4444;
+            border-radius: 12px;
+            padding: 1.25rem 1.4rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 8px 24px rgba(239, 68, 68, 0.25);
+        }
+
+        .queue-alert-banner {
+            display: none;
+            background: rgba(245, 158, 11, 0.14);
+            border: 1.5px solid #fbbf24;
+            border-radius: 10px;
+            padding: 0.95rem 1.25rem;
+            margin-bottom: 1.4rem;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+        }
+
+        .badge-queued {
+            background: rgba(245, 158, 11, 0.18);
+            color: #fcd34d;
+            border: 1px solid rgba(245, 158, 11, 0.45);
+        }
+
+        .session-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            font-size: 0.78rem;
+            font-weight: 600;
+            padding: 0.22rem 0.65rem;
+            border-radius: 20px;
+            margin-top: 0.25rem;
+            background: rgba(36, 178, 103, 0.14);
+            color: #86efac;
+            border: 1px solid rgba(46, 204, 113, 0.35);
         }
     </style>
 </head>
@@ -515,6 +591,7 @@
                         <div class="user-details">
                             <h3 id="user-display-name">Nome Operatore</h3>
                             <p id="user-display-email">email@virtusgroane.com</p>
+                            <span id="session-status-pill" class="session-pill">🟢 Sessione attiva</span>
                         </div>
                     </div>
                     <div style="display: flex; align-items: center; gap: 0.8rem; flex-wrap: wrap;">
@@ -542,12 +619,48 @@
                     </div>
                 </div>
 
+                <!-- ALLERTA CRITICA NON SILENZIOSA: SESSIONE SCADUTA (CON RINNOVO 1-CLICK E SALVATAGGIO CODICE IN SOSPESO) -->
+                <div id="reauth-banner" class="critical-alert-banner" role="alert" aria-live="assertive">
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+                        <div style="flex: 1; min-width: 260px;">
+                            <div style="font-size: 1.15rem; font-weight: 800; color: #fecaca; margin-bottom: 0.3rem;">
+                                🚨 ATTENZIONE: SESSIONE STAFF SCADUTA — RINNOVA L'ACCESSO
+                            </div>
+                            <div id="reauth-banner-msg" style="font-size: 0.92rem; color: #fee2e2; line-height: 1.45;">
+                                Per proteggere i dati, è necessario rinnovare l'accesso con il tuo account <strong>@virtusgroane.com</strong>. Eventuali QR code appena letti sono tenuti in memoria e verranno salvati automaticamente appena clicchi sul pulsante Google qui accanto.
+                            </div>
+                        </div>
+                        <div id="reauth-signin-slot" style="background: #ffffff; padding: 6px 10px; border-radius: 8px; min-height: 48px; display: flex; align-items: center; justify-content: center;"></div>
+                    </div>
+                </div>
+
+                <!-- BANNER CODA DI SALVATAGGIO AUTOMATICO (SE MANCA RETE 4G/WI-FI NEL SALONE) -->
+                <div id="pending-queue-banner" class="queue-alert-banner" role="status" aria-live="polite">
+                    <div style="font-size: 0.9rem; color: #fef3c7; line-height: 1.45;">
+                        <strong>📡 Sincronizzazione rete in corso (<span id="pending-queue-count">0</span> check-in in coda):</strong>
+                        il segnale internet è debole o assente. I check-in in coda vengono ritentati automaticamente ogni 4 secondi finché il Foglio Google non conferma il salvataggio.
+                    </div>
+                    <button type="button" id="btn-retry-queue-now" class="btn btn-secondary" style="padding: 0.45rem 0.95rem; font-size: 0.84rem; border-color: #fbbf24; color: #fde68a; font-weight: 700; white-space: nowrap;">
+                        🔄 Riprova Ora
+                    </button>
+                </div>
+
+                <!-- AVVISO FALLBACK OFFLINE / DATI DIMOSTRATIVI -->
+                <div id="mock-fallback-banner" class="queue-alert-banner" style="border-color: #f87171; background: rgba(239, 68, 68, 0.14);">
+                    <div style="font-size: 0.9rem; color: #fecaca; line-height: 1.45;">
+                        <strong>⚠️ Attenzione — Foglio Google non raggiungibile:</strong> stai visualizzando dati dimostrativi offline. Verifica la connessione internet e premi <strong>Ricarica Foglio</strong> prima di iniziare il check-in.
+                    </div>
+                    <button type="button" onclick="loadDashboardData()" class="btn btn-secondary" style="padding: 0.45rem 0.95rem; font-size: 0.84rem; border-color: #f87171; color: #fecaca; font-weight: 700;">
+                        🔄 Ricarica Foglio
+                    </button>
+                </div>
+
                 <!-- AVANZAMENTO CHECK-IN DELLA SERATA -->
                 <div class="checkin-progress-card">
                     <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 0.5rem;">
                         <div>
                             <span style="font-size: 0.82rem; color: var(--color-green-light); text-transform: uppercase; font-weight: 700; letter-spacing: 0.05em;">
-                                📍 Presenze in Tempo Reale &bull; 17 Dicembre
+                                📍 Presenze Reali su Foglio Google &bull; Multi-Dispositivo
                             </span>
                             <h2 style="margin: 0.2rem 0 0; font-size: 1.5rem; color: white;">
                                 Arrivi &amp; Check-in all'Ingresso
@@ -564,9 +677,17 @@
                         <div class="progress-bar-fill" id="progress-bar-fill"></div>
                     </div>
 
-                    <div style="display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.4rem;">
-                        <span>🟢 Arrivati: <strong id="kpi-presenti-sub" style="color: white;">0</strong></span>
-                        <span>🔴 Mancanti: <strong id="kpi-mancanti-sub" style="color: #fca5a5;">0</strong></span>
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.6rem; font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.45rem;">
+                        <div style="display: flex; gap: 1.1rem; flex-wrap: wrap;">
+                            <span>🟢 Arrivati (confermati): <strong id="kpi-presenti-sub" style="color: white;">0</strong></span>
+                            <span>🔴 Mancanti: <strong id="kpi-mancanti-sub" style="color: #fca5a5;">0</strong></span>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 0.6rem; font-size: 0.79rem; color: var(--text-muted);">
+                            <span id="last-sync-label">Allineamento automatico attivo</span>
+                            <button type="button" id="btn-sync-now" onclick="syncCheckinsFromServer(false)" style="background: rgba(255,255,255,0.06); border: 1px solid var(--border-color); color: var(--text-secondary); padding: 0.22rem 0.6rem; border-radius: 6px; font-size: 0.78rem; cursor: pointer;" title="Riallinea subito le presenze registrate dagli altri smartphone all'ingresso">
+                                🔄 Allinea Telefoni
+                            </button>
+                        </div>
                     </div>
                 </div>
 
@@ -578,7 +699,7 @@
                                 <span>📷</span> Scanner QR Code Fotocamera
                             </h3>
                             <p style="margin: 0.2rem 0 0; color: var(--text-secondary); font-size: 0.88rem;">
-                                Inquadra il QR code mostrato dallo smartphone dell'atleta o digita il codice di prenotazione
+                                Inquadra il QR code mostrato dallo smartphone dell'atleta o digita il codice/cognome (il BIP verde suona solo a salvataggio confermato sul Foglio Google)
                             </p>
                         </div>
                         <div style="display: flex; gap: 0.8rem;">
@@ -590,6 +711,9 @@
 
                     <!-- Reader Video Scanner Fotocamera -->
                     <div id="qr-reader" style="display: none;"></div>
+
+                    <!-- Riquadro Esito Ultima Scansione (Verde = Salvato su Google, Giallo = Già Entrato / Coda, Rosso = Errore) -->
+                    <div id="scan-result-box" class="scan-result-card" role="status" aria-live="polite"></div>
 
                     <!-- Input Check-in Rapido Manuale -->
                     <div style="display: flex; gap: 0.8rem; max-width: 540px; margin-top: 1rem;">
@@ -725,22 +849,53 @@
         ✅ Check-in convalidato!
     </div>
 
-    <!-- AUDIO FEEDBACK (Beep con Web Audio API) -->
+    <!-- AUDIO & HAPTIC FEEDBACK DISTINTI (Conferma vs Avviso vs Errore) -->
     <script>
-        function playBeep() {
+        function playToneSequence(notes, vibratePattern) {
             try {
                 const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-                const osc = audioCtx.createOscillator();
-                const gain = audioCtx.createGain();
-                osc.type = "sine";
-                osc.frequency.value = 880; // A5
-                gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.25);
-                osc.connect(gain);
-                gain.connect(audioCtx.destination);
-                osc.start();
-                osc.stop(audioCtx.currentTime + 0.25);
-            } catch(e) {}
+                let startOffset = audioCtx.currentTime;
+                notes.forEach(n => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = n.type || "sine";
+                    osc.frequency.setValueAtTime(n.freq, startOffset);
+                    gain.gain.setValueAtTime(n.vol || 0.3, startOffset);
+                    gain.gain.exponentialRampToValueAtTime(0.01, startOffset + n.dur);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(startOffset);
+                    osc.stop(startOffset + n.dur);
+                    startOffset += (n.dur + (n.gap || 0.04));
+                });
+            } catch (e) {}
+            try {
+                if (navigator.vibrate && vibratePattern) navigator.vibrate(vibratePattern);
+            } catch (e) {}
+        }
+
+        function playBeep() {
+            // Doppio tono acuto positivo: suona SOLO a scrittura confermata dal Foglio Google
+            playToneSequence([
+                { freq: 740, dur: 0.11, type: "sine", vol: 0.32, gap: 0.03 },
+                { freq: 1046, dur: 0.22, type: "sine", vol: 0.35, gap: 0 }
+            ], 130);
+        }
+
+        function playWarningBeep() {
+            // Doppio tono medio per presenza già registrata o messa in coda rete
+            playToneSequence([
+                { freq: 440, dur: 0.16, type: "triangle", vol: 0.32, gap: 0.06 },
+                { freq: 440, dur: 0.18, type: "triangle", vol: 0.32, gap: 0 }
+            ], [90, 60, 90]);
+        }
+
+        function playErrorBeep() {
+            // Allarme grave per errore di salvataggio, QR sconosciuto o sessione scaduta
+            playToneSequence([
+                { freq: 240, dur: 0.22, type: "sawtooth", vol: 0.35, gap: 0.07 },
+                { freq: 195, dur: 0.28, type: "sawtooth", vol: 0.35, gap: 0 }
+            ], [180, 70, 180, 70, 200]);
         }
     </script>
 
@@ -793,13 +948,29 @@
         }
 
         const DOMINIO_AUTORIZZATO = 'virtusgroane.com';
+        const GOOGLE_OAUTH_CLIENT_ID = '430736319015-ogb4t5t2tkn4r5nn3mgnn7pelbqmgiea.apps.googleusercontent.com';
         const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycby90eW3dKucfZW1H8NqLS0cQ_E9CuEz7IHCaCvwq3FuhHEWYAGiISkEam_VpnGYyK7e/exec';
+        const SCAN_DEBOUNCE_MS = 3000; // Filtro "cassa del supermercato": ignora lo stesso QR per 3 secondi
+        const MULTI_PHONE_SYNC_MS = 20000; // Riallineamento automatico tra 2/3+ telefoni ogni 20 secondi
+        const PENDING_QUEUE_KEY = 'vg_christmas_pending_checkins_v1';
 
         let currentStaffUser = null;
         let allOrders = [];
         let currentFilter = 'all';
         let html5QrCode = null;
         let isScannerRunning = false;
+        let isUsingMockFallback = false;
+
+        // Stato anti-rimbalzo scanner, richieste in volo e coda offline
+        let lastScannedKey = '';
+        let lastScannedAt = 0;
+        const inFlightCodes = new Set();
+        let pendingCheckinQueue = [];
+        let queueRetryTimer = null;
+        let multiPhoneSyncTimer = null;
+        let sessionWatchdogTimer = null;
+        let isProcessingQueue = false;
+        let reauthButtonRendered = false;
 
         const loginContainer = document.getElementById('login-container');
         const dashboardContainer = document.getElementById('dashboard-container');
@@ -808,7 +979,18 @@
         const userDisplayName = document.getElementById('user-display-name');
         const userDisplayEmail = document.getElementById('user-display-email');
         const userAvatarImg = document.getElementById('user-avatar-img');
+        const sessionStatusPill = document.getElementById('session-status-pill');
         const btnLogout = document.getElementById('btn-logout');
+
+        const reauthBanner = document.getElementById('reauth-banner');
+        const reauthBannerMsg = document.getElementById('reauth-banner-msg');
+        const reauthSigninSlot = document.getElementById('reauth-signin-slot');
+        const pendingQueueBanner = document.getElementById('pending-queue-banner');
+        const pendingQueueCountEl = document.getElementById('pending-queue-count');
+        const btnRetryQueueNow = document.getElementById('btn-retry-queue-now');
+        const mockFallbackBanner = document.getElementById('mock-fallback-banner');
+        const scanResultBox = document.getElementById('scan-result-box');
+        const lastSyncLabel = document.getElementById('last-sync-label');
 
         const toastBanner = document.getElementById('toast-banner');
         const btnToggleScanner = document.getElementById('btn-toggle-scanner');
@@ -960,15 +1142,115 @@
             }
         }
 
+        function getEffectiveSessionExpMs(user) {
+            if (!user) return 0;
+            let googleExpMs = 0;
+            if (user.idToken) {
+                const payload = parseJwt(user.idToken);
+                if (payload && payload.exp) {
+                    googleExpMs = payload.exp * 1000;
+                }
+            }
+            const staffSessionExpMs = (user.sessionToken && user.sessionExp) ? (Number(user.sessionExp) * 1000) : 0;
+            return Math.max(googleExpMs, staffSessionExpMs);
+        }
+
         function isValidStaffSession(user) {
-            if (!user || !user.email || !user.idToken) return false;
+            if (!user || !user.email) return false;
             const email = user.email.toLowerCase().trim();
             if (!email.endsWith('@' + DOMINIO_AUTORIZZATO)) return false;
+
+            const hasSessionToken = Boolean(user.sessionToken && user.sessionExp && (Number(user.sessionExp) * 1000) > Date.now());
+            if (hasSessionToken) return true;
+
+            if (!user.idToken) return false;
             const payload = parseJwt(user.idToken);
-            if (!payload || payload.email.toLowerCase().trim() !== email) return false;
+            if (!payload || (payload.email || '').toLowerCase().trim() !== email) return false;
             if (payload.email_verified === false || payload.email_verified === 'false') return false;
-            if (payload.exp && (payload.exp * 1000) < Date.now()) return false;
+            if (!payload.exp || (payload.exp * 1000) <= Date.now()) return false;
             return true;
+        }
+
+        function persistStaffUser(user) {
+            currentStaffUser = user;
+            const serialized = JSON.stringify(user);
+            sessionStorage.setItem('vg_staff_user', serialized);
+            localStorage.setItem('vg_staff_user', serialized);
+            updateSessionBadgeUi();
+        }
+
+        function captureSessionFromServer(data) {
+            if (!currentStaffUser || !data || !data.sessionToken || !data.sessionExp) return;
+            currentStaffUser.sessionToken = data.sessionToken;
+            currentStaffUser.sessionExp = Number(data.sessionExp);
+            persistStaffUser(currentStaffUser);
+        }
+
+        function updateSessionBadgeUi() {
+            if (!sessionStatusPill) return;
+            if (!currentStaffUser || !isValidStaffSession(currentStaffUser)) {
+                sessionStatusPill.textContent = '🔴 Sessione scaduta — rinnova accesso';
+                sessionStatusPill.style.background = 'rgba(239, 68, 68, 0.2)';
+                sessionStatusPill.style.color = '#fca5a5';
+                sessionStatusPill.style.borderColor = '#ef4444';
+                return;
+            }
+            const expMs = getEffectiveSessionExpMs(currentStaffUser);
+            const remMin = Math.max(0, Math.round((expMs - Date.now()) / 60000));
+            const expClock = new Date(expMs).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
+            const isExtended = Boolean(currentStaffUser.sessionToken && currentStaffUser.sessionExp);
+
+            if (remMin <= 15) {
+                sessionStatusPill.textContent = `🟠 Sessione in scadenza alle ${expClock} (${remMin} min)`;
+                sessionStatusPill.style.background = 'rgba(245, 158, 11, 0.2)';
+                sessionStatusPill.style.color = '#fde68a';
+                sessionStatusPill.style.borderColor = '#fbbf24';
+            } else {
+                sessionStatusPill.textContent = isExtended
+                    ? `🟢 Sessione serata attiva fino alle ${expClock}`
+                    : `🟢 Sessione attiva fino alle ${expClock}`;
+                sessionStatusPill.style.background = 'rgba(36, 178, 103, 0.14)';
+                sessionStatusPill.style.color = '#86efac';
+                sessionStatusPill.style.borderColor = 'rgba(46, 204, 113, 0.35)';
+            }
+        }
+
+        // Allerta NON silenziosa quando la sessione scade mentre l'operatore è nella dashboard
+        function triggerSessionExpiredAlert(customMsg) {
+            playErrorBeep();
+            updateSessionBadgeUi();
+            if (reauthBannerMsg) {
+                const queuedInfo = pendingCheckinQueue.length > 0
+                    ? ` <strong>(${pendingCheckinQueue.length} check-in in attesa verrà salvato in automatico appena accedi!)</strong>`
+                    : '';
+                reauthBannerMsg.innerHTML = escapeHtml(customMsg || 'La sessione di sicurezza è scaduta. Premi il pulsante Google qui accanto per rinnovarla per altre 8 ore.') + queuedInfo;
+            }
+            if (reauthBanner) {
+                reauthBanner.style.display = 'block';
+            }
+            if (!reauthButtonRendered && reauthSigninSlot) {
+                if (window.google && window.google.accounts && window.google.accounts.id) {
+                    try {
+                        reauthSigninSlot.innerHTML = '';
+                        window.google.accounts.id.initialize({
+                            client_id: GOOGLE_OAUTH_CLIENT_ID,
+                            callback: window.handleCredentialResponse
+                        });
+                        window.google.accounts.id.renderButton(reauthSigninSlot, {
+                            type: 'standard',
+                            shape: 'rectangular',
+                            theme: 'outline',
+                            text: 'signin_with',
+                            size: 'large'
+                        });
+                        reauthButtonRendered = true;
+                    } catch (e) {}
+                }
+                if (!reauthButtonRendered) {
+                    reauthSigninSlot.innerHTML = `<button type="button" class="btn btn-primary" onclick="logout()" style="color:#000; font-weight:700;">🔑 Riaccedi con Google</button>`;
+                }
+            }
+            showToast('🚨 SESSIONE SCADUTA: rinnova subito l\'accesso nel riquadro rosso in alto!', '#ef4444');
         }
 
         window.handleCredentialResponse = function(response) {
@@ -981,13 +1263,18 @@
 
             const email = data.email.toLowerCase().trim();
             if (email.endsWith('@' + DOMINIO_AUTORIZZATO)) {
-                loginSuccess({
+                const wasAlreadyInDashboard = dashboardContainer.style.display === 'block' && allOrders.length > 0 && !isUsingMockFallback;
+                const userObj = {
                     email: email,
                     name: data.name || email,
                     picture: data.picture || '',
                     idToken: response.credential,
-                    exp: data.exp || 0
-                });
+                    exp: data.exp || 0,
+                    sessionToken: '',
+                    sessionExp: 0
+                };
+                if (reauthBanner) reauthBanner.style.display = 'none';
+                loginSuccess(userObj, wasAlreadyInDashboard);
             } else {
                 showLoginError(`L'account <strong>${escapeHtml(email)}</strong> non appartiene al dominio societario (@${DOMINIO_AUTORIZZATO}).`);
             }
@@ -998,11 +1285,8 @@
             loginErrorAlert.style.display = 'block';
         }
 
-        function loginSuccess(user) {
-            currentStaffUser = user;
-            const serialized = JSON.stringify(user);
-            sessionStorage.setItem('vg_staff_user', serialized);
-            localStorage.setItem('vg_staff_user', serialized);
+        function loginSuccess(user, isSeamlessRenewal = false) {
+            persistStaffUser(user);
 
             userDisplayName.textContent = user.name;
             userDisplayEmail.textContent = user.email;
@@ -1011,21 +1295,68 @@
             loginContainer.style.display = 'none';
             dashboardContainer.style.display = 'block';
 
-            loadDashboardData();
+            loadPendingQueueFromStorage();
+            startBackgroundTimers();
+
+            if (isSeamlessRenewal) {
+                showToast('✅ Sessione rinnovata! Salvataggio check-in in sospeso...', '#10b981');
+                processPendingQueue().then(() => syncCheckinsFromServer(true));
+            } else {
+                loadDashboardData();
+            }
+        }
+
+        function stopBackgroundTimers() {
+            if (queueRetryTimer) { clearInterval(queueRetryTimer); queueRetryTimer = null; }
+            if (multiPhoneSyncTimer) { clearInterval(multiPhoneSyncTimer); multiPhoneSyncTimer = null; }
+            if (sessionWatchdogTimer) { clearInterval(sessionWatchdogTimer); sessionWatchdogTimer = null; }
+        }
+
+        function startBackgroundTimers() {
+            stopBackgroundTimers();
+
+            // 1. Watchdog sessione ogni 15s: aggiorna pillola orario e avvisa subito se scade
+            sessionWatchdogTimer = setInterval(() => {
+                if (!currentStaffUser) return;
+                updateSessionBadgeUi();
+                if (!isValidStaffSession(currentStaffUser) && reauthBanner && reauthBanner.style.display !== 'block') {
+                    triggerSessionExpiredAlert('La sessione staff è scaduta: tocca il pulsante Google per rinnovarla prima delle prossime scansioni.');
+                }
+            }, 15000);
+
+            // 2. Retry automatico coda rete ogni 4s se ci sono check-in in attesa di rete
+            queueRetryTimer = setInterval(() => {
+                if (pendingCheckinQueue.length > 0 && isValidStaffSession(currentStaffUser)) {
+                    processPendingQueue();
+                }
+            }, 4000);
+
+            // 3. Riallineamento automatico multi-telefono ogni 20s (2, 3 o più smartphone all'ingresso)
+            multiPhoneSyncTimer = setInterval(() => {
+                if (document.visibilityState === 'visible' && isValidStaffSession(currentStaffUser) && !isUsingMockFallback && inFlightCodes.size === 0) {
+                    syncCheckinsFromServer(true);
+                }
+            }, MULTI_PHONE_SYNC_MS);
         }
 
         function logout() {
+            stopBackgroundTimers();
             currentStaffUser = null;
             allOrders = [];
+            pendingCheckinQueue = [];
             sessionStorage.removeItem('vg_staff_user');
             localStorage.removeItem('vg_staff_user');
             sessionStorage.removeItem('vg_christmas_orders');
             localStorage.removeItem('vg_christmas_orders');
+            sessionStorage.removeItem(PENDING_QUEUE_KEY);
             const btnSheet = document.getElementById('btn-open-sheet');
             if (btnSheet) {
                 btnSheet.style.display = 'none';
                 btnSheet.href = '#';
             }
+            if (reauthBanner) reauthBanner.style.display = 'none';
+            if (pendingQueueBanner) pendingQueueBanner.style.display = 'none';
+            if (scanResultBox) scanResultBox.style.display = 'none';
             if (isScannerRunning) stopScanner();
             loginContainer.style.display = 'block';
             dashboardContainer.style.display = 'none';
@@ -1033,30 +1364,136 @@
 
         btnLogout.addEventListener('click', logout);
 
-        // Caricamento dati da Google Apps Script (solo per sessione autenticata)
+        async function fetchWithTimeout(url, options, timeoutMs = 12000) {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), timeoutMs);
+            try {
+                return await fetch(url, { ...options, signal: controller.signal });
+            } finally {
+                clearTimeout(timer);
+            }
+        }
+
+        // Gestione Coda di Sicurezza per Micro-Cadute Rete 4G/Wi-Fi
+        function loadPendingQueueFromStorage() {
+            try {
+                const raw = sessionStorage.getItem(PENDING_QUEUE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed)) pendingCheckinQueue = parsed;
+                }
+            } catch (e) {
+                pendingCheckinQueue = [];
+            }
+            updatePendingQueueUi();
+        }
+
+        function savePendingQueueToStorage() {
+            try {
+                sessionStorage.setItem(PENDING_QUEUE_KEY, JSON.stringify(pendingCheckinQueue));
+            } catch (e) {}
+            updatePendingQueueUi();
+        }
+
+        function enqueuePendingCheckin(code, isPresent, label) {
+            const clean = String(code || '').trim().toUpperCase();
+            if (!clean) return;
+            const existingIdx = pendingCheckinQueue.findIndex(item => item.code.toUpperCase() === clean);
+            const entry = { code: code, isPresent: isPresent, label: label || code, queuedAt: Date.now() };
+            if (existingIdx >= 0) {
+                pendingCheckinQueue[existingIdx] = entry;
+            } else {
+                pendingCheckinQueue.push(entry);
+            }
+            savePendingQueueToStorage();
+            filterTable();
+        }
+
+        function removePendingCheckin(code) {
+            const clean = String(code || '').trim().toUpperCase();
+            const prevLen = pendingCheckinQueue.length;
+            pendingCheckinQueue = pendingCheckinQueue.filter(item => item.code.toUpperCase() !== clean);
+            if (pendingCheckinQueue.length !== prevLen) {
+                savePendingQueueToStorage();
+            }
+        }
+
+        function isCodeQueued(bookingCode) {
+            const clean = String(bookingCode || '').trim().toUpperCase();
+            return pendingCheckinQueue.some(item => item.code.toUpperCase() === clean);
+        }
+
+        function updatePendingQueueUi() {
+            if (!pendingQueueBanner || !pendingQueueCountEl) return;
+            if (pendingCheckinQueue.length > 0) {
+                pendingQueueCountEl.textContent = pendingCheckinQueue.length;
+                pendingQueueBanner.style.display = 'flex';
+            } else {
+                pendingQueueBanner.style.display = 'none';
+            }
+        }
+
+        if (btnRetryQueueNow) {
+            btnRetryQueueNow.addEventListener('click', () => processPendingQueue());
+        }
+
+        window.addEventListener('online', () => {
+            if (pendingCheckinQueue.length > 0 && isValidStaffSession(currentStaffUser)) {
+                processPendingQueue();
+            }
+        });
+
+        async function processPendingQueue() {
+            if (isProcessingQueue || pendingCheckinQueue.length === 0 || !isValidStaffSession(currentStaffUser)) return;
+            isProcessingQueue = true;
+            try {
+                const snapshot = [...pendingCheckinQueue];
+                for (const item of snapshot) {
+                    const ok = await performCheckin(item.code, item.isPresent, 'queue-retry');
+                    if (!ok) break; // Se la rete è ancora giù o sessione scaduta, attendi il prossimo ciclo
+                }
+            } finally {
+                isProcessingQueue = false;
+            }
+        }
+
+        // Caricamento dati completi da Google Apps Script
         async function loadDashboardData() {
-            if (!currentStaffUser || !currentStaffUser.email || !currentStaffUser.idToken) {
+            if (!currentStaffUser || !currentStaffUser.email) {
                 logout();
                 return;
             }
             try {
-                const response = await fetch(APPS_SCRIPT_URL, {
+                const response = await fetchWithTimeout(APPS_SCRIPT_URL, {
                     method: 'POST',
                     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                     body: JSON.stringify({
                         action: 'GET_CHRISTMAS_DASHBOARD',
                         userEmail: currentStaffUser.email,
-                        idToken: currentStaffUser.idToken
+                        idToken: currentStaffUser.idToken || '',
+                        sessionToken: currentStaffUser.sessionToken || ''
                     })
-                });
+                }, 15000);
+
                 if (response.ok) {
                     const data = await response.json();
                     if (data && data.status === 'UNAUTHORIZED') {
-                        showLoginError(data.message || "Sessione non autorizzata o scaduta. Effettua nuovamente l'accesso.");
-                        logout();
+                        if (allOrders.length > 0 && !isUsingMockFallback) {
+                            currentStaffUser.sessionToken = '';
+                            currentStaffUser.sessionExp = 0;
+                            triggerSessionExpiredAlert(data.message);
+                        } else {
+                            showLoginError(data.message || "Sessione non autorizzata o scaduta. Effettua nuovamente l'accesso.");
+                            logout();
+                        }
                         return;
                     }
                     if (data && data.status === 'SUCCESS' && Array.isArray(data.orders)) {
+                        captureSessionFromServer(data);
+                        isUsingMockFallback = false;
+                        if (mockFallbackBanner) mockFallbackBanner.style.display = 'none';
+                        if (reauthBanner) reauthBanner.style.display = 'none';
+
                         allOrders = data.orders;
                         sessionStorage.setItem('vg_christmas_orders', JSON.stringify(allOrders));
                         localStorage.removeItem('vg_christmas_orders');
@@ -1067,18 +1504,122 @@
                                 btnSheet.style.display = 'inline-flex';
                             }
                         }
+                        if (lastSyncLabel) {
+                            lastSyncLabel.textContent = 'Ultimo sync foglio: ' + new Date().toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                        }
                         renderDashboard(data.kpi, allOrders, data.allergies || []);
+
+                        if (pendingCheckinQueue.length > 0) {
+                            processPendingQueue();
+                        }
                         return;
                     }
                 }
             } catch (err) {
-                console.warn("Chiamata Web App fallita, uso dati di sessione/collaudo:", err);
+                console.warn("Chiamata Web App fallita, verifico cache di sessione:", err);
             }
 
-            // Fallback con dati di sessione (mai localStorage persistente)
-            allOrders = JSON.parse(sessionStorage.getItem('vg_christmas_orders')) || INITIAL_MOCK_ORDERS;
+            // Fallback: usa cache sessionStorage se presente, altrimenti segnala chiaramente modalità offline dimostrativa
+            const cachedSessionOrders = sessionStorage.getItem('vg_christmas_orders');
+            if (cachedSessionOrders) {
+                try {
+                    allOrders = JSON.parse(cachedSessionOrders);
+                    isUsingMockFallback = false;
+                } catch (e) {
+                    allOrders = INITIAL_MOCK_ORDERS;
+                    isUsingMockFallback = true;
+                }
+            } else {
+                allOrders = INITIAL_MOCK_ORDERS;
+                isUsingMockFallback = true;
+            }
+            if (mockFallbackBanner) {
+                mockFallbackBanner.style.display = isUsingMockFallback ? 'flex' : 'none';
+            }
             recalculateAndRender();
         }
+
+        // Riallineamento leggero tra i 2, 3 o più telefoni all'ingresso
+        window.syncCheckinsFromServer = async function(silent = true) {
+            if (!currentStaffUser || !isValidStaffSession(currentStaffUser)) return;
+            if (pendingCheckinQueue.length > 0) {
+                await processPendingQueue();
+            }
+            try {
+                const response = await fetchWithTimeout(APPS_SCRIPT_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({
+                        action: 'GET_CHRISTMAS_CHECKIN_SYNC',
+                        userEmail: currentStaffUser.email,
+                        idToken: currentStaffUser.idToken || '',
+                        sessionToken: currentStaffUser.sessionToken || ''
+                    })
+                }, 10000);
+
+                if (!response.ok) return;
+                const data = await response.json();
+
+                if (data && data.status === 'UNAUTHORIZED') {
+                    currentStaffUser.sessionToken = '';
+                    currentStaffUser.sessionExp = 0;
+                    triggerSessionExpiredAlert(data.message);
+                    return;
+                }
+
+                // Retrocompatibilità automatica se lo script pubblicato non ha ancora GET_CHRISTMAS_CHECKIN_SYNC
+                if (data && data.status === 'ERROR' && String(data.message || '').includes('Azione sconosciuta')) {
+                    await loadDashboardData();
+                    return;
+                }
+
+                if (data && data.status === 'SUCCESS' && Array.isArray(data.states)) {
+                    captureSessionFromServer(data);
+
+                    // Se un altro operatore ha aggiunto una nuova prenotazione manuale, ricarica l'elenco completo
+                    if (data.states.length !== allOrders.length) {
+                        await loadDashboardData();
+                        return;
+                    }
+
+                    const stateMap = new Map();
+                    data.states.forEach(s => stateMap.set(String(s.bookingCode || '').toUpperCase(), s));
+                    let anyDiff = false;
+
+                    allOrders.forEach(o => {
+                        const key = String(o.bookingCode || '').toUpperCase();
+                        if (inFlightCodes.has(key) || isCodeQueued(key)) return;
+                        const remote = stateMap.get(key);
+                        if (remote) {
+                            const remPres = Boolean(remote.presente);
+                            const remTime = remote.checkinTime || '';
+                            if (o.presente !== remPres || o.checkinTime !== remTime) {
+                                o.presente = remPres;
+                                o.checkinTime = remTime;
+                                anyDiff = true;
+                            }
+                        }
+                    });
+
+                    if (lastSyncLabel) {
+                        const clock = data.serverTime || new Date().toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                        lastSyncLabel.textContent = 'Allineato con gli altri telefoni: ' + clock;
+                    }
+
+                    if (anyDiff) {
+                        sessionStorage.setItem('vg_christmas_orders', JSON.stringify(allOrders));
+                        recalculateAndRender();
+                    }
+                    if (!silent) {
+                        showToast('🔄 Presenze riallineate con il Foglio Google!', '#10b981');
+                    }
+                }
+            } catch (err) {
+                if (!silent) {
+                    showToast('⚠️ Impossibile contattare il Foglio Google in questo istante.', '#fbbf24');
+                }
+            }
+        };
 
         function recalculateAndRender() {
             let totPosti = 0, totM = 0, totR = 0, totAcqua = 0, totCoca = 0, totAranc = 0, totBirre = 0, totPandoro = 0, totPanettone = 0, totEuro = 0, totPresenti = 0;
@@ -1131,7 +1672,6 @@
         }
 
         function renderDashboard(kpi, orders, allergies) {
-            // Aggiorna KPI Box
             document.getElementById('kpi-tot-posti').textContent = kpi.totalePosti;
             document.getElementById('kpi-tot-margherita').textContent = kpi.totaleMargherita;
             document.getElementById('kpi-tot-rossa').textContent = kpi.totaleRossa;
@@ -1143,7 +1683,6 @@
             document.getElementById('kpi-tot-panettone').textContent = kpi.totalePanettone;
             document.getElementById('kpi-tot-euro').textContent = '€ ' + Number(kpi.totaleQuotePreviste).toFixed(2).replace('.', ',');
 
-            // Barra avanzamento
             document.getElementById('kpi-presenti-display').textContent = kpi.totalePresentiPersone;
             document.getElementById('kpi-totale-display').textContent = kpi.totalePosti;
             document.getElementById('kpi-perc-display').textContent = kpi.percentualePresenti + '%';
@@ -1151,14 +1690,12 @@
             document.getElementById('kpi-presenti-sub').textContent = kpi.totalePresentiPersone;
             document.getElementById('kpi-mancanti-sub').textContent = kpi.totaleMancantiPersone;
 
-            // Filtro contatori
             const presentOrdersCount = orders.filter(o => o.presente).length;
             const missingOrdersCount = orders.filter(o => !o.presente).length;
             document.getElementById('count-filter-all').textContent = orders.length;
             document.getElementById('count-filter-missing').textContent = missingOrdersCount;
             document.getElementById('count-filter-present').textContent = presentOrdersCount;
 
-            // Box allergie
             const allergiesBox = document.getElementById('allergies-box');
             const allergiesContainer = document.getElementById('allergies-list-container');
             if (allergies && allergies.length > 0) {
@@ -1174,15 +1711,13 @@
                 allergiesBox.style.display = 'none';
             }
 
-            // Salva ordini in sessione per il generatore di tagliandini
             salvaOrdiniInSessione();
-
             filterTable();
         }
 
         window.salvaOrdiniInSessione = function() {
             try {
-                if (allOrders && allOrders.length > 0) {
+                if (allOrders && allOrders.length > 0 && !isUsingMockFallback) {
                     sessionStorage.setItem('vg_christmas_orders', JSON.stringify(allOrders));
                 }
             } catch(e) {}
@@ -1196,6 +1731,96 @@
                 .replace(/>/g, '&gt;')
                 .replace(/"/g, '&quot;')
                 .replace(/'/g, '&#039;');
+        }
+
+        // Riquadro visivo grande per l'addetto all'ingresso (stile semaforo: Blu in corso, Verde salvato, Giallo già entrato/coda, Rosso errore)
+        function renderScanResultCard(state, info, extraMsg) {
+            if (!scanResultBox) return;
+            scanResultBox.style.display = 'block';
+            scanResultBox.className = 'scan-result-card';
+
+            if (state === 'pending') {
+                scanResultBox.classList.add('scan-result-pending');
+                scanResultBox.innerHTML = `
+                    <div style="font-size: 1.05rem; font-weight: 800; color: #93c5fd;">
+                        ⏳ Salvataggio presenza sul Foglio Google in corso...
+                    </div>
+                    <div style="font-size: 0.92rem; color: #e2e8f0; margin-top: 0.25rem;">
+                        ${escapeHtml(extraMsg || 'Attendi 1 secondo il BIP acustico di conferma.')}
+                    </div>
+                `;
+                return;
+            }
+
+            if (state === 'ok' && info) {
+                const count = parseInt(info.partecipantiCount, 10) || 1;
+                scanResultBox.classList.add('scan-result-ok');
+                scanResultBox.innerHTML = `
+                    <div style="font-size: 1.18rem; font-weight: 800; color: #2ecc71; margin-bottom: 0.3rem;">
+                        ✅ CHECK-IN SALVATO SUL FOGLIO GOOGLE!
+                    </div>
+                    <div style="font-size: 1.08rem; color: white; font-weight: 700;">
+                        ${escapeHtml((info.cognome || '') + ' ' + (info.nome || info.referente || ''))} &mdash;
+                        <span style="color: #ffd100;">${count} ${count === 1 ? 'persona' : 'persone'}</span>
+                    </div>
+                    <div style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.2rem;">
+                        Codice: <strong style="color: #93c5fd;">${escapeHtml(info.bookingCode)}</strong> &bull;
+                        Settore: <strong>${escapeHtml(info.settore || '-')}</strong>
+                    </div>
+                    <div style="margin-top: 0.65rem; background: rgba(0, 0, 0, 0.32); padding: 0.65rem 0.85rem; border-radius: 6px; font-size: 0.88rem; color: #e2e8f0;">
+                        🏷️ <strong>Consegna bustina con ${count} ${count === 1 ? 'striscia' : 'strisce'}:</strong><br>
+                        🍕 ${parseInt(info.margherita, 10) || 0} Margherita, ${parseInt(info.rossa, 10) || 0} Rossa &bull;
+                        🥤 ${parseInt(info.acqua, 10) || 0} Acqua, ${parseInt(info.coca, 10) || 0} Coca, ${parseInt(info.aranciata, 10) || 0} Aranciata
+                        ${(parseInt(info.birre, 10) || 0) > 0 ? ` &bull; <strong style="color: #ffd100;">🍺 ${parseInt(info.birre, 10)} Birre</strong>` : ''} &bull;
+                        ⭐ ${parseInt(info.pandoro, 10) || 0} Pandoro, 🍞 ${parseInt(info.panettone, 10) || 0} Panettone
+                    </div>
+                    ${info.note ? `
+                        <div style="margin-top: 0.6rem; background: rgba(239, 68, 68, 0.22); border: 1px solid #f87171; color: #fecaca; padding: 0.55rem 0.8rem; border-radius: 6px; font-weight: 700; font-size: 0.88rem;">
+                            🚨 ATTENZIONE ALLERGIA / INTOLLERANZA: ${escapeHtml(info.note)}
+                        </div>
+                    ` : ''}
+                `;
+                return;
+            }
+
+            if (state === 'duplicate' && info) {
+                const clock = info.checkinTime ? (String(info.checkinTime).split(' ')[1] || info.checkinTime) : 'precedenti';
+                scanResultBox.classList.add('scan-result-duplicate');
+                scanResultBox.innerHTML = `
+                    <div style="font-size: 1.12rem; font-weight: 800; color: #fbbf24; margin-bottom: 0.3rem;">
+                        ⚠️ PRENOTAZIONE GIÀ REGISTRATA PRESENTE!
+                    </div>
+                    <div style="font-size: 0.95rem; color: white; line-height: 1.45;">
+                        <strong>${escapeHtml((info.cognome || '') + ' ' + (info.nome || info.referente || ''))}</strong>
+                        (${escapeHtml(info.bookingCode)}) risulta già entrato alle ore <strong>${escapeHtml(clock)}</strong>.<br>
+                        <span style="color: #fde68a; font-size: 0.86rem;">Verifica che un altro addetto all'ingresso non abbia già consegnato la bustina dei tagliandini.</span>
+                    </div>
+                `;
+                return;
+            }
+
+            if (state === 'queued') {
+                scanResultBox.classList.add('scan-result-duplicate');
+                scanResultBox.innerHTML = `
+                    <div style="font-size: 1.1rem; font-weight: 800; color: #fbbf24; margin-bottom: 0.3rem;">
+                        📡 SEGNALE DEBOLE: CHECK-IN MESSO IN CODA AUTOMATICA
+                    </div>
+                    <div style="font-size: 0.92rem; color: #fef3c7; line-height: 1.45;">
+                        ${escapeHtml(extraMsg || 'Il telefono ritenterà automaticamente il salvataggio sul Foglio Google ogni 4 secondi appena torna la rete.')}
+                    </div>
+                `;
+                return;
+            }
+
+            scanResultBox.classList.add('scan-result-error');
+            scanResultBox.innerHTML = `
+                <div style="font-size: 1.12rem; font-weight: 800; color: #f87171; margin-bottom: 0.3rem;">
+                    ❌ CHECK-IN NON SALVATO
+                </div>
+                <div style="font-size: 0.92rem; color: #fecaca; line-height: 1.45;">
+                    ${escapeHtml(extraMsg || 'Impossibile completare la registrazione. Verifica il codice o la sessione.')}
+                </div>
+            `;
         }
 
         // Rendering e filtraggio tabella
@@ -1278,8 +1903,45 @@
                     } catch(e) {}
                 }
                 const safeCode = escapeHtml(o.bookingCode);
+                const upperKey = String(o.bookingCode || '').toUpperCase();
                 const encodedCode = encodeURIComponent(o.bookingCode || '');
                 const safeCheckinClock = o.checkinTime ? escapeHtml(String(o.checkinTime).split(' ')[1] || o.checkinTime) : 'OK';
+                const isSavingNow = inFlightCodes.has(upperKey);
+                const isQueuedNow = isCodeQueued(upperKey);
+
+                let actionCellHtml = '';
+                if (isSavingNow) {
+                    actionCellHtml = `
+                        <div style="display: flex; flex-direction: column; gap: 0.3rem;">
+                            <span class="badge-status badge-queued">⏳ Salvataggio...</span>
+                        </div>
+                    `;
+                } else if (isQueuedNow) {
+                    actionCellHtml = `
+                        <div style="display: flex; flex-direction: column; gap: 0.3rem;">
+                            <span class="badge-status badge-queued">📡 In coda rete...</span>
+                            <button type="button" class="btn-checkin" onclick="processPendingQueue()">🔄 Riprova Ora</button>
+                        </div>
+                    `;
+                } else if (o.presente) {
+                    actionCellHtml = `
+                        <div style="display: flex; flex-direction: column; gap: 0.3rem;">
+                            <span class="badge-status badge-presente">✅ Presente (${safeCheckinClock})</span>
+                            <button type="button" class="btn-checkin-cancel" data-code="${safeCode}" onclick="confirmCancelCheckin(this.dataset.code)">Annulla</button>
+                            <a href="tagliandini-cena-natale.html?code=${encodedCode}" target="_blank" rel="opener" onclick="salvaOrdiniInSessione()" style="font-size: 0.76rem; color: #60a5fa; text-decoration: underline; margin-top: 0.2rem;">🏷️ Tagliandini Referente</a>
+                        </div>
+                    `;
+                } else {
+                    actionCellHtml = `
+                        <div style="display: flex; flex-direction: column; gap: 0.3rem;">
+                            <button type="button" class="btn-checkin" data-code="${safeCode}" onclick="toggleCheckin(this.dataset.code, true)">
+                                <span>✓</span> Convalida Arrivo
+                            </button>
+                            <a href="tagliandini-cena-natale.html?code=${encodedCode}" target="_blank" rel="opener" onclick="salvaOrdiniInSessione()" style="font-size: 0.76rem; color: #60a5fa; text-decoration: underline; text-align: center;">🏷️ Tagliandini Referente</a>
+                        </div>
+                    `;
+                }
+
                 return `
                 <tr class="${o.presente ? 'row-presente' : ''}" id="row_${safeCode}">
                     <td style="font-family: monospace; font-weight: 700; color: #60a5fa;">
@@ -1305,20 +1967,7 @@
                         € ${(parseFloat(o.quota) || 0).toFixed(2).replace('.', ',')}
                     </td>
                     <td>
-                        ${o.presente ? `
-                            <div style="display: flex; flex-direction: column; gap: 0.3rem;">
-                                <span class="badge-status badge-presente">✅ Presente (${safeCheckinClock})</span>
-                                <button type="button" class="btn-checkin-cancel" data-code="${safeCode}" onclick="toggleCheckin(this.dataset.code, false)">Annulla</button>
-                                <a href="tagliandini-cena-natale.html?code=${encodedCode}" target="_blank" rel="opener" onclick="salvaOrdiniInSessione()" style="font-size: 0.76rem; color: #60a5fa; text-decoration: underline; margin-top: 0.2rem;">🏷️ Tagliandini Referente</a>
-                            </div>
-                        ` : `
-                            <div style="display: flex; flex-direction: column; gap: 0.3rem;">
-                                <button type="button" class="btn-checkin" data-code="${safeCode}" onclick="toggleCheckin(this.dataset.code, true)">
-                                    <span>✓</span> Convalida Arrivo
-                                </button>
-                                <a href="tagliandini-cena-natale.html?code=${encodedCode}" target="_blank" rel="opener" onclick="salvaOrdiniInSessione()" style="font-size: 0.76rem; color: #60a5fa; text-decoration: underline; text-align: center;">🏷️ Tagliandini Referente</a>
-                            </div>
-                        `}
+                        ${actionCellHtml}
                     </td>
                 </tr>
             `;
@@ -1332,100 +1981,232 @@
             filterTable();
         };
 
-        // Esecuzione Check-in (con persistenza server e sincronizzazione UI)
-        window.toggleCheckin = async function(bookingCode, isPresent) {
+        // Richiesta di conferma prima di annullare una presenza già salvata (evita tocchi accidentali sullo smartphone)
+        window.confirmCancelCheckin = function(bookingCode) {
             const target = allOrders.find(o => o.bookingCode === bookingCode);
-            if (!target) return;
-
-            target.presente = isPresent;
-            target.checkinTime = isPresent ? new Date().toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' }) : '';
-
-            // Salva stato in sessione (mai in localStorage persistente)
-            sessionStorage.setItem('vg_christmas_orders', JSON.stringify(allOrders));
-            recalculateAndRender();
-
-            if (isPresent) {
-                playBeep();
-                showToast(`🎉 Check-in confermato: ${target.cognome} ${target.nome} (${target.partecipantiCount} persone)!`);
+            const label = target ? `${target.cognome} ${target.nome} (${bookingCode})` : bookingCode;
+            if (!confirm(`⚠️ Vuoi davvero ANNULLARE la presenza già registrata per ${label}?`)) {
+                return;
             }
-
-            // Invio aggiornamento al foglio Google Apps Script via POST cifrato
-            try {
-                await fetch(APPS_SCRIPT_URL, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify({
-                        action: 'CHECKIN_CHRISTMAS_ATTENDEE',
-                        userEmail: currentStaffUser.email,
-                        idToken: currentStaffUser.idToken || '',
-                        code: bookingCode,
-                        presente: isPresent
-                    })
-                });
-            } catch (err) {
-                console.warn("Sincronizzazione server check-in in background:", err);
-            }
+            performCheckin(bookingCode, false, 'cancel-btn');
         };
 
-        function showToast(msg) {
+        window.toggleCheckin = function(bookingCode, isPresent) {
+            performCheckin(bookingCode, isPresent, 'table-btn');
+        };
+
+        function showToast(msg, bgColor = '#10b981') {
             toastBanner.textContent = msg;
+            toastBanner.style.background = bgColor;
+            toastBanner.style.color = bgColor === '#ef4444' ? '#ffffff' : '#000000';
             toastBanner.style.display = 'block';
-            setTimeout(() => {
+            clearTimeout(window._vgCheckinToastTimer);
+            window._vgCheckinToastTimer = setTimeout(() => {
                 toastBanner.style.display = 'none';
-            }, 3500);
+            }, 4000);
         }
 
-        // Verifica su server di un codice QR / prenotazione non ancora presente nella cache locale
-        async function checkinRemoteCode(code) {
+        // Esecuzione Check-in BLINDATA: NESSUN falso positivo.
+        // Il BIP verde e la spunta "✅ Presente" scattano SOLO dopo che il Foglio Google ha confermato status === "SUCCESS".
+        async function performCheckin(codeOrBookingCode, isPresent, source = 'manual') {
+            const cleanInput = String(codeOrBookingCode || '').trim();
+            if (!cleanInput) return false;
+
+            const upperKey = cleanInput.toUpperCase();
+            if (inFlightCodes.has(upperKey)) return false;
+
+            const target = allOrders.find(o => o.bookingCode && o.bookingCode.toUpperCase() === upperKey);
+            const displayLabel = target ? `${target.cognome} ${target.nome} (${target.partecipantiCount} pers.)` : cleanInput;
+
+            if (isUsingMockFallback) {
+                playErrorBeep();
+                renderScanResultCard('error', null, 'Il Foglio Google non è ancora collegato (modalità offline). Premi "Ricarica Foglio" in alto prima di registrare le presenze.');
+                showToast('⚠️ Collega prima il Foglio Google!', '#ef4444');
+                return false;
+            }
+
+            // Controllo preventivo locale scadenza sessione (MAI silenzioso: tiene in coda il codice e mostra il tasto Google)
+            if (!currentStaffUser || !isValidStaffSession(currentStaffUser)) {
+                enqueuePendingCheckin(cleanInput, isPresent, displayLabel);
+                renderScanResultCard('error', null, `Sessione scaduta! Il codice ${cleanInput} (${displayLabel}) è stato messo in attesa: premi "Accedi con Google" nel riquadro rosso qui sopra per salvarlo subito.`);
+                triggerSessionExpiredAlert(`Sessione scaduta durante la scansione di ${displayLabel}.`);
+                return false;
+            }
+
+            inFlightCodes.add(upperKey);
+            if (source !== 'queue-retry') {
+                renderScanResultCard('pending', target, isPresent
+                    ? `Registrazione arrivo per ${displayLabel}...`
+                    : `Annullamento presenza per ${displayLabel}...`);
+            }
+            filterTable();
+
             try {
-                const response = await fetch(APPS_SCRIPT_URL, {
+                const response = await fetchWithTimeout(APPS_SCRIPT_URL, {
                     method: 'POST',
                     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                     body: JSON.stringify({
                         action: 'CHECKIN_CHRISTMAS_ATTENDEE',
                         userEmail: currentStaffUser.email,
                         idToken: currentStaffUser.idToken || '',
-                        code: code,
-                        presente: true
+                        sessionToken: currentStaffUser.sessionToken || '',
+                        code: cleanInput,
+                        presente: isPresent
                     })
-                });
-                if (response.ok) {
-                    const res = await response.json();
-                    if (res && res.status === 'SUCCESS') {
-                        playBeep();
-                        showToast(`🎉 Check-in confermato: ${res.referente || code}!`);
-                        await loadDashboardData();
-                        return;
-                    }
+                }, 12000);
+
+                if (!response.ok) {
+                    throw new Error('HTTP ' + response.status);
                 }
-            } catch (err) {
-                console.warn("Errore verifica remota codice QR:", err);
+
+                const res = await response.json();
+                captureSessionFromServer(res);
+
+                // CASO 1: SESSIONE SCADUTA SUL SERVER (NON SILENZIOSA + CODA DI RECUPERO AUTOMATICO)
+                if (res && res.status === 'UNAUTHORIZED') {
+                    currentStaffUser.sessionToken = '';
+                    currentStaffUser.sessionExp = 0;
+                    enqueuePendingCheckin(cleanInput, isPresent, displayLabel);
+                    renderScanResultCard('error', null, `Sessione scaduta! Il check-in di ${displayLabel} NON è andato perso: clicca su "Accedi con Google" nel riquadro rosso in alto per salvarlo automaticamente.`);
+                    triggerSessionExpiredAlert(res.message || 'Sessione staff scaduta.');
+                    return false;
+                }
+
+                // CASO 2: FOGLIO IMPEGNATO DA UN ALTRO TELEFONO NELLO STESSO SECONDO -> CODA RETRY 4s
+                if (res && res.status === 'BUSY') {
+                    enqueuePendingCheckin(cleanInput, isPresent, displayLabel);
+                    playWarningBeep();
+                    renderScanResultCard('queued', target, `Scansione simultanea in corso su un altro telefono: ${displayLabel} è in coda e verrà salvato tra pochi secondi.`);
+                    return false;
+                }
+
+                // CASO 3: CODICE QR NON ESISTENTE SUL FOGLIO
+                if (res && res.status === 'NOT_FOUND') {
+                    removePendingCheckin(cleanInput);
+                    playErrorBeep();
+                    renderScanResultCard('error', null, `Codice "${cleanInput}" non trovato sul Foglio Google. Prova a cercare per Cognome qui sotto.`);
+                    showToast(`❌ Prenotazione non trovata: ${cleanInput}`, '#ef4444');
+                    return false;
+                }
+
+                // CASO 4: SALVATAGGIO CONFERMATO REALMENTE DAL FOGLIO GOOGLE!
+                if (res && res.status === 'SUCCESS') {
+                    removePendingCheckin(cleanInput);
+
+                    let confirmedOrder = target;
+                    if (confirmedOrder) {
+                        confirmedOrder.presente = Boolean(res.presente);
+                        confirmedOrder.checkinTime = res.checkinTime || '';
+                    } else {
+                        // Prenotazione aggiunta da poco da un altro dispositivo: ricarica l'elenco e costruisci scheda immediata
+                        confirmedOrder = {
+                            bookingCode: res.bookingCode || cleanInput,
+                            cognome: res.cognome || '',
+                            nome: res.nome || '',
+                            referente: res.referente || cleanInput,
+                            settore: res.settore || '',
+                            partecipantiCount: res.partecipantiCount || 1,
+                            margherita: res.margherita || 0,
+                            rossa: res.rossa || 0,
+                            acqua: res.acqua || 0,
+                            coca: res.coca || 0,
+                            aranciata: res.aranciata || 0,
+                            birre: res.birre || 0,
+                            pandoro: res.pandoro || 0,
+                            panettone: res.panettone || 0,
+                            note: res.note || '',
+                            presente: Boolean(res.presente),
+                            checkinTime: res.checkinTime || ''
+                        };
+                        loadDashboardData();
+                    }
+
+                    sessionStorage.setItem('vg_christmas_orders', JSON.stringify(allOrders));
+                    recalculateAndRender();
+
+                    if (isPresent) {
+                        if (res.alreadyCheckedIn && source !== 'queue-retry') {
+                            playWarningBeep();
+                            renderScanResultCard('duplicate', confirmedOrder);
+                            showToast(`⚠️ ${confirmedOrder.cognome} ${confirmedOrder.nome} risultava GIÀ registrato presente!`, '#fbbf24');
+                        } else {
+                            playBeep();
+                            renderScanResultCard('ok', confirmedOrder);
+                            showToast(`✅ Salvato su Foglio: ${confirmedOrder.cognome} ${confirmedOrder.nome} (${confirmedOrder.partecipantiCount} pers.)!`);
+                        }
+                    } else {
+                        if (scanResultBox) scanResultBox.style.display = 'none';
+                        showToast(`↩️ Presenza annullata sul Foglio per ${confirmedOrder.cognome} ${confirmedOrder.nome}`, '#94a3b8');
+                    }
+                    return true;
+                }
+
+                // Qualsiasi altro errore server esplicito
+                playErrorBeep();
+                renderScanResultCard('error', null, (res && res.message) ? res.message : 'Errore imprevisto del server Google Apps Script.');
+                showToast('❌ Errore salvataggio check-in!', '#ef4444');
+                return false;
+
+            } catch (netErr) {
+                // CASO 5: CADUTA RETE 4G/WI-FI NEL SALONE -> NIENTE FALSO VERDE, MESSA IN CODA CON RETRY AUTOMATICO
+                console.warn("Rete assente o timeout durante check-in, messo in coda:", netErr);
+                enqueuePendingCheckin(cleanInput, isPresent, displayLabel);
+                if (source !== 'queue-retry') {
+                    playWarningBeep();
+                    renderScanResultCard('queued', target, `Connessione internet assente o lenta per ${displayLabel}: check-in messo in coda sicura, verrà registrato automaticamente appena risponde la rete.`);
+                    showToast(`📡 Segnale assente: ${displayLabel} messo in coda automatica`, '#fbbf24');
+                }
+                return false;
+            } finally {
+                inFlightCodes.delete(upperKey);
+                filterTable();
             }
-            showToast(`⚠️ Prenotazione non trovata per il codice: ${code}`);
         }
 
-        // Check-in Manuale Rapido
+        // Check-in Manuale Rapido (con protezione da omonimie su ricerca per Cognome)
         btnManualCheckin.addEventListener('click', () => {
-            const val = manualCodeInput.value.trim().toUpperCase();
-            if (!val) return;
+            const rawVal = manualCodeInput.value.trim();
+            if (!rawVal) return;
+            const valUpper = rawVal.toUpperCase();
+            const valLower = rawVal.toLowerCase();
 
-            const order = allOrders.find(o => 
-                (o.bookingCode && o.bookingCode.toUpperCase().includes(val)) ||
-                (o.cognome && o.cognome.toUpperCase().includes(val)) ||
-                (o.nome && o.nome.toUpperCase().includes(val)) ||
-                (o.partecipantiJson && o.partecipantiJson.toLowerCase().includes(val.toLowerCase()))
-            );
-
-            if (order) {
-                toggleCheckin(order.bookingCode, true);
+            // 1. Corrispondenza esatta sul codice prenotazione
+            const exactCodeOrder = allOrders.find(o => o.bookingCode && o.bookingCode.toUpperCase() === valUpper);
+            if (exactCodeOrder) {
+                performCheckin(exactCodeOrder.bookingCode, true, 'manual');
                 manualCodeInput.value = '';
                 manualCodeInput.focus();
-            } else if (val.includes('VG-')) {
-                checkinRemoteCode(val);
+                return;
+            }
+
+            // 2. Ricerca per Cognome / Nome / suffisso codice
+            const matches = allOrders.filter(o =>
+                (o.bookingCode && o.bookingCode.toUpperCase().includes(valUpper)) ||
+                (o.cognome && o.cognome.toUpperCase().includes(valUpper)) ||
+                (o.nome && o.nome.toUpperCase().includes(valUpper)) ||
+                (o.partecipantiJson && o.partecipantiJson.toLowerCase().includes(valLower))
+            );
+
+            if (matches.length === 1) {
+                performCheckin(matches[0].bookingCode, true, 'manual');
+                manualCodeInput.value = '';
+                manualCodeInput.focus();
+            } else if (matches.length > 1) {
+                // Più famiglie con lo stesso cognome: filtra la tabella per far scegliere quella giusta senza errori
+                const searchBox = document.getElementById('table-search');
+                if (searchBox) {
+                    searchBox.value = rawVal;
+                    setFilter('all', document.querySelector('.filter-btn[data-filter="all"]'));
+                }
+                playWarningBeep();
+                showToast(`🔎 Trovate ${matches.length} prenotazioni per "${rawVal}": premi Convalida Arrivo sulla famiglia corretta nella tabella.`, '#fbbf24');
+            } else if (valUpper.includes('VG-')) {
+                performCheckin(valUpper, true, 'manual');
                 manualCodeInput.value = '';
                 manualCodeInput.focus();
             } else {
-                alert(`Nessuna prenotazione trovata per "${val}".`);
+                playErrorBeep();
+                renderScanResultCard('error', null, `Nessuna prenotazione trovata per "${rawVal}".`);
             }
         });
 
@@ -1434,6 +2215,40 @@
                 btnManualCheckin.click();
             }
         });
+
+        // Gestione frame QR Code con filtro "cassa del supermercato" (debounce di 3 secondi sullo stesso codice)
+        function handleDecodedQr(decodedText) {
+            const cleanCode = (decodedText || '').trim();
+            if (!cleanCode) return;
+
+            const upperRaw = cleanCode.toUpperCase();
+            const matchedOrder = allOrders.find(o => o.bookingCode && upperRaw.includes(o.bookingCode.toUpperCase()));
+            const canonicalCode = matchedOrder ? matchedOrder.bookingCode : cleanCode;
+            const canonicalKey = canonicalCode.toUpperCase();
+
+            const now = Date.now();
+            if ((canonicalKey === lastScannedKey && (now - lastScannedAt) < SCAN_DEBOUNCE_MS) || inFlightCodes.has(canonicalKey)) {
+                return;
+            }
+            lastScannedKey = canonicalKey;
+            lastScannedAt = now;
+
+            if (matchedOrder) {
+                if (matchedOrder.presente && !isCodeQueued(canonicalKey)) {
+                    playWarningBeep();
+                    renderScanResultCard('duplicate', matchedOrder);
+                    showToast(`⚠️ ${matchedOrder.cognome} ${matchedOrder.nome} è già registrato come presente.`, '#fbbf24');
+                } else {
+                    performCheckin(matchedOrder.bookingCode, true, 'scanner');
+                }
+            } else if (upperRaw.includes('VG-')) {
+                performCheckin(cleanCode, true, 'scanner');
+            } else {
+                playErrorBeep();
+                renderScanResultCard('error', null, `QR Code non appartenente alle prenotazioni Virtus Groane: "${cleanCode}"`);
+                showToast(`❌ QR Code non valido: ${cleanCode}`, '#ef4444');
+            }
+        }
 
         // Scanner Fotocamera QR Code
         btnToggleScanner.addEventListener('click', () => {
@@ -1456,27 +2271,14 @@
                 { facingMode: "environment" },
                 config,
                 (decodedText) => {
-                    // QR Code Riconosciuto
-                    const cleanCode = decodedText.trim();
-                    const order = allOrders.find(o => o.bookingCode && cleanCode.toUpperCase().includes(o.bookingCode.toUpperCase()));
-                    if (order) {
-                        if (!order.presente) {
-                            toggleCheckin(order.bookingCode, true);
-                        } else {
-                            showToast(`ℹ️ ${order.cognome} ${order.nome} è già stato registrato come presente.`);
-                        }
-                    } else if (cleanCode.toUpperCase().includes('VG-')) {
-                        checkinRemoteCode(cleanCode);
-                    } else {
-                        showToast(`⚠️ QR Code non riconosciuto nel sistema: ${cleanCode}`);
-                    }
+                    handleDecodedQr(decodedText);
                 },
-                (errorMessage) => {
-                    // Parsing frame in corso
+                () => {
+                    // Parsing frame video in corso
                 }
             ).then(() => {
                 isScannerRunning = true;
-            }).catch((err) => {
+            }).catch(() => {
                 alert("Impossibile accedere alla fotocamera: verifica i permessi nel browser o usa la ricerca manuale.");
                 stopScanner();
             });
@@ -1499,7 +2301,7 @@
             }
         }
 
-        // Inizializzazione automatica se già autenticato con token valido
+        // Inizializzazione automatica se già autenticato con token Google (1h) o ticket di sessione serata (8h) valido
         document.addEventListener('DOMContentLoaded', () => {
             localStorage.removeItem('vg_christmas_orders');
             const savedUser = sessionStorage.getItem('vg_staff_user') || localStorage.getItem('vg_staff_user');
