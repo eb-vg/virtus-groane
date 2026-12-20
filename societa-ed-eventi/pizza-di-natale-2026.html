@@ -1794,7 +1794,7 @@
                     const user = JSON.parse(savedUser);
                     if (isValidStaffSession(user)) {
                         activateStaffBookingMode(user);
-                    } else {
+                    } else if (!user.vestiarioSessionToken || !user.vestiarioSessionExp || (Number(user.vestiarioSessionExp) * 1000) <= Date.now()) {
                         sessionStorage.removeItem('vg_staff_user');
                         localStorage.removeItem('vg_staff_user');
                     }

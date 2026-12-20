@@ -580,12 +580,16 @@
             } catch (e) { return null; }
         }
         function isValidStaffSession(u) {
-            if (!u || !u.email || !u.idToken) return false;
+            if (!u || !u.email) return false;
             const em = u.email.toLowerCase().trim();
             if (!em.endsWith('@' + DOMINIO_AUTORIZZATO)) return false;
+            const now = Date.now();
+            if (u.sessionToken && u.sessionExp && (Number(u.sessionExp) * 1000) > now) return true;
+            if (u.vestiarioSessionToken && u.vestiarioSessionExp && (Number(u.vestiarioSessionExp) * 1000) > now) return true;
+            if (!u.idToken) return false;
             const p = parseJwt(u.idToken);
-            if (!p || p.email.toLowerCase().trim() !== em || p.email_verified === false) return false;
-            if (p.exp && (p.exp * 1000) < Date.now()) return false;
+            if (!p || (p.email || '').toLowerCase().trim() !== em || p.email_verified === false) return false;
+            if (!p.exp || (p.exp * 1000) <= now) return false;
             return true;
         }
         function unlockDoc(user) {

@@ -1210,7 +1210,7 @@
                         sessionStorage.setItem('vg_staff_user', JSON.stringify(user));
                         unlockAndLoadTagliandini(user);
                         return;
-                    } else {
+                    } else if (!user.vestiarioSessionToken || !user.vestiarioSessionExp || (Number(user.vestiarioSessionExp) * 1000) <= Date.now()) {
                         sessionStorage.removeItem('vg_staff_user');
                         localStorage.removeItem('vg_staff_user');
                     }

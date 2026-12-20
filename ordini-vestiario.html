@@ -436,6 +436,30 @@
             display: block;
             margin-bottom: 0.5rem;
         }
+
+        .session-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            font-size: 0.78rem;
+            font-weight: 600;
+            padding: 0.22rem 0.65rem;
+            border-radius: 20px;
+            margin-top: 0.25rem;
+            background: rgba(36, 178, 103, 0.14);
+            color: #86efac;
+            border: 1px solid rgba(46, 204, 113, 0.35);
+        }
+
+        .critical-alert-banner {
+            display: none;
+            background: rgba(185, 28, 28, 0.22);
+            border: 2px solid #ef4444;
+            border-radius: 12px;
+            padding: 1.25rem 1.4rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 8px 24px rgba(239, 68, 68, 0.25);
+        }
     </style>
 </head>
 <body>
@@ -595,6 +619,7 @@
                         <div class="user-details">
                             <h3 id="user-display-name">Nome Utente</h3>
                             <p id="user-display-email">email@virtusgroane.com</p>
+                            <span id="vestiario-session-pill" class="session-pill">🟢 Sessione attiva</span>
                         </div>
                     </div>
                     <div style="display: flex; align-items: center; gap: 0.8rem; flex-wrap: wrap;">
@@ -613,6 +638,21 @@
                         <button type="button" id="btn-logout" class="btn btn-secondary" style="padding: 0.5rem 1rem; font-size: 0.85rem;">
                             Esci
                         </button>
+                    </div>
+                </div>
+
+                <!-- ALLERTA NON DISTRUTTIVA SESSIONE SCADUTA (CONSERVA TUTTE LE MODIFICHE IN SOSPESO E IL CARICO) -->
+                <div id="vestiario-reauth-banner" class="critical-alert-banner" role="alert" aria-live="assertive">
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+                        <div style="flex: 1; min-width: 260px;">
+                            <div style="font-size: 1.12rem; font-weight: 800; color: #fecaca; margin-bottom: 0.3rem;">
+                                🚨 SESSIONE SCADUTA — NESSUNA MODIFICA È ANDATA PERSA
+                            </div>
+                            <div id="vestiario-reauth-msg" style="font-size: 0.92rem; color: #fee2e2; line-height: 1.45;">
+                                Tutte le modifiche che hai preparato in tabella sono al sicuro in memoria. Clicca sul pulsante Google qui accanto per rinnovare la sessione per altre 8 ore e completare automaticamente il salvataggio.
+                            </div>
+                        </div>
+                        <div id="vestiario-reauth-slot" style="background: #ffffff; padding: 6px 10px; border-radius: 8px; min-height: 48px; display: flex; align-items: center; justify-content: center;"></div>
                     </div>
                 </div>
 
@@ -1035,8 +1075,11 @@
         // pendingActions[rowNumber] = { action, rowNumber, params, summaryText, emailPreviewText, order }
         let pendingActions = {};
 
-        // Variabili d'appoggio per modali
+        // Variabili d'appoggio per modali e rinnovo sessione senza perdita dati
         let pendingActionRow = null;
+        let deferredVestiarioSave = null; // 'batch' | 'carico' | null
+        let vestiarioWatchdogTimer = null;
+        let vestiarioReauthBtnRendered = false;
 
         // Elementi DOM principali
         const loginContainer = document.getElementById('login-container');
@@ -1046,6 +1089,10 @@
         const userDisplayName = document.getElementById('user-display-name');
         const userDisplayEmail = document.getElementById('user-display-email');
         const userAvatarImg = document.getElementById('user-avatar-img');
+        const vestiarioSessionPill = document.getElementById('vestiario-session-pill');
+        const vestiarioReauthBanner = document.getElementById('vestiario-reauth-banner');
+        const vestiarioReauthMsg = document.getElementById('vestiario-reauth-msg');
+        const vestiarioReauthSlot = document.getElementById('vestiario-reauth-slot');
         const adminRoleSwitcher = document.getElementById('admin-role-switcher');
         const dataLoadingIndicator = document.getElementById('data-loading-indicator');
         const btnRefresh = document.getElementById('btn-refresh');
@@ -1058,7 +1105,7 @@
         const sectionAll = document.getElementById('section-all');
 
         // =====================================================================
-        // AUTENTICAZIONE GOOGLE IDENTITY SERVICES
+        // AUTENTICAZIONE GOOGLE IDENTITY SERVICES & SESSIONE OPERATIVA 8 ORE
         // =====================================================================
         function parseJwt(token) {
             try {
@@ -1069,6 +1116,130 @@
             } catch (err) {
                 return null;
             }
+        }
+
+        function getEffectiveVestiarioExpMs(user) {
+            if (!user) return 0;
+            let googleExpMs = 0;
+            if (user.idToken) {
+                const payload = parseJwt(user.idToken);
+                if (payload && payload.exp) googleExpMs = payload.exp * 1000;
+            }
+            const vestExpMs = (user.vestiarioSessionToken && user.vestiarioSessionExp)
+                ? (Number(user.vestiarioSessionExp) * 1000)
+                : 0;
+            return Math.max(googleExpMs, vestExpMs);
+        }
+
+        function isValidStaffSession(user) {
+            if (!user || !user.email) return false;
+            const email = user.email.toLowerCase().trim();
+            if (!email.endsWith('@' + DOMINIO_AUTORIZZATO)) return false;
+
+            if (user.vestiarioSessionToken && user.vestiarioSessionExp && (Number(user.vestiarioSessionExp) * 1000) > Date.now()) {
+                return true;
+            }
+
+            if (!user.idToken) return false;
+            const payload = parseJwt(user.idToken);
+            if (!payload || (payload.email || '').toLowerCase().trim() !== email) return false;
+            if (payload.email_verified === false || payload.email_verified === 'false') return false;
+            if (!payload.exp || (payload.exp * 1000) <= Date.now()) return false;
+            return true;
+        }
+
+        function persistVestiarioUser(user) {
+            let existing = {};
+            try {
+                const raw = sessionStorage.getItem('vg_staff_user') || localStorage.getItem('vg_staff_user');
+                if (raw) existing = JSON.parse(raw) || {};
+            } catch (e) {}
+            const merged = (existing.email && existing.email.toLowerCase() === user.email.toLowerCase())
+                ? { ...existing, ...user }
+                : user;
+            currentUser = merged;
+            const serialized = JSON.stringify(merged);
+            sessionStorage.setItem('vg_staff_user', serialized);
+            localStorage.setItem('vg_staff_user', serialized);
+            updateVestiarioSessionPill();
+        }
+
+        function captureVestiarioSession(result) {
+            if (!currentUser || !result || !result.vestiarioSessionToken || !result.vestiarioSessionExp) return;
+            currentUser.vestiarioSessionToken = result.vestiarioSessionToken;
+            currentUser.vestiarioSessionExp = Number(result.vestiarioSessionExp);
+            persistVestiarioUser(currentUser);
+        }
+
+        function updateVestiarioSessionPill() {
+            if (!vestiarioSessionPill) return;
+            if (!currentUser || !isValidStaffSession(currentUser)) {
+                vestiarioSessionPill.textContent = '🔴 Sessione scaduta — rinnova accesso';
+                vestiarioSessionPill.style.background = 'rgba(239, 68, 68, 0.2)';
+                vestiarioSessionPill.style.color = '#fca5a5';
+                vestiarioSessionPill.style.borderColor = '#ef4444';
+                return;
+            }
+            const expMs = getEffectiveVestiarioExpMs(currentUser);
+            const remMin = Math.max(0, Math.round((expMs - Date.now()) / 60000));
+            const expClock = new Date(expMs).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
+            const isExtended = Boolean(currentUser.vestiarioSessionToken && currentUser.vestiarioSessionExp);
+
+            if (remMin <= 15) {
+                vestiarioSessionPill.textContent = `🟠 Sessione in scadenza alle ${expClock} (${remMin} min)`;
+                vestiarioSessionPill.style.background = 'rgba(245, 158, 11, 0.2)';
+                vestiarioSessionPill.style.color = '#fde68a';
+                vestiarioSessionPill.style.borderColor = '#fbbf24';
+            } else {
+                vestiarioSessionPill.textContent = isExtended
+                    ? `🟢 Sessione operativa attiva fino alle ${expClock}`
+                    : `🟢 Sessione attiva fino alle ${expClock}`;
+                vestiarioSessionPill.style.background = 'rgba(36, 178, 103, 0.14)';
+                vestiarioSessionPill.style.color = '#86efac';
+                vestiarioSessionPill.style.borderColor = 'rgba(46, 204, 113, 0.35)';
+            }
+        }
+
+        // Richiede il rinnovo accesso SENZA cancellare pendingActions o caricoRows
+        function promptNonDestructiveReauth(message, deferredAction = null) {
+            if (deferredAction) deferredVestiarioSave = deferredAction;
+            if (currentUser) {
+                currentUser.vestiarioSessionToken = '';
+                currentUser.vestiarioSessionExp = 0;
+            }
+            updateVestiarioSessionPill();
+
+            const pendingCount = Object.keys(pendingActions).length;
+            if (vestiarioReauthMsg) {
+                const preservedNote = pendingCount > 0
+                    ? ` <strong>(${pendingCount} ${pendingCount === 1 ? 'modifica preparata è conservata' : 'modifiche preparate sono conservate'} e pronte al salvataggio!)</strong>`
+                    : '';
+                vestiarioReauthMsg.innerHTML = escapeHtml(message || 'La sessione è scaduta. Premi il pulsante Google qui accanto per rinnovarla per altre 8 ore senza perdere il lavoro fatto.') + preservedNote;
+            }
+            if (vestiarioReauthBanner) {
+                vestiarioReauthBanner.style.display = 'block';
+                window.scrollTo({ top: Math.max(0, vestiarioReauthBanner.offsetTop - 95), behavior: 'smooth' });
+            }
+            if (!vestiarioReauthBtnRendered && vestiarioReauthSlot) {
+                if (window.google && google.accounts && google.accounts.id) {
+                    try {
+                        vestiarioReauthSlot.innerHTML = '';
+                        google.accounts.id.initialize({
+                            client_id: GOOGLE_CLIENT_ID,
+                            callback: handleCredentialResponse,
+                            auto_select: false
+                        });
+                        google.accounts.id.renderButton(vestiarioReauthSlot, {
+                            theme: 'outline',
+                            size: 'large',
+                            text: 'signin_with',
+                            shape: 'rectangular'
+                        });
+                        vestiarioReauthBtnRendered = true;
+                    } catch (e) {}
+                }
+            }
+            showToast("⚠️ Sessione scaduta: rinnova l'accesso nel riquadro rosso in alto (le modifiche preparate sono salve).", true);
         }
 
         window.handleCredentialResponse = function(response) {
@@ -1083,39 +1254,40 @@
             const emailDomain = email.split('@')[1] || '';
 
             if (emailDomain === DOMINIO_AUTORIZZATO) {
+                const wasInDashboard = dashboardContainer.style.display === 'block' && currentUserRole !== null;
+                if (vestiarioReauthBanner) vestiarioReauthBanner.style.display = 'none';
                 loginSuccess({
                     name: payload.name || email,
                     email: email,
                     picture: payload.picture || '',
                     idToken: response.credential,
-                    exp: payload.exp || 0
-                });
+                    exp: payload.exp || 0,
+                    vestiarioSessionToken: '',
+                    vestiarioSessionExp: 0
+                }, wasInDashboard);
             } else {
                 showLoginError(`L'account <strong>${escapeHtml(email)}</strong> non appartiene al dominio societario (@${DOMINIO_AUTORIZZATO}).`);
             }
         };
-
-        function isValidStaffSession(user) {
-            if (!user || !user.email || !user.idToken) return false;
-            const email = user.email.toLowerCase().trim();
-            if (!email.endsWith('@' + DOMINIO_AUTORIZZATO)) return false;
-            const payload = parseJwt(user.idToken);
-            if (!payload || payload.email.toLowerCase().trim() !== email) return false;
-            if (payload.email_verified === false || payload.email_verified === 'false') return false;
-            if (payload.exp && (payload.exp * 1000) < Date.now()) return false;
-            return true;
-        }
 
         function showLoginError(msg) {
             loginErrorMessage.innerHTML = msg;
             loginErrorAlert.style.display = 'block';
         }
 
-        function loginSuccess(user) {
-            currentUser = user;
-            const serialized = JSON.stringify(user);
-            sessionStorage.setItem('vg_staff_user', serialized);
-            localStorage.setItem('vg_staff_user', serialized);
+        function startVestiarioWatchdog() {
+            if (vestiarioWatchdogTimer) clearInterval(vestiarioWatchdogTimer);
+            vestiarioWatchdogTimer = setInterval(() => {
+                if (!currentUser) return;
+                updateVestiarioSessionPill();
+                if (!isValidStaffSession(currentUser) && vestiarioReauthBanner && vestiarioReauthBanner.style.display !== 'block') {
+                    promptNonDestructiveReauth('La sessione operativa è scaduta: rinnova l\'accesso con 1 clic prima di salvare.');
+                }
+            }, 15000);
+        }
+
+        function loginSuccess(user, isSeamlessRenewal = false) {
+            persistVestiarioUser(user);
 
             userDisplayName.textContent = user.name;
             userDisplayEmail.textContent = user.email;
@@ -1123,14 +1295,33 @@
 
             loginContainer.style.display = 'none';
             dashboardContainer.style.display = 'block';
+            startVestiarioWatchdog();
+
+            if (isSeamlessRenewal) {
+                const task = deferredVestiarioSave;
+                deferredVestiarioSave = null;
+                if (task === 'batch') {
+                    showToast("✅ Sessione rinnovata! Riprendo il salvataggio delle modifiche...");
+                    executeBatchSave();
+                } else if (task === 'carico') {
+                    showToast("✅ Sessione rinnovata! Riprendo il salvataggio del carico fornitore...");
+                    submitCaricoFornitore();
+                } else {
+                    showToast("✅ Sessione rinnovata per altre 8 ore! Tutte le modifiche in sospeso sono conservate.");
+                    fetchOrdersFromSheet(true);
+                }
+                return;
+            }
 
             // Carica i dati profilati e autorizzati lato server
-            fetchOrdersFromSheet();
+            fetchOrdersFromSheet(false);
         }
 
         function logout() {
+            if (vestiarioWatchdogTimer) { clearInterval(vestiarioWatchdogTimer); vestiarioWatchdogTimer = null; }
             currentUser = null;
             currentUserRole = null;
+            deferredVestiarioSave = null;
             allOrders = [];
             fattoriniList = [];
             pendingActions = {};
@@ -1144,6 +1335,7 @@
                 btnSheet.style.display = 'none';
                 btnSheet.href = '#';
             }
+            if (vestiarioReauthBanner) vestiarioReauthBanner.style.display = 'none';
             loginContainer.style.display = 'block';
             dashboardContainer.style.display = 'none';
         }
@@ -1157,14 +1349,14 @@
             }
             pendingActions = {};
             updateStickyBar();
-            fetchOrdersFromSheet();
+            fetchOrdersFromSheet(false);
         });
 
         // =====================================================================
         // CARICAMENTO DATI DAL BACKEND APPS SCRIPT (Server-Side RBAC & Privacy)
         // =====================================================================
-        async function fetchOrdersFromSheet() {
-            if (!currentUser || !currentUser.email || !currentUser.idToken) {
+        async function fetchOrdersFromSheet(preserveStagedChanges = false) {
+            if (!currentUser || !currentUser.email) {
                 logout();
                 return;
             }
@@ -1178,12 +1370,15 @@
                     body: JSON.stringify({
                         action: 'GET_DASHBOARD_DATA',
                         userEmail: currentUser.email,
-                        idToken: currentUser.idToken
+                        idToken: currentUser.idToken || '',
+                        vestiarioSessionToken: currentUser.vestiarioSessionToken || ''
                     })
                 });
                 const result = await response.json();
 
                 if (result.status === 'SUCCESS') {
+                    captureVestiarioSession(result);
+                    if (vestiarioReauthBanner) vestiarioReauthBanner.style.display = 'none';
                     currentUserRole = result.role || 'admin';
                     allOrders = result.orders || result.ordini || [];
                     fattoriniList = result.fattoriniList || [];
@@ -1200,17 +1395,28 @@
                             btnSheet.style.display = 'inline-flex';
                         }
                     }
+                    if (!preserveStagedChanges) {
+                        pendingActions = {};
+                    }
                     renderDashboard();
                 } else if (result.status === 'UNAUTHORIZED') {
-                    showToast("Sessione scaduta o utenza non autorizzata.", true);
-                    showLoginError(result.message || "Sessione scaduta o account privo di permessi. Effettua nuovamente l'accesso con Google.");
-                    logout();
+                    if (currentUserRole !== null && (Object.keys(pendingActions).length > 0 || preserveStagedChanges)) {
+                        promptNonDestructiveReauth(result.message);
+                    } else {
+                        // Se il login proveniva da un'altra pagina (es. Pizzata dopo >1h) senza ancora un ticket Vestiario,
+                        // non cancellare la sessione delle altre pagine ma chiedi il login Google su questa pagina
+                        currentUser = null;
+                        loginContainer.style.display = 'block';
+                        dashboardContainer.style.display = 'none';
+                        showLoginError(result.message || "Accedi con il tuo account Google @virtusgroane.com per aprire Gestione Vestiario.");
+                        initGoogleAuth();
+                    }
                 } else {
                     showToast(result.message || "Errore durante il caricamento dei dati.", true);
                 }
             } catch (err) {
                 console.error("Errore fetch ordini:", err);
-                showToast("Errore di connessione: verifica che il deployment Apps Script abbia accesso impostato su 'Chiunque'.", true);
+                showToast("Errore di connessione: verifica la connessione internet.", true);
             } finally {
                 dataLoadingIndicator.style.display = 'none';
                 btnRefresh.disabled = false;
@@ -1352,7 +1558,7 @@
             document.getElementById('modal-confirm-batch').style.display = 'flex';
         }
 
-        document.getElementById('btn-submit-batch-execute').addEventListener('click', async () => {
+        async function executeBatchSave() {
             const actionsList = Object.values(pendingActions).map(it => ({
                 action: it.action,
                 rowNumber: it.rowNumber,
@@ -1362,6 +1568,12 @@
             if (actionsList.length === 0) return;
 
             closeModal('modal-confirm-batch');
+
+            if (!currentUser || !isValidStaffSession(currentUser)) {
+                promptNonDestructiveReauth("La sessione è scaduta prima dell'invio: clicca sul pulsante Google per rinnovarla e salvare automaticamente le modifiche preparate.", 'batch');
+                return;
+            }
+
             showToast("⏳ Salvataggio sul foglio Google e invio notifiche in corso...");
             dataLoadingIndicator.style.display = 'block';
 
@@ -1370,6 +1582,7 @@
                 userEmail: currentUser.email,
                 userName: currentUser.name,
                 idToken: currentUser.idToken || '',
+                vestiarioSessionToken: currentUser.vestiarioSessionToken || '',
                 actions: actionsList
             };
 
@@ -1385,21 +1598,40 @@
                 }
 
                 const result = await response.json();
+                captureVestiarioSession(result);
+
                 if (result && result.status === 'UNAUTHORIZED') {
-                    showToast("❌ Sessione scaduta: effettua nuovamente l'accesso per salvare.", true);
-                    showLoginError(result.message || "La sessione è scaduta. Accedi nuovamente con Google per ripetere il salvataggio.");
-                    logout();
-                    return;
-                }
-                if (!result || result.status !== 'SUCCESS') {
-                    showToast("❌ " + ((result && result.message) || "Errore durante il salvataggio sul foglio."), true);
+                    promptNonDestructiveReauth(result.message || "La sessione è scaduta. Accedi nuovamente con Google per completare automaticamente il salvataggio delle modifiche preparate.", 'batch');
                     return;
                 }
 
-                showToast(`✔ Salvate con successo ${actionsList.length} modifiche!`);
+                // Verifica puntuale riga per riga (intercetta anche eventuali errori parziali su singole righe)
+                const details = Array.isArray(result && result.details) ? result.details : [];
+                const failedDetails = details.filter(d => !d.result || d.result.status !== 'SUCCESS');
+
+                if (result && (result.status === 'PARTIAL_ERROR' || (result.status === 'SUCCESS' && failedDetails.length > 0))) {
+                    // Rimuovi dalle modifiche in sospeso SOLO quelle realmente salvate; mantieni quelle fallite
+                    details.forEach(d => {
+                        if (d.result && d.result.status === 'SUCCESS') {
+                            delete pendingActions[d.rowNumber];
+                        }
+                    });
+                    updateStickyBar();
+                    await fetchOrdersFromSheet(true);
+                    const failedSummary = failedDetails.map(f => `#${f.rowNumber} (${(f.result && f.result.message) || 'errore'})`).join(', ');
+                    showToast(`⚠️ Salvate ${details.length - failedDetails.length} su ${details.length} modifiche. Rimaste da verificare: ${failedSummary}`, true);
+                    return;
+                }
+
+                if (!result || result.status !== 'SUCCESS') {
+                    showToast("❌ " + ((result && result.message) || "Errore durante il salvataggio sul foglio. Le modifiche sono rimaste in sospeso."), true);
+                    return;
+                }
+
+                showToast(`✔ Salvate con successo tutte le ${actionsList.length} modifiche!`);
                 pendingActions = {};
                 updateStickyBar();
-                await fetchOrdersFromSheet();
+                await fetchOrdersFromSheet(false);
 
             } catch (err) {
                 console.error("Errore executeBatch:", err);
@@ -1407,7 +1639,9 @@
             } finally {
                 dataLoadingIndicator.style.display = 'none';
             }
-        });
+        }
+
+        document.getElementById('btn-submit-batch-execute').addEventListener('click', executeBatchSave);
 
         // ---------------------------------------------------------------------
         // TABELLA 1: GESTIONE ORDINI & MAGAZZINO
@@ -2036,6 +2270,11 @@
             const note = (document.getElementById('carico-note-input').value || '').trim();
             closeModal('modal-confirm-carico');
 
+            if (!currentUser || !isValidStaffSession(currentUser)) {
+                promptNonDestructiveReauth("La sessione è scaduta prima dell'invio del carico fornitore: clicca sul pulsante Google per rinnovarla e completare automaticamente il carico.", 'carico');
+                return;
+            }
+
             showToast("⏳ Salvataggio carico merce su Google Sheets in corso...");
             dataLoadingIndicator.style.display = 'block';
 
@@ -2043,6 +2282,7 @@
                 action: 'CARICO_FORNITORE',
                 userEmail: currentUser.email,
                 idToken: currentUser.idToken || '',
+                vestiarioSessionToken: currentUser.vestiarioSessionToken || '',
                 note: note,
                 items: validItems
             };
@@ -2059,10 +2299,10 @@
                 }
 
                 const result = await response.json();
+                captureVestiarioSession(result);
+
                 if (result && result.status === 'UNAUTHORIZED') {
-                    showToast("❌ Sessione scaduta: effettua nuovamente l'accesso.", true);
-                    showLoginError(result.message || "La sessione è scaduta. Accedi nuovamente con Google.");
-                    logout();
+                    promptNonDestructiveReauth(result.message || "La sessione è scaduta. Accedi nuovamente con Google per completare automaticamente il carico fornitore preparato.", 'carico');
                     return;
                 }
                 if (!result || result.status !== 'SUCCESS') {
@@ -2077,10 +2317,10 @@
                 if (noteInput) noteInput.value = '';
                 toggleCaricoPanel();
 
-                await fetchOrdersFromSheet();
+                await fetchOrdersFromSheet(true);
             } catch (err) {
                 console.error("Errore submitCaricoFornitore:", err);
-                showToast("❌ Errore durante il salvataggio del carico fornitore.", true);
+                showToast("❌ Errore durante il salvataggio del carico fornitore. Le righe inserite sono state mantenute.", true);
             } finally {
                 dataLoadingIndicator.style.display = 'none';
             }
@@ -2122,7 +2362,8 @@
                     if (isValidStaffSession(u)) {
                         loginSuccess(u);
                         return;
-                    } else {
+                    } else if (!u.sessionToken || !u.sessionExp || (Number(u.sessionExp) * 1000) <= Date.now()) {
+                        // Pulisci lo storage solo se non c'è nemmeno una sessione attiva di un altro modulo (es. Pizzata 8h)
                         sessionStorage.removeItem('vg_staff_user');
                         localStorage.removeItem('vg_staff_user');
                     }

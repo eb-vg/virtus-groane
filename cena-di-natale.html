@@ -1172,8 +1172,16 @@
         }
 
         function persistStaffUser(user) {
-            currentStaffUser = user;
-            const serialized = JSON.stringify(user);
+            let existing = {};
+            try {
+                const raw = sessionStorage.getItem('vg_staff_user') || localStorage.getItem('vg_staff_user');
+                if (raw) existing = JSON.parse(raw) || {};
+            } catch (e) {}
+            const merged = (existing.email && existing.email.toLowerCase() === user.email.toLowerCase())
+                ? { ...existing, ...user }
+                : user;
+            currentStaffUser = merged;
+            const serialized = JSON.stringify(merged);
             sessionStorage.setItem('vg_staff_user', serialized);
             localStorage.setItem('vg_staff_user', serialized);
             updateSessionBadgeUi();
@@ -2310,7 +2318,7 @@
                     const user = JSON.parse(savedUser);
                     if (isValidStaffSession(user)) {
                         loginSuccess(user);
-                    } else {
+                    } else if (!user.vestiarioSessionToken || !user.vestiarioSessionExp || (Number(user.vestiarioSessionExp) * 1000) <= Date.now()) {
                         sessionStorage.removeItem('vg_staff_user');
                         localStorage.removeItem('vg_staff_user');
                     }
