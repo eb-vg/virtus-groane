@@ -22,6 +22,16 @@
 # Nota: Cloudflare Pages risolve già in automatico gli URL senza estensione .html
 # ------------------------------------------------------------------------------
 
+# Area Riservata (pagine spostate nella sottocartella /area-riservata/)
+/ordini-vestiario                /area-riservata/ordini-vestiario        301
+/ordini-vestiario.html           /area-riservata/ordini-vestiario.html   301
+/cena-di-natale                  /area-riservata/cena-di-natale          301
+/cena-di-natale.html             /area-riservata/cena-di-natale.html     301
+/cena-di-natale-prova-qr         /area-riservata/cena-di-natale-prova-qr 301
+/cena-di-natale-prova-qr.html    /area-riservata/cena-di-natale-prova-qr.html 301
+/tagliandini-cena-natale         /area-riservata/tagliandini-cena-natale 301
+/tagliandini-cena-natale.html    /area-riservata/tagliandini-cena-natale.html 301
+
 # Sezione Chi Siamo / Virtus
 /chi-siamo                       /virtus                                 301
 /chi-siamo/organigramma          /virtus/organigramma                    301

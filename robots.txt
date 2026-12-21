@@ -6,9 +6,7 @@ Disallow: /404*
 Disallow: /virtus-non-pubblico/
 Disallow: /data/
 Disallow: /area-riservata*
-Disallow: /ordini-vestiario*
-Disallow: /cena-di-natale*
-Disallow: /tagliandini-cena-natale*
+Disallow: /area-riservata/
 Disallow: /docs/guida-*
 
 # Sitemap ufficiale del sito

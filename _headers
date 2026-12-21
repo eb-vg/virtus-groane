@@ -9,13 +9,7 @@
 /area-riservata*
   X-Robots-Tag: noindex, nofollow, noarchive, nosnippet
 
-/ordini-vestiario*
-  X-Robots-Tag: noindex, nofollow, noarchive, nosnippet
-
-/cena-di-natale*
-  X-Robots-Tag: noindex, nofollow, noarchive, nosnippet
-
-/tagliandini-cena-natale*
+/area-riservata/*
   X-Robots-Tag: noindex, nofollow, noarchive, nosnippet
 
 /docs/guida-*
