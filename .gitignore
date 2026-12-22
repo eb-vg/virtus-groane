@@ -1,5 +1,6 @@
 # Cartella dati privati e materiale non pubblico
 virtus-non-pubblico/
+images-possibly/
 
 # Esclusione di sicurezza per file di calcolo e dati riservati
 *.xlsx

@@ -6,6 +6,7 @@
 # 1. Regole di protezione e blocco file riservati
 # ------------------------------------------------------------------------------
 /virtus-non-pubblico/* /404.html 404!
+/images-possibly/* /404.html 404!
 /*.xlsx /404.html 404!
 /*.csv /404.html 404!
 /data/*.xlsx /404.html 404!

@@ -26,6 +26,74 @@
         href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=block"
         rel="stylesheet">
     <link rel="stylesheet" href="../style.css?v=1.3">
+    <style>
+        .coaches-sector {
+            margin-top: 2.8rem;
+        }
+        .coaches-sector:first-of-type {
+            margin-top: 1.8rem;
+        }
+        .coaches-sector-title {
+            color: var(--color-blue-light);
+            font-size: 1.35rem;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.5rem;
+            margin-bottom: 1.4rem;
+        }
+        .coaches-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+            gap: 1.5rem;
+        }
+        .coach-card {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            overflow: hidden;
+            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+            display: flex;
+            flex-direction: column;
+        }
+        .coach-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(46, 204, 113, 0.4);
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+        }
+        .coach-photo-wrap {
+            width: 100%;
+            aspect-ratio: 3 / 4;
+            background-color: var(--bg-tertiary);
+            overflow: hidden;
+        }
+        .coach-photo-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: top center;
+            display: block;
+        }
+        .coach-info {
+            padding: 1rem 1.15rem 1.2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+        }
+        .coach-role {
+            font-size: 0.76rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--color-green-light);
+        }
+        .coach-name {
+            margin: 0;
+            font-family: var(--font-title);
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: 0.03em;
+        }
+    </style>
 
     <!-- Dati Strutturati Schema.org (BreadcrumbList) -->
     <script type="application/ld+json">
@@ -160,23 +228,236 @@
             <div class="article-content">
 
                 <h2>Staff Tecnico</h2>
-                <ul style='list-style: none; padding: 0;'>
-                    <li style='margin-bottom: 1rem;'><strong style='color: var(--color-blue-light);'>Direttore
-                            Tecnico:</strong> Marc Cassini</li>
-                    <li style='margin-bottom: 1rem;'><strong style='color: var(--color-blue-light);'>Allenatore
-                            Triathlon:</strong> Marco Locatelli</li>
-                    <li style='margin-bottom: 1rem;'><strong style='color: var(--color-blue-light);'>Allenatore
-                            Master:</strong> Luigi "Gigio" Versace, Linda Pollini</li>
-                    <li style='margin-bottom: 1rem;'><strong style='color: var(--color-blue-light);'>Allenatori Settore
-                            Assoluti:</strong> Marcello Ruggini, Massimo Burattin, Luca Cerioli, Mahmoud Kalboussi</li>
-                    <li style='margin-bottom: 1rem;'><strong style='color: var(--color-blue-light);'>Allenatori Settore
-                            Giovanile:</strong> Jessica Bianchi, Simone Uzzo, Rocio Bermejo Blaya, Giuseppe Sorice,
-                        Claudia Cimato, Pietro Di Barbora</li>
-                    <li style='margin-bottom: 1rem;'><strong style='color: var(--color-blue-light);'>Allenatore Mamme
-                            che Sport:</strong> Teresa Marchese</li>
-                    <li style='margin-bottom: 1rem;'><strong style='color: var(--color-blue-light);'>Allenatore Nordic
-                            Walking:</strong> Vincenzo Gramegna</li>
-                </ul>
+                <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">
+                    I corsi di <strong>Virtus Groane ASD</strong> sono seguiti da un team affiatato di tecnici qualificati <strong>FIDAL</strong>, <strong>FITRI</strong> e laureati in Scienze Motorie che condividono sul campo passione, competenza ed attenzione educativa per ogni fascia d'et&agrave;.
+                </p>
+
+                <!-- DIREZIONE TECNICA -->
+                <div class="coaches-sector">
+                    <h3 class="coaches-sector-title">Direzione Tecnica</h3>
+                    <div class="coaches-grid">
+                        <div class="coach-card">
+                            <div class="coach-photo-wrap">
+                                <picture>
+                                    <source srcset="../images/allenatori/marc-cassini.webp" type="image/webp">
+                                    <img src="../images/allenatori/marc-cassini.jpg" alt="Marc Cassini - Direttore Tecnico Virtus Groane ASD" width="600" height="803" loading="lazy">
+                                </picture>
+                            </div>
+                            <div class="coach-info">
+                                <span class="coach-role">Direttore Tecnico</span>
+                                <h4 class="coach-name">Marc Cassini</h4>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SETTORE GIOVANILE -->
+                <div class="coaches-sector">
+                    <h3 class="coaches-sector-title">Settore Giovanile (Esordienti, Ragazzi e Cadetti)</h3>
+                    <div class="coaches-grid">
+                        <div class="coach-card">
+                            <div class="coach-photo-wrap">
+                                <picture>
+                                    <source srcset="../images/allenatori/jessica-bianchi.webp" type="image/webp">
+                                    <img src="../images/allenatori/jessica-bianchi.jpg" alt="Jessica Bianchi - Allenatrice Settore Giovanile Virtus Groane" width="600" height="800" loading="lazy">
+                                </picture>
+                            </div>
+                            <div class="coach-info">
+                                <span class="coach-role">Settore Giovanile</span>
+                                <h4 class="coach-name">Jessica Bianchi</h4>
+                            </div>
+                        </div>
+                        <div class="coach-card">
+                            <div class="coach-photo-wrap">
+                                <picture>
+                                    <source srcset="../images/allenatori/simone-uzzo.webp" type="image/webp">
+                                    <img src="../images/allenatori/simone-uzzo.jpg" alt="Simone Uzzo - Allenatore Settore Giovanile Virtus Groane" width="600" height="751" loading="lazy">
+                                </picture>
+                            </div>
+                            <div class="coach-info">
+                                <span class="coach-role">Settore Giovanile</span>
+                                <h4 class="coach-name">Simone Uzzo</h4>
+                            </div>
+                        </div>
+                        <div class="coach-card">
+                            <div class="coach-photo-wrap">
+                                <picture>
+                                    <source srcset="../images/allenatori/rocio-bermejo-blaya.webp" type="image/webp">
+                                    <img src="../images/allenatori/rocio-bermejo-blaya.jpg" alt="Rocio Bermejo Blaya - Allenatrice Settore Giovanile Virtus Groane" width="268" height="397" loading="lazy">
+                                </picture>
+                            </div>
+                            <div class="coach-info">
+                                <span class="coach-role">Settore Giovanile</span>
+                                <h4 class="coach-name">Rocio Bermejo Blaya</h4>
+                            </div>
+                        </div>
+                        <div class="coach-card">
+                            <div class="coach-photo-wrap">
+                                <picture>
+                                    <source srcset="../images/allenatori/giuseppe-sorice.webp" type="image/webp">
+                                    <img src="../images/allenatori/giuseppe-sorice.jpg" alt="Giuseppe Sorice - Allenatore Settore Giovanile Virtus Groane" width="600" height="800" loading="lazy">
+                                </picture>
+                            </div>
+                            <div class="coach-info">
+                                <span class="coach-role">Settore Giovanile</span>
+                                <h4 class="coach-name">Giuseppe Sorice</h4>
+                            </div>
+                        </div>
+                        <div class="coach-card">
+                            <div class="coach-photo-wrap">
+                                <picture>
+                                    <source srcset="../images/allenatori/claudia-cimato.webp" type="image/webp">
+                                    <img src="../images/allenatori/claudia-cimato.jpg" alt="Claudia Cimato - Allenatrice Settore Giovanile Virtus Groane" width="600" height="756" loading="lazy">
+                                </picture>
+                            </div>
+                            <div class="coach-info">
+                                <span class="coach-role">Settore Giovanile</span>
+                                <h4 class="coach-name">Claudia Cimato</h4>
+                            </div>
+                        </div>
+                        <div class="coach-card">
+                            <div class="coach-photo-wrap">
+                                <picture>
+                                    <source srcset="../images/allenatori/pietro-di-barbora.webp" type="image/webp">
+                                    <img src="../images/allenatori/pietro-di-barbora.jpg" alt="Pietro Di Barbora - Allenatore Settore Giovanile Virtus Groane" width="600" height="697" loading="lazy">
+                                </picture>
+                            </div>
+                            <div class="coach-info">
+                                <span class="coach-role">Settore Giovanile</span>
+                                <h4 class="coach-name">Pietro Di Barbora</h4>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SETTORE ASSOLUTI -->
+                <div class="coaches-sector">
+                    <h3 class="coaches-sector-title">Settore Assoluti</h3>
+                    <div class="coaches-grid">
+                        <div class="coach-card">
+                            <div class="coach-photo-wrap">
+                                <picture>
+                                    <source srcset="../images/allenatori/marcello-ruggini.webp" type="image/webp">
+                                    <img src="../images/allenatori/marcello-ruggini.jpg" alt="Marcello Ruggini - Allenatore Settore Assoluti Virtus Groane" width="600" height="802" loading="lazy">
+                                </picture>
+                            </div>
+                            <div class="coach-info">
+                                <span class="coach-role">Settore Assoluti</span>
+                                <h4 class="coach-name">Marcello Ruggini</h4>
+                            </div>
+                        </div>
+                        <div class="coach-card">
+                            <div class="coach-photo-wrap">
+                                <picture>
+                                    <source srcset="../images/allenatori/massimo-burattin.webp" type="image/webp">
+                                    <img src="../images/allenatori/massimo-burattin.jpg" alt="Massimo Burattin - Allenatore Settore Assoluti Virtus Groane" width="600" height="800" loading="lazy">
+                                </picture>
+                            </div>
+                            <div class="coach-info">
+                                <span class="coach-role">Settore Assoluti</span>
+                                <h4 class="coach-name">Massimo Burattin</h4>
+                            </div>
+                        </div>
+                        <div class="coach-card">
+                            <div class="coach-photo-wrap">
+                                <picture>
+                                    <source srcset="../images/allenatori/luca-cerioli.webp" type="image/webp">
+                                    <img src="../images/allenatori/luca-cerioli.jpg" alt="Luca Cerioli - Allenatore Settore Assoluti Virtus Groane" width="600" height="800" loading="lazy">
+                                </picture>
+                            </div>
+                            <div class="coach-info">
+                                <span class="coach-role">Settore Assoluti</span>
+                                <h4 class="coach-name">Luca Cerioli</h4>
+                            </div>
+                        </div>
+                        <div class="coach-card">
+                            <div class="coach-photo-wrap">
+                                <picture>
+                                    <source srcset="../images/allenatori/mahmoud-kalboussi.webp" type="image/webp">
+                                    <img src="../images/allenatori/mahmoud-kalboussi.jpg" alt="Mahmoud Kalboussi - Allenatore Settore Assoluti Virtus Groane" width="600" height="736" loading="lazy">
+                                </picture>
+                            </div>
+                            <div class="coach-info">
+                                <span class="coach-role">Settore Assoluti</span>
+                                <h4 class="coach-name">Mahmoud Kalboussi</h4>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- MASTER & TRIATHLON -->
+                <div class="coaches-sector">
+                    <h3 class="coaches-sector-title">Atletica Master, Running School &amp; Triathlon</h3>
+                    <div class="coaches-grid">
+                        <div class="coach-card">
+                            <div class="coach-photo-wrap">
+                                <picture>
+                                    <source srcset="../images/allenatori/luigi-versace.webp" type="image/webp">
+                                    <img src="../images/allenatori/luigi-versace.jpg" alt="Luigi Gigio Versace - Allenatore Master Virtus Groane" width="600" height="800" loading="lazy">
+                                </picture>
+                            </div>
+                            <div class="coach-info">
+                                <span class="coach-role">Allenatore Master</span>
+                                <h4 class="coach-name">Luigi "Gigio" Versace</h4>
+                            </div>
+                        </div>
+                        <div class="coach-card">
+                            <div class="coach-photo-wrap">
+                                <picture>
+                                    <source srcset="../images/allenatori/linda-pollini.webp" type="image/webp">
+                                    <img src="../images/allenatori/linda-pollini.jpg" alt="Linda Pollini - Allenatrice Master Virtus Groane" width="600" height="824" loading="lazy">
+                                </picture>
+                            </div>
+                            <div class="coach-info">
+                                <span class="coach-role">Allenatrice Master</span>
+                                <h4 class="coach-name">Linda Pollini</h4>
+                            </div>
+                        </div>
+                        <div class="coach-card">
+                            <div class="coach-photo-wrap">
+                                <picture>
+                                    <source srcset="../images/allenatori/marco-locatelli.webp" type="image/webp">
+                                    <img src="../images/allenatori/marco-locatelli.jpg" alt="Marco Locatelli - Allenatore Triathlon Virtus Groane" width="600" height="907" loading="lazy">
+                                </picture>
+                            </div>
+                            <div class="coach-info">
+                                <span class="coach-role">Allenatore Triathlon</span>
+                                <h4 class="coach-name">Marco Locatelli</h4>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FITNESS OUTDOOR & NORDIC WALKING -->
+                <div class="coaches-sector">
+                    <h3 class="coaches-sector-title">Mamme che Sport! &amp; Nordic Walking</h3>
+                    <div class="coaches-grid">
+                        <div class="coach-card">
+                            <div class="coach-photo-wrap">
+                                <picture>
+                                    <source srcset="../images/allenatori/teresa-marchese.webp" type="image/webp">
+                                    <img src="../images/allenatori/teresa-marchese.jpg" alt="Teresa Marchese - Allenatrice Mamme che Sport Virtus Groane" width="600" height="778" loading="lazy">
+                                </picture>
+                            </div>
+                            <div class="coach-info">
+                                <span class="coach-role">Mamme che Sport!</span>
+                                <h4 class="coach-name">Teresa Marchese</h4>
+                            </div>
+                        </div>
+                        <div class="coach-card">
+                            <div class="coach-photo-wrap">
+                                <picture>
+                                    <source srcset="../images/allenatori/vincenzo-gramegna.webp" type="image/webp">
+                                    <img src="../images/allenatori/vincenzo-gramegna.jpg" alt="Vincenzo Gramegna - Allenatore Nordic Walking Virtus Groane" width="600" height="698" loading="lazy">
+                                </picture>
+                            </div>
+                            <div class="coach-info">
+                                <span class="coach-role">Nordic Walking</span>
+                                <h4 class="coach-name">Vincenzo Gramegna</h4>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </section>
