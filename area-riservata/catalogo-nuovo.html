@@ -1,0 +1,2328 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anteprima Nuovo Catalogo &amp; Carrello - Area Riservata - Virtus Groane ASD</title>
+    <!-- Privacy & Sicurezza: Esclusione assoluta dai motori di ricerca -->
+    <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+    <link rel="canonical" href="https://www.virtusgroane.com/area-riservata.html">
+    <link rel="icon" type="image/png" sizes="192x192" href="/favicon.png">
+    <link rel="shortcut icon" href="/favicon.ico">
+
+    <!-- Google Identity Services (Staff Auth Staging) -->
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+    <!-- Cloudflare Turnstile (Anti-Bot Privacy-First) -->
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+
+    <!-- Font Ufficiali & Foglio di Stile -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=block" rel="stylesheet">
+    <link rel="stylesheet" href="../style.css?v=1.3">
+
+    <style>
+        /* Auth gate (Area Riservata staging) */
+        .auth-card {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 2.5rem;
+            max-width: 540px;
+            margin: 2rem auto;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+        }
+        .auth-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(255, 209, 0, 0.14);
+            border: 1px solid rgba(255, 209, 0, 0.45);
+            color: #ffd100;
+            padding: 0.4rem 0.85rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+        .staging-banner {
+            background: rgba(245, 158, 11, 0.14);
+            border: 1px solid rgba(245, 158, 11, 0.45);
+            border-left: 5px solid #f59e0b;
+            border-radius: 10px;
+            padding: 1rem 1.25rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.9rem;
+            color: #fde68a;
+            font-size: 0.92rem;
+            line-height: 1.5;
+        }
+        .staging-banner-actions {
+            display: flex;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+        }
+
+        /* Catalog Cards (coerenti con abbigliamento/catalogo.html) */
+        .category-section {
+            margin-top: 2.5rem;
+            margin-bottom: 2.5rem;
+        }
+        .category-title {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #1f4e79 !important;
+            text-transform: uppercase;
+            border-bottom: 2px solid #1f4e79;
+            padding-bottom: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 1.5rem;
+        }
+        .product-card {
+            background: #ffffff !important;
+            border: 1px solid #cbd5e0;
+            border-radius: 8px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .product-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 18px rgba(0,0,0,0.12);
+        }
+        .product-img-wrapper {
+            width: 100%;
+            height: 220px;
+            background-color: #f8fafc;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .product-img-wrapper img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+        .product-body {
+            padding: 1.25rem;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .product-name {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: #1f4e79 !important;
+            margin-bottom: 0.3rem;
+            line-height: 1.2;
+        }
+        .product-meta {
+            font-size: 0.85rem;
+            color: #4a5568 !important;
+            margin-bottom: 0.5rem;
+        }
+        .product-price-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 0.75rem;
+            padding-top: 0.75rem;
+            border-top: 1px dashed #cbd5e0;
+        }
+        .price-tag {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #d97706 !important;
+        }
+        .supplier-tag {
+            font-size: 0.8rem;
+            font-weight: 600;
+            background-color: #edf2f7;
+            color: #4a5568 !important;
+            padding: 0.25rem 0.6rem;
+            border-radius: 4px;
+            text-transform: uppercase;
+        }
+        .btn-order-catalog {
+            display: block;
+            text-align: center;
+            width: 100%;
+            margin-top: 1rem;
+            padding: 0.65rem 1rem;
+            background-color: #1f4e79;
+            color: #ffffff !important;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 1.05rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            transition: background-color 0.2s, transform 0.15s;
+            box-sizing: border-box;
+        }
+        .btn-order-catalog:hover {
+            background-color: #153452;
+            transform: translateY(-1px);
+        }
+        .order-info-banner {
+            background-color: #f7fafc;
+            border-left: 4px solid #1f4e79;
+            padding: 1.25rem;
+            border-radius: 6px;
+            margin-bottom: 1.75rem;
+            color: #2d3748;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+        .sync-status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-size: 0.8rem;
+            font-weight: 600;
+            padding: 0.25rem 0.7rem;
+            border-radius: 20px;
+            background: rgba(36, 178, 103, 0.15);
+            color: #86efac;
+            border: 1px solid rgba(46, 204, 113, 0.35);
+        }
+
+        /* Pulsante Carrello Flottante */
+        .cart-float-btn {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 1400;
+            display: none;
+            align-items: center;
+            gap: 0.7rem;
+            background: linear-gradient(135deg, var(--color-green) 0%, #1d8f53 100%);
+            color: #ffffff;
+            border: 2px solid #86efac;
+            border-radius: 50px;
+            padding: 0.8rem 1.35rem;
+            font-family: var(--font-title);
+            font-size: 1.15rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .cart-float-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 14px 34px rgba(36, 178, 103, 0.45);
+        }
+        .cart-count-badge {
+            background: #ffffff;
+            color: #14532d;
+            border-radius: 50%;
+            min-width: 26px;
+            height: 26px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.92rem;
+            font-weight: 800;
+            padding: 0 5px;
+        }
+
+        /* Modali Dark Mode */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.78);
+            backdrop-filter: blur(4px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            padding: 1rem;
+        }
+        .modal-box {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            max-width: 560px;
+            width: 100%;
+            max-height: 92vh;
+            overflow-y: auto;
+            padding: 1.75rem;
+            box-shadow: 0 18px 45px rgba(0, 0, 0, 0.65);
+            position: relative;
+            color: var(--text-primary);
+        }
+        .modal-close-btn {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            font-size: 1.1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-close-btn:hover {
+            background: rgba(255, 255, 255, 0.18);
+            color: #fff;
+        }
+        .modal-product-head {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            padding-bottom: 1rem;
+            margin-bottom: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .modal-product-thumb {
+            width: 78px;
+            height: 78px;
+            background: #fff;
+            border-radius: 8px;
+            padding: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .modal-product-thumb img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+        .form-field {
+            margin-bottom: 1rem;
+        }
+        .form-field label {
+            display: block;
+            margin-bottom: 0.35rem;
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+        .form-field input[type="text"],
+        .form-field input[type="email"],
+        .form-field input[type="tel"],
+        .form-field input[type="number"],
+        .form-field select,
+        .form-field textarea {
+            width: 100%;
+            padding: 0.7rem 0.9rem;
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            color: #fff;
+            font-family: var(--font-body);
+            font-size: 0.95rem;
+            box-sizing: border-box;
+        }
+        .form-field textarea {
+            resize: vertical;
+            min-height: 74px;
+        }
+        .form-field input:focus,
+        .form-field select:focus,
+        .form-field textarea:focus {
+            outline: none;
+            border-color: var(--color-green);
+            box-shadow: 0 0 0 2px rgba(46, 204, 113, 0.2);
+        }
+        .triathlon-box {
+            background: rgba(43, 122, 210, 0.12);
+            border: 1px solid rgba(43, 122, 210, 0.35);
+            border-radius: 8px;
+            padding: 0.9rem 1rem;
+            margin-bottom: 1rem;
+        }
+        .zip-radios {
+            display: flex;
+            gap: 1.2rem;
+            margin-top: 0.35rem;
+        }
+        .zip-radios label {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            margin: 0;
+            font-weight: 600;
+            color: #fff;
+            cursor: pointer;
+        }
+        .cart-item-row {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 0.85rem 1rem;
+            margin-bottom: 0.75rem;
+            display: flex;
+            justify-content: space-between;
+            gap: 0.8rem;
+            align-items: flex-start;
+        }
+        .cart-item-info {
+            flex: 1;
+            min-width: 0;
+            font-size: 0.9rem;
+        }
+        .cart-qty-controls {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+        .btn-mini {
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            color: #fff;
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .btn-mini:hover:not(:disabled) {
+            background: var(--color-blue);
+        }
+        .btn-mini-danger {
+            color: #fca5a5;
+            border-color: rgba(239, 68, 68, 0.35);
+        }
+        .btn-mini-danger:hover {
+            background: rgba(239, 68, 68, 0.3);
+            color: #fff;
+        }
+        .no-pay-alert {
+            background: rgba(245, 158, 11, 0.14);
+            border: 1px solid rgba(245, 158, 11, 0.45);
+            border-left: 4px solid #f59e0b;
+            border-radius: 8px;
+            padding: 0.85rem 1rem;
+            font-size: 0.88rem;
+            color: #fde68a;
+            margin: 1rem 0;
+            line-height: 1.5;
+        }
+        .checkout-total-bar {
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 0.9rem 1.1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 1rem 0;
+        }
+        .otp-input {
+            text-align: center;
+            font-size: 2rem !important;
+            font-weight: 800;
+            letter-spacing: 0.45em;
+            font-family: monospace;
+            padding: 0.8rem !important;
+        }
+        .modal-error {
+            display: none;
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid #ef4444;
+            color: #fca5a5;
+            border-radius: 6px;
+            padding: 0.7rem 0.9rem;
+            font-size: 0.88rem;
+            margin-bottom: 1rem;
+        }
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            margin-top: 1.25rem;
+        }
+        .hp-field {
+            position: absolute;
+            left: -9999px;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            opacity: 0;
+            pointer-events: none;
+        }
+        .toast-notification {
+            position: fixed;
+            bottom: 90px;
+            right: 24px;
+            background: var(--bg-tertiary);
+            border-left: 4px solid var(--color-green);
+            color: #fff;
+            padding: 0.9rem 1.2rem;
+            border-radius: 8px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.55);
+            display: none;
+            z-index: 3000;
+            max-width: 360px;
+            font-size: 0.9rem;
+        }
+        @media (max-width: 640px) {
+            .cart-float-btn {
+                bottom: 16px;
+                right: 16px;
+                padding: 0.7rem 1.1rem;
+                font-size: 1rem;
+            }
+            .modal-box {
+                padding: 1.25rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Accessibilità: Skip Link -->
+    <a href="#main-content" class="skip-link" style="position: absolute; top: -9999px; left: -9999px;">Salta al contenuto principale</a>
+
+    <!-- HEADER / NAVIGATION -->
+    <header style="background-color: var(--bg-secondary); border-bottom: 1px solid var(--border-color);">
+        <div class="container nav-container">
+            <a href="../index.html" class="logo-link">
+                <img src="../logo.webp" alt="Virtus Groane" class="logo-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
+                <div class="logo-placeholder" style="display:none;">VG</div>
+            </a>
+
+            <input type="checkbox" id="menu-toggle" class="menu-checkbox" aria-label="Menu di navigazione">
+            <label for="menu-toggle" class="menu-toggle-label" aria-label="Apri o chiudi il menu di navigazione" role="button" tabindex="0">
+                <span></span>
+                <span></span>
+                <span></span>
+            </label>
+
+            <nav class="nav-menu">
+                <ul class="nav-list">
+                    <li class="nav-item">
+                        <a href="../virtus.html" class="nav-dropdown-trigger">Chi Siamo</a>
+                        <ul class="dropdown-menu">
+                            <li><a href="../virtus/organigramma.html">Organigramma</a></li>
+                            <li><a href="../virtus/allenatori.html">Allenatori</a></li>
+                            <li><a href="../virtus/safeguarding.html">Safeguarding</a></li>
+                            <li><a href="../virtus/tesseramento.html">Tesseramento</a></li>
+                            <li><a href="../virtus/statuto-sociale.html">Statuto Sociale</a></li>
+                            <li><a href="../virtus/associarsi.html">Associarsi</a></li>
+                            <li><a href="../virtus/regolamenti.html">Regolamenti</a></li>
+                            <li><a href="../virtus/collaborazioni.html">Collaborazioni</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item">
+                        <a href="../info-iscrizioni.html" class="nav-dropdown-trigger">Info-Iscrizioni</a>
+                        <ul class="dropdown-menu">
+                            <li><a href="../info-iscrizioni/atletica-leggera.html">Atletica Leggera</a></li>
+                            <li><a href="../info-iscrizioni/triathlon.html">Triathlon</a></li>
+                            <li><a href="../info-iscrizioni/running-school.html">Running School</a></li>
+                            <li><a href="../info-iscrizioni/mamme-che-sport.html">Mamme che Sport!</a></li>
+                            <li><a href="../info-iscrizioni/nordic-walking.html">Nordic Walking</a></li>
+                            <li><a href="../info-iscrizioni/visita-medica.html">Visita Medica</a></li>
+                            <li><a href="../info-iscrizioni/convenzioni.html">Convenzioni</a></li>
+                            <li><a href="../info-iscrizioni/golee.html">Golee</a></li>
+                            <li><a href="../info-iscrizioni/dove-ci-alleniamo.html">Dove ci Alleniamo</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item">
+                        <a href="../abbigliamento.html" class="nav-dropdown-trigger">Abbigliamento</a>
+                        <ul class="dropdown-menu">
+                            <li><a href="../abbigliamento/catalogo.html">Catalogo</a></li>
+                            <li><a href="../abbigliamento/ordini.html">Ordini</a></li>
+                            <li><a href="../abbigliamento/fornitori.html">Fornitori</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item">
+                        <a href="../societa-ed-eventi.html" class="nav-dropdown-trigger">Società ed Eventi</a>
+                        <ul class="dropdown-menu">
+                            <li><a href="../societa-ed-eventi/pizza-di-natale-2026.html" style="color: var(--color-green-light);">🎄 Pizza Natale 26</a></li>
+                            <li><a href="../societa-ed-eventi/10k-delle-groane.html">10K delle Groane</a></li>
+                            <li><a href="../societa-ed-eventi/record-societari.html">Record Societari</a></li>
+                            <li><a href="../societa-ed-eventi/gara-sociale.html">Gara Sociale</a></li>
+                            <li><a href="../societa-ed-eventi/24x1-ora.html">24x1 Ora</a></li>
+                            <li><a href="../societa-ed-eventi/estate-correndo.html">E...state Correndo</a></li>
+                            <li><a href="../societa-ed-eventi/fametta-run.html">Fametta Run</a></li>
+                            <li><a href="../societa-ed-eventi/prova-l-atletica.html">Prova l'Atletica</a></li>
+                            <li><a href="../societa-ed-eventi/dicono-di-noi.html">Dicono di Noi</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item">
+                        <a href="../sostieni-virtus.html" class="nav-dropdown-trigger">Sostieni Virtus</a>
+                        <ul class="dropdown-menu">
+                            <li><a href="../sostieni-virtus/donazioni.html">Donazioni</a></li>
+                            <li><a href="../sostieni-virtus/giocoatletica-2025.html">GiocoAtletica 2025</a></li>
+                            <li><a href="../sostieni-virtus/estate-correndo-2026.html">Sponsor E...state Correndo 2026</a></li>
+                            <li><a href="../sostieni-virtus/5x1000.html">5x1000</a></li>
+                            <li><a href="../sostieni-virtus/tutti-in-campo.html">Tutti in Campo</a></li>
+                            <li><a href="../sostieni-virtus/amici-dello-sport.html">Amici dello Sport</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item">
+                        <a href="../contatti.html">Contatti</a>
+                    </li>
+                    <li class="nav-item nav-item-lang">
+                        <a href="../english.html"><img src="../uk-flag.png" alt="English" style="width: 24px; height: auto; vertical-align: middle;"></a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- PAGE HERO -->
+    <section id="main-content" class="page-hero">
+        <div class="container">
+            <h1><a href="../area-riservata.html" class="parent-link">Area Riservata</a> <span class="parent-separator">/</span> Anteprima Nuovo Catalogo</h1>
+            <p style="color: var(--text-secondary); margin-top: 0.5rem;">Versione di collaudo interna con carrello, taglie da GestioneAutomatizzata, Turnstile e conferma OTP via email</p>
+        </div>
+    </section>
+
+    <!-- CONTENUTO PRINCIPALE -->
+    <section class="internal-layout" style="padding: 2rem 0 6rem;">
+        <div class="container">
+
+            <!-- STATO 1: ACCESSO RISERVATO STAFF -->
+            <div id="login-container">
+                <div class="auth-card">
+                    <div class="auth-badge">🧪 Anteprima Riservata Staff</div>
+                    <h2 style="font-size: 1.8rem; margin-bottom: 0.8rem;">Accesso Collaudo Catalogo</h2>
+                    <p style="font-size: 0.95rem; color: var(--text-secondary); margin-bottom: 1.8rem;">
+                        Questa versione di test del catalogo è accessibile solo allo staff con account <strong>@virtusgroane.com</strong>. Il catalogo pubblico attuale resta invariato.
+                    </p>
+                    <div id="login-error-alert" style="display:none; background: rgba(239, 68, 68, 0.15); border: 1px solid #ef4444; color: #fca5a5; padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem; text-align: left;">
+                        <strong>❌ Accesso Negato:</strong>
+                        <div id="login-error-message" style="margin-top: 0.3rem;"></div>
+                    </div>
+                    <div style="display: flex; justify-content: center; min-height: 48px;">
+                        <div id="g_id_signin_button"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STATO 2: CATALOGO INTERATTIVO -->
+            <div id="catalog-app" style="display: none;">
+
+                <div class="staging-banner">
+                    <div>
+                        <strong>🧪 Anteprima Riservata Staff — Nuovo Catalogo con Carrello &amp; OTP</strong><br>
+                        <span style="color: var(--text-secondary); font-size: 0.86rem;">
+                            Loggato come <strong id="staff-email-label" style="color: #fff;"></strong> &bull;
+                            Gli ordini inviati qui scrivono davvero nella scheda <code>Ordini</code> di <code>GestioneAutomatizzata</code>.
+                        </span>
+                    </div>
+                    <div class="staging-banner-actions">
+                        <span id="catalog-sync-pill" class="sync-status-pill">⏳ Sincronizzazione listino...</span>
+                        <a href="ordini-vestiario.html" class="btn btn-secondary" style="padding: 0.45rem 0.9rem; font-size: 0.84rem; text-decoration: none;">📦 Gestione Ordini</a>
+                        <a href="../area-riservata.html" class="btn btn-secondary" style="padding: 0.45rem 0.9rem; font-size: 0.84rem; text-decoration: none;">⬅️ Menu Riservato</a>
+                    </div>
+                </div>
+
+                <div class="article-content">
+                    <h2>Catalogo Ufficiale Outfit Virtus Groane ASD</h2>
+                    <p>Seleziona i capi desiderati cliccando su <strong>Ordina</strong>, scegli taglia e quantità (massimo <strong>5 capi totali</strong> per ordine) e completa l'invio dal carrello.</p>
+
+                    <div class="order-info-banner">
+                        <p style="margin: 0 0 0.4rem 0; font-weight: 700; color: #1f4e79;">ℹ️ Come funziona il nuovo ordine:</p>
+                        <p style="margin: 0;">1) Aggiungi i capi al carrello &rarr; 2) Inserisci nome, email e telefono e ricevi un <strong>codice di conferma a 6 cifre</strong> via email &rarr; 3) <strong>Non pagare subito:</strong> riceverai IBAN e causale via email solo quando il materiale sarà pronto in sede Virtus. Per prove taglie o appuntamenti scrivi a <a href="mailto:abbigliamento@virtusgroane.com" style="color: #1f4e79; font-weight: 700; text-decoration: underline;">abbigliamento@virtusgroane.com</a>.</p>
+                    </div>
+
+                    <!-- SEZIONE 1: RUNNING - CAPI TECNICI -->
+                    <div class="category-section">
+                        <h3 class="category-title">Running - Capi Tecnici</h3>
+                        <div class="product-grid">
+
+                            <div class="product-card" data-product="T-Shirt Versione 1">
+                                <div class="product-img-wrapper">
+                                    <img loading="lazy" decoding="async" src="../images/shop/running-tech-tshirt-1.webp" alt="T-Shirt Versione 1">
+                                </div>
+                                <div class="product-body">
+                                    <div>
+                                        <div class="product-name">T-Shirt Versione 1</div>
+                                        <div class="product-meta">Maglia tecnica da corsa</div>
+                                    </div>
+                                    <div>
+                                        <div class="product-price-bar">
+                                            <span class="price-tag">32 €</span>
+                                            <span class="supplier-tag">Bioracer</span>
+                                        </div>
+                                        <button type="button" class="btn-order-catalog" onclick="openAddModal('T-Shirt Versione 1')">Ordina</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="product-card" data-product="T-Shirt Versione 2">
+                                <div class="product-img-wrapper">
+                                    <img loading="lazy" decoding="async" src="../images/shop/running-tech-tshirt-2.webp" alt="T-Shirt Versione 2">
+                                </div>
+                                <div class="product-body">
+                                    <div>
+                                        <div class="product-name">T-Shirt Versione 2</div>
+                                        <div class="product-meta">Maglia tecnica da corsa</div>
+                                    </div>
+                                    <div>
+                                        <div class="product-price-bar">
+                                            <span class="price-tag">32 €</span>
+                                            <span class="supplier-tag">Bioracer</span>
+                                        </div>
+                                        <button type="button" class="btn-order-catalog" onclick="openAddModal('T-Shirt Versione 2')">Ordina</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="product-card" data-product="Shirt Long Sleeves Versione 1">
+                                <div class="product-img-wrapper">
+                                    <img loading="lazy" decoding="async" src="../images/shop/running-tech-long-sleeeves-1.webp" alt="Shirt Long Sleeves Versione 1">
+                                </div>
+                                <div class="product-body">
+                                    <div>
+                                        <div class="product-name">Shirt Long Sleeves Versione 1</div>
+                                        <div class="product-meta">Maglia manica lunga</div>
+                                    </div>
+                                    <div>
+                                        <div class="product-price-bar">
+                                            <span class="price-tag">43 €</span>
+                                            <span class="supplier-tag">Bioracer</span>
+                                        </div>
+                                        <button type="button" class="btn-order-catalog" onclick="openAddModal('Shirt Long Sleeves Versione 1')">Ordina</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="product-card" data-product="Shirt Long Sleeves Versione 2">
+                                <div class="product-img-wrapper">
+                                    <img loading="lazy" decoding="async" src="../images/shop/running-tech-long-sleeeves-2.webp" alt="Shirt Long Sleeves Versione 2">
+                                </div>
+                                <div class="product-body">
+                                    <div>
+                                        <div class="product-name">Shirt Long Sleeves Versione 2</div>
+                                        <div class="product-meta">Maglia manica lunga</div>
+                                    </div>
+                                    <div>
+                                        <div class="product-price-bar">
+                                            <span class="price-tag">43 €</span>
+                                            <span class="supplier-tag">Bioracer</span>
+                                        </div>
+                                        <button type="button" class="btn-order-catalog" onclick="openAddModal('Shirt Long Sleeves Versione 2')">Ordina</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="product-card" data-product="Singlet Versione 1">
+                                <div class="product-img-wrapper">
+                                    <img loading="lazy" decoding="async" src="../images/shop/running-tech-singlet-1.webp" alt="Singlet Versione 1">
+                                </div>
+                                <div class="product-body">
+                                    <div>
+                                        <div class="product-name">Singlet Versione 1</div>
+                                        <div class="product-meta">Canotta gara tecnica</div>
+                                    </div>
+                                    <div>
+                                        <div class="product-price-bar">
+                                            <span class="price-tag">27 €</span>
+                                            <span class="supplier-tag">Bioracer</span>
+                                        </div>
+                                        <button type="button" class="btn-order-catalog" onclick="openAddModal('Singlet Versione 1')">Ordina</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="product-card" data-product="Singlet Versione 2">
+                                <div class="product-img-wrapper">
+                                    <img loading="lazy" decoding="async" src="../images/shop/running-tech-singlet-2.webp" alt="Singlet Versione 2">
+                                </div>
+                                <div class="product-body">
+                                    <div>
+                                        <div class="product-name">Singlet Versione 2</div>
+                                        <div class="product-meta">Canotta gara tecnica</div>
+                                    </div>
+                                    <div>
+                                        <div class="product-price-bar">
+                                            <span class="price-tag">27 €</span>
+                                            <span class="supplier-tag">Bioracer</span>
+                                        </div>
+                                        <button type="button" class="btn-order-catalog" onclick="openAddModal('Singlet Versione 2')">Ordina</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="product-card" data-product="Wintershirt Long Sleeves Versione 1">
+                                <div class="product-img-wrapper">
+                                    <img loading="lazy" decoding="async" src="../images/shop/running-tech-winter-shirt-1.webp" alt="Wintershirt Long Sleeves Versione 1">
+                                </div>
+                                <div class="product-body">
+                                    <div>
+                                        <div class="product-name">Wintershirt Long Sleeves Versione 1</div>
+                                        <div class="product-meta">Maglia invernale manica lunga</div>
+                                    </div>
+                                    <div>
+                                        <div class="product-price-bar">
+                                            <span class="price-tag">57 €</span>
+                                            <span class="supplier-tag">Bioracer</span>
+                                        </div>
+                                        <button type="button" class="btn-order-catalog" onclick="openAddModal('Wintershirt Long Sleeves Versione 1')">Ordina</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="product-card" data-product="Wintershirt Long Sleeves Versione 2">
+                                <div class="product-img-wrapper">
+                                    <img loading="lazy" decoding="async" src="../images/shop/running-tech-winter-shirt-2.webp" alt="Wintershirt Long Sleeves Versione 2">
+                                </div>
+                                <div class="product-body">
+                                    <div>
+                                        <div class="product-name">Wintershirt Long Sleeves Versione 2</div>
+                                        <div class="product-meta">Maglia invernale manica lunga</div>
+                                    </div>
+                                    <div>
+                                        <div class="product-price-bar">
+                                            <span class="price-tag">57 €</span>
+                                            <span class="supplier-tag">Bioracer</span>
+                                        </div>
+                                        <button type="button" class="btn-order-catalog" onclick="openAddModal('Wintershirt Long Sleeves Versione 2')">Ordina</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="product-card" data-product="Short">
+                                <div class="product-img-wrapper">
+                                    <img loading="lazy" decoding="async" src="../images/shop/running-tech-short.webp" alt="Short">
+                                </div>
+                                <div class="product-body">
+                                    <div>
+                                        <div class="product-name">Short</div>
+                                        <div class="product-meta">Pantaloncini corti tecnici</div>
+                                    </div>
+                                    <div>
+                                        <div class="product-price-bar">
+                                            <span class="price-tag">43 €</span>
+                                            <span class="supplier-tag">Bioracer</span>
+                                        </div>
+                                        <button type="button" class="btn-order-catalog" onclick="openAddModal('Short')">Ordina</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="product-card" data-product="Marathon">
+                                <div class="product-img-wrapper">
+                                    <img loading="lazy" decoding="async" src="../images/shop/running-tech-marathon.webp" alt="Marathon">
+                                </div>
+                                <div class="product-body">
+                                    <div>
+                                        <div class="product-name">Marathon</div>
+                                        <div class="product-meta">Pantaloncini specifici per maratona</div>
+                                    </div>
+                                    <div>
+                                        <div class="product-price-bar">
+                                            <span class="price-tag">61 €</span>
+                                            <span class="supplier-tag">Bioracer</span>
+                                        </div>
+                                        <button type="button" class="btn-order-catalog" onclick="openAddModal('Marathon')">Ordina</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="product-card" data-product="Long Tights">
+                                <div class="product-img-wrapper">
+                                    <img loading="lazy" decoding="async" src="../images/shop/running-tech-long-tights.webp" alt="Long Tights">
+                                </div>
+                                <div class="product-body">
+                                    <div>
+                                        <div class="product-name">Long Tights</div>
+                                        <div class="product-meta">Calzamaglia tecnica lunga</div>
+                                    </div>
+                                    <div>
+                                        <div class="product-price-bar">
+                                            <span class="price-tag">55 €</span>
+                                            <span class="supplier-tag">Bioracer</span>
+                                        </div>
+                                        <button type="button" class="btn-order-catalog" onclick="openAddModal('Long Tights')">Ordina</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <!-- SEZIONE 2: RUNNING - CAPI SPORTIVI -->
+                    <div class="category-section">
+                        <h3 class="category-title">Running - Capi Sportivi</h3>
+                        <div class="product-grid">
+
+                            <div class="product-card" data-product="Maglietta Running">
+                                <div class="product-img-wrapper">
+                                    <img loading="lazy" decoding="async" src="../images/shop/running-sport-maglietta.webp" alt="Maglietta Running">
+                                </div>
+                                <div class="product-body">
+                                    <div>
+                                        <div class="product-name">Maglietta Running</div>
+                                        <div class="product-meta">Capi sportivi di allenamento</div>
+                                    </div>
+                                    <div>
+                                        <div class="product-price-bar">
+                                            <span class="price-tag">25 €</span>
+                                            <span class="supplier-tag">Mate.3</span>
+                                        </div>
+                                        <button type="button" class="btn-order-catalog" onclick="openAddModal('Maglietta Running')">Ordina</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="product-card" data-product="Canotta Running">
+                                <div class="product-img-wrapper">
+                                    <img loading="lazy" decoding="async" src="../images/shop/running-sport-canotta.webp" alt="Canotta Running">
+                                </div>
+                                <div class="product-body">
+                                    <div>
+                                        <div class="product-name">Canotta Running</div>
+                                        <div class="product-meta">Capi sportivi di allenamento</div>
+                                    </div>
+                                    <div>
+                                        <div class="product-price-bar">
+                                            <span class="price-tag">25 €</span>
+                                            <span class="supplier-tag">Mate.3</span>
+                                        </div>
+                                        <button type="button" class="btn-order-catalog" onclick="openAddModal('Canotta Running')">Ordina</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="product-card" data-product="Maglia Manica Lunga">
+                                <div class="product-img-wrapper">
+                                    <img loading="lazy" decoding="async" src="../images/shop/running-sport-manica-lunga.webp" alt="Maglia Manica Lunga">
+                                </div>
+                                <div class="product-body">
+                                    <div>
+                                        <div class="product-name">Maglia Manica Lunga</div>
+                                        <div class="product-meta">Capi sportivi di allenamento</div>
+                                    </div>
+                                    <div>
+                                        <div class="product-price-bar">
+                                            <span class="price-tag">33 €</span>
+                                            <span class="supplier-tag">Mate.3</span>
+                                        </div>
+                                        <button type="button" class="btn-order-catalog" onclick="openAddModal('Maglia Manica Lunga')">Ordina</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="product-card" data-product="Top Running">
+                                <div class="product-img-wrapper">
+                                    <img loading="lazy" decoding="async" src="../images/shop/running-sport-top.webp" alt="Top Running">
+                                </div>
+                                <div class="product-body">
+                                    <div>
+                                        <div class="product-name">Top Running</div>
+                                        <div class="product-meta">Top sportivo femminile</div>
+                                    </div>
+                                    <div>
+                                        <div class="product-price-bar">
+                                            <span class="price-tag">25 €</span>
+                                            <span class="supplier-tag">Mate.3</span>
+                                        </div>
+                                        <button type="button" class="btn-order-catalog" onclick="openAddModal('Top Running')">Ordina</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <!-- SEZIONE 3: TRIATHLON -->
+                    <div class="category-section">
+                        <h3 class="category-title">Triathlon</h3>
+                        <div class="product-grid">
+
+                            <div class="product-card" data-product="Smanicato Triathlon" data-triathlon-zip="true" data-custom-name-product="Smanicato Triathlon + Nome">
+                                <div class="product-img-wrapper">
+                                    <img loading="lazy" decoding="async" src="../images/shop/triathlon-smanicato.webp" alt="Smanicato Triathlon">
+                                </div>
+                                <div class="product-body">
+                                    <div>
+                                        <div class="product-name">Smanicato Triathlon</div>
+                                        <div class="product-meta">Zip fronte o retro &bull; Personalizzabile con nome</div>
+                                    </div>
+                                    <div>
+                                        <div class="product-price-bar">
+                                            <span class="price-tag">89 € <small style="font-size:0.8rem; font-weight:normal; color:#4a5568;">(95€ c/nome)</small></span>
+                                            <span class="supplier-tag">Bioracer</span>
+                                        </div>
+                                        <button type="button" class="btn-order-catalog" onclick="openAddModal('Smanicato Triathlon')">Ordina</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="product-card" data-product="Body Suit" data-custom-name-product="Body Suit + Nome">
+                                <div class="product-img-wrapper">
+                                    <img loading="lazy" decoding="async" src="../images/shop/triathlon-suit.webp" alt="Body Suit Triathlon">
+                                </div>
+                                <div class="product-body">
+                                    <div>
+                                        <div class="product-name">Body Suit</div>
+                                        <div class="product-meta">Body da gara Triathlon &bull; Personalizzabile con nome</div>
+                                    </div>
+                                    <div>
+                                        <div class="product-price-bar">
+                                            <span class="price-tag">139 € <small style="font-size:0.8rem; font-weight:normal; color:#4a5568;">(145€ c/nome)</small></span>
+                                            <span class="supplier-tag">Bioracer</span>
+                                        </div>
+                                        <button type="button" class="btn-order-catalog" onclick="openAddModal('Body Suit')">Ordina</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="product-card" data-product="Cuffia Nuoto">
+                                <div class="product-img-wrapper">
+                                    <img loading="lazy" decoding="async" src="../images/shop/triathlon-cuffia.webp" alt="Cuffia Nuoto">
+                                </div>
+                                <div class="product-body">
+                                    <div>
+                                        <div class="product-name">Cuffia Nuoto</div>
+                                        <div class="product-meta">Cuffia in silicone da nuoto/triathlon &bull; Taglia unica</div>
+                                    </div>
+                                    <div>
+                                        <div class="product-price-bar">
+                                            <span class="price-tag">6 €</span>
+                                            <span class="supplier-tag">Summer Shop</span>
+                                        </div>
+                                        <button type="button" class="btn-order-catalog" onclick="openAddModal('Cuffia Nuoto')">Ordina</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <!-- SEZIONE 4: BIKE -->
+                    <div class="category-section">
+                        <h3 class="category-title">Bike (Ciclismo)</h3>
+                        <div class="product-grid">
+
+                            <div class="product-card" data-product="Salopette Estiva">
+                                <div class="product-img-wrapper">
+                                    <img loading="lazy" decoding="async" src="../images/shop/bike-salopette.webp" alt="Salopette Estiva">
+                                </div>
+                                <div class="product-body">
+                                    <div>
+                                        <div class="product-name">Salopette Estiva</div>
+                                        <div class="product-meta">Abbigliamento ciclismo estivo</div>
+                                    </div>
+                                    <div>
+                                        <div class="product-price-bar">
+                                            <span class="price-tag">75 €</span>
+                                            <span class="supplier-tag">Bioracer</span>
+                                        </div>
+                                        <button type="button" class="btn-order-catalog" onclick="openAddModal('Salopette Estiva')">Ordina</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="product-card" data-product="Gilet Estivo">
+                                <div class="product-img-wrapper">
+                                    <img loading="lazy" decoding="async" src="../images/shop/bike-gilet.webp" alt="Gilet Estivo">
+                                </div>
+                                <div class="product-body">
+                                    <div>
+                                        <div class="product-name">Gilet Estivo</div>
+                                        <div class="product-meta">Gilet antivento da ciclismo</div>
+                                    </div>
+                                    <div>
+                                        <div class="product-price-bar">
+                                            <span class="price-tag">65 €</span>
+                                            <span class="supplier-tag">Bioracer</span>
+                                        </div>
+                                        <button type="button" class="btn-order-catalog" onclick="openAddModal('Gilet Estivo')">Ordina</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="product-card" data-product="Jersey Estivo">
+                                <div class="product-img-wrapper">
+                                    <img loading="lazy" decoding="async" src="../images/shop/bike-jersey.webp" alt="Jersey Estivo">
+                                </div>
+                                <div class="product-body">
+                                    <div>
+                                        <div class="product-name">Jersey Estivo</div>
+                                        <div class="product-meta">Maglia da ciclismo estiva</div>
+                                    </div>
+                                    <div>
+                                        <div class="product-price-bar">
+                                            <span class="price-tag">61 €</span>
+                                            <span class="supplier-tag">Bioracer</span>
+                                        </div>
+                                        <button type="button" class="btn-order-catalog" onclick="openAddModal('Jersey Estivo')">Ordina</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="product-card" data-product="Salopette Invernale">
+                                <div class="product-img-wrapper">
+                                    <img loading="lazy" decoding="async" src="../images/shop/logo-bioracer.webp" alt="Salopette Invernale">
+                                </div>
+                                <div class="product-body">
+                                    <div>
+                                        <div class="product-name">Salopette Invernale</div>
+                                        <div class="product-meta">Protezione termica (10° - 0°)</div>
+                                    </div>
+                                    <div>
+                                        <div class="product-price-bar">
+                                            <span class="price-tag">98 €</span>
+                                            <span class="supplier-tag">Bioracer</span>
+                                        </div>
+                                        <button type="button" class="btn-order-catalog" onclick="openAddModal('Salopette Invernale')">Ordina</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="product-card" data-product="Jersey Semi-Invernale">
+                                <div class="product-img-wrapper">
+                                    <img loading="lazy" decoding="async" src="../images/shop/logo-bioracer.webp" alt="Jersey Semi-Invernale">
+                                </div>
+                                <div class="product-body">
+                                    <div>
+                                        <div class="product-name">Jersey Semi-Invernale</div>
+                                        <div class="product-meta">Protezione mezze stagioni (20° - 10°)</div>
+                                    </div>
+                                    <div>
+                                        <div class="product-price-bar">
+                                            <span class="price-tag">69 €</span>
+                                            <span class="supplier-tag">Bioracer</span>
+                                        </div>
+                                        <button type="button" class="btn-order-catalog" onclick="openAddModal('Jersey Semi-Invernale')">Ordina</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="product-card" data-product="Jersey Invernale">
+                                <div class="product-img-wrapper">
+                                    <img loading="lazy" decoding="async" src="../images/shop/logo-bioracer.webp" alt="Jersey Invernale">
+                                </div>
+                                <div class="product-body">
+                                    <div>
+                                        <div class="product-name">Jersey Invernale</div>
+                                        <div class="product-meta">Protezione termica intensa (10° - 0°)</div>
+                                    </div>
+                                    <div>
+                                        <div class="product-price-bar">
+                                            <span class="price-tag">80 €</span>
+                                            <span class="supplier-tag">Bioracer</span>
+                                        </div>
+                                        <button type="button" class="btn-order-catalog" onclick="openAddModal('Jersey Invernale')">Ordina</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <!-- SEZIONE 5: EXTRA & RAPPRESENTANZA -->
+                    <div class="category-section">
+                        <h3 class="category-title">Extra &amp; Rappresentanza</h3>
+                        <div class="product-grid">
+
+                            <div class="product-card" data-product="Giacca Softshell">
+                                <div class="product-img-wrapper">
+                                    <img loading="lazy" decoding="async" src="../images/shop/extra-giacca-softshell.webp" alt="Giacca Softshell">
+                                </div>
+                                <div class="product-body">
+                                    <div>
+                                        <div class="product-name">Giacca Softshell</div>
+                                        <div class="product-meta">Giacca di rappresentanza</div>
+                                    </div>
+                                    <div>
+                                        <div class="product-price-bar">
+                                            <span class="price-tag">55 €</span>
+                                            <span class="supplier-tag">Bitre</span>
+                                        </div>
+                                        <button type="button" class="btn-order-catalog" onclick="openAddModal('Giacca Softshell')">Ordina</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="product-card" data-product="Giacca Tuta Felpata">
+                                <div class="product-img-wrapper">
+                                    <img loading="lazy" decoding="async" src="../images/shop/extra-giacca-tuta-felpata.webp" alt="Giacca Tuta Felpata">
+                                </div>
+                                <div class="product-body">
+                                    <div>
+                                        <div class="product-name">Giacca Tuta Felpata</div>
+                                        <div class="product-meta">Tuta invernale calda</div>
+                                    </div>
+                                    <div>
+                                        <div class="product-price-bar">
+                                            <span class="price-tag">30 €</span>
+                                            <span class="supplier-tag">Bitre</span>
+                                        </div>
+                                        <button type="button" class="btn-order-catalog" onclick="openAddModal('Giacca Tuta Felpata')">Ordina</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="product-card" data-product="Pantalone Tuta Felpato">
+                                <div class="product-img-wrapper">
+                                    <img loading="lazy" decoding="async" src="../images/shop/extra-pantalone-tuta-felpato.webp" alt="Pantalone Tuta Felpato">
+                                </div>
+                                <div class="product-body">
+                                    <div>
+                                        <div class="product-name">Pantalone Tuta Felpato</div>
+                                        <div class="product-meta">Tuta invernale calda</div>
+                                    </div>
+                                    <div>
+                                        <div class="product-price-bar">
+                                            <span class="price-tag">25 €</span>
+                                            <span class="supplier-tag">Bitre</span>
+                                        </div>
+                                        <button type="button" class="btn-order-catalog" onclick="openAddModal('Pantalone Tuta Felpato')">Ordina</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="product-card" data-product="Giacca Tuta Garzata">
+                                <div class="product-img-wrapper">
+                                    <img loading="lazy" decoding="async" src="../images/shop/extra-giacca-tuta-garzata.webp" alt="Giacca Tuta Garzata">
+                                </div>
+                                <div class="product-body">
+                                    <div>
+                                        <div class="product-name">Giacca Tuta Garzata</div>
+                                        <div class="product-meta">Tuta mezza stagione fresca</div>
+                                    </div>
+                                    <div>
+                                        <div class="product-price-bar">
+                                            <span class="price-tag">30 €</span>
+                                            <span class="supplier-tag">Bitre</span>
+                                        </div>
+                                        <button type="button" class="btn-order-catalog" onclick="openAddModal('Giacca Tuta Garzata')">Ordina</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="product-card" data-product="Pantalone Tuta Garzato">
+                                <div class="product-img-wrapper">
+                                    <img loading="lazy" decoding="async" src="../images/shop/extra-pantaolone-tuta-garzato.webp" alt="Pantalone Tuta Garzato">
+                                </div>
+                                <div class="product-body">
+                                    <div>
+                                        <div class="product-name">Pantalone Tuta Garzato</div>
+                                        <div class="product-meta">Tuta mezza stagione fresca</div>
+                                    </div>
+                                    <div>
+                                        <div class="product-price-bar">
+                                            <span class="price-tag">25 €</span>
+                                            <span class="supplier-tag">Bitre</span>
+                                        </div>
+                                        <button type="button" class="btn-order-catalog" onclick="openAddModal('Pantalone Tuta Garzato')">Ordina</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="product-card" data-product="Polo">
+                                <div class="product-img-wrapper">
+                                    <img loading="lazy" decoding="async" src="../images/shop/extra-polo.webp" alt="Polo">
+                                </div>
+                                <div class="product-body">
+                                    <div>
+                                        <div class="product-name">Polo</div>
+                                        <div class="product-meta">Polo societaria di rappresentanza</div>
+                                    </div>
+                                    <div>
+                                        <div class="product-price-bar">
+                                            <span class="price-tag">15 €</span>
+                                            <span class="supplier-tag">Bitre</span>
+                                        </div>
+                                        <button type="button" class="btn-order-catalog" onclick="openAddModal('Polo')">Ordina</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="product-card" data-product="Zaino con Portascarpe">
+                                <div class="product-img-wrapper">
+                                    <img loading="lazy" decoding="async" src="../images/shop/extra-zaino-con-portascarpe.webp" alt="Zaino con Portascarpe">
+                                </div>
+                                <div class="product-body">
+                                    <div>
+                                        <div class="product-name">Zaino con Portascarpe</div>
+                                        <div class="product-meta">Zaino sportivo con scomparto rigido &bull; Taglia unica</div>
+                                    </div>
+                                    <div>
+                                        <div class="product-price-bar">
+                                            <span class="price-tag">30 €</span>
+                                            <span class="supplier-tag">Bitre</span>
+                                        </div>
+                                        <button type="button" class="btn-order-catalog" onclick="openAddModal('Zaino con Portascarpe')">Ordina</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="product-card" data-product="Zaino">
+                                <div class="product-img-wrapper">
+                                    <img loading="lazy" decoding="async" src="../images/shop/extra-zaino.webp" alt="Zaino">
+                                </div>
+                                <div class="product-body">
+                                    <div>
+                                        <div class="product-name">Zaino</div>
+                                        <div class="product-meta">Zaino sportivo leggero &bull; Taglia unica</div>
+                                    </div>
+                                    <div>
+                                        <div class="product-price-bar">
+                                            <span class="price-tag">15 €</span>
+                                            <span class="supplier-tag">Bitre</span>
+                                        </div>
+                                        <button type="button" class="btn-order-catalog" onclick="openAddModal('Zaino')">Ordina</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PULSANTE CARRELLO FLOTTANTE -->
+    <button type="button" id="cart-float-btn" class="cart-float-btn" onclick="openCartModal()" aria-label="Apri carrello ordini">
+        <span>🛒 Carrello</span>
+        <span id="cart-float-count" class="cart-count-badge">0</span>
+        <span id="cart-float-total">0 €</span>
+    </button>
+
+    <!-- MODAL 1: AGGIUNGI AL CARRELLO -->
+    <div id="modal-add-item" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="add-modal-title">
+        <div class="modal-box">
+            <button type="button" class="modal-close-btn" onclick="closeModal('modal-add-item')" aria-label="Chiudi">&times;</button>
+            <div class="modal-product-head">
+                <div class="modal-product-thumb">
+                    <img id="add-modal-img" src="" alt="">
+                </div>
+                <div>
+                    <h3 id="add-modal-title" style="margin: 0; font-size: 1.45rem; color: #fff;">Prodotto</h3>
+                    <div id="add-modal-supplier" style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.2rem;"></div>
+                    <div id="add-modal-price" style="font-family: var(--font-title); font-size: 1.4rem; color: #ffd100; font-weight: 700; margin-top: 0.25rem;">0 €</div>
+                </div>
+            </div>
+
+            <div id="add-modal-error" class="modal-error"></div>
+
+            <div id="add-modal-limit-warning" class="no-pay-alert" style="display: none;">
+                Hai già raggiunto il limite massimo di <strong>5 capi totali</strong> nel carrello. Apri il carrello per modificare o inviare l'ordine.
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem;">
+                <div class="form-field">
+                    <label for="add-select-size">Taglia</label>
+                    <select id="add-select-size"></select>
+                    <div id="add-single-size-label" style="display: none; padding: 0.7rem 0.9rem; background: var(--bg-primary); border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-secondary); font-size: 0.92rem;">Taglia Unica</div>
+                </div>
+                <div class="form-field">
+                    <label for="add-select-qty">Quantità <small id="add-qty-hint" style="font-weight: 400; color: var(--text-muted);"></small></label>
+                    <select id="add-select-qty"></select>
+                </div>
+            </div>
+
+            <!-- Opzioni Triathlon -->
+            <div id="add-triathlon-box" class="triathlon-box" style="display: none;">
+                <div id="add-zip-group" style="display: none; margin-bottom: 0.8rem;">
+                    <label style="display: block; font-size: 0.88rem; font-weight: 700; color: #93c5fd;">Posizione Zip (obbligatoria)</label>
+                    <div class="zip-radios">
+                        <label><input type="radio" name="tri-zip" value="Fronte"> Zip Fronte</label>
+                        <label><input type="radio" name="tri-zip" value="Retro"> Zip Retro</label>
+                    </div>
+                </div>
+                <div id="add-custom-name-group" style="display: none;">
+                    <label style="display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; font-weight: 700; color: #fff; cursor: pointer;">
+                        <input type="checkbox" id="add-chk-custom-name" onchange="updateAddModalCustomNameUI()">
+                        Personalizza con nome (+6 € cad.)
+                    </label>
+                    <div id="add-custom-name-input-wrap" style="display: none; margin-top: 0.6rem;">
+                        <input type="text" id="add-input-custom-name" maxlength="40" placeholder="Nome da stampare sul capo (es. ROSSI)" style="width: 100%; padding: 0.65rem 0.85rem; background: var(--bg-primary); border: 1px solid var(--border-color); border-radius: 6px; color: #fff; box-sizing: border-box;">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Note libere sul singolo capo -->
+            <div class="form-field">
+                <label for="add-input-note">Note su questo capo (facoltativo)</label>
+                <textarea id="add-input-note" maxlength="500" placeholder="Es. preferenza vestibilità o richieste particolari..." oninput="updateNoteCounter()"></textarea>
+                <div style="text-align: right; font-size: 0.78rem; color: var(--text-muted); margin-top: 0.25rem;">
+                    <span id="add-note-counter">0</span> / 500
+                </div>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('modal-add-item')" style="padding: 0.6rem 1.1rem; font-size: 0.92rem;">Annulla</button>
+                <button type="button" id="btn-confirm-add-cart" class="btn btn-primary" onclick="confirmAddToCart()" style="padding: 0.65rem 1.35rem; font-size: 0.95rem; background: var(--color-green); border-color: var(--color-green);">
+                    🛒 Aggiungi al carrello
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 2: CARRELLO & CHECKOUT OTP -->
+    <div id="modal-cart" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="cart-modal-title">
+        <div class="modal-box" style="max-width: 620px;">
+            <button type="button" class="modal-close-btn" onclick="closeModal('modal-cart')" aria-label="Chiudi">&times;</button>
+
+            <!-- STEP 1: RIEPILOGO & DATI -->
+            <div id="checkout-step-1">
+                <h3 id="cart-modal-title" style="margin: 0 0 1rem 0; font-size: 1.55rem; color: #fff;">🛒 Il tuo Carrello</h3>
+
+                <div id="cart-items-list"></div>
+
+                <div id="cart-empty-msg" style="display: none; text-align: center; padding: 2rem 1rem; color: var(--text-muted);">
+                    Il carrello è vuoto. Seleziona un capo dal catalogo per iniziare!
+                </div>
+
+                <div id="checkout-form-wrap">
+                    <div class="checkout-total-bar">
+                        <span style="font-weight: 600; color: var(--text-secondary);">Totale stimato (da listino)</span>
+                        <span id="checkout-total-value" style="font-family: var(--font-title); font-size: 1.9rem; font-weight: 800; color: var(--color-green-light);">0 €</span>
+                    </div>
+
+                    <div class="no-pay-alert">
+                        <strong>⚠️ Nessun pagamento richiesto ora!</strong><br>
+                        L'importo sopra è stimato da listino. <strong>Non effettuare il bonifico adesso:</strong> riceverai le coordinate IBAN e l'importo definitivo via email solo quando i capi saranno pronti presso la sede Virtus Groane.
+                    </div>
+
+                    <div id="checkout-step1-error" class="modal-error"></div>
+
+                    <div class="form-field">
+                        <label for="co-nome">Nome e Cognome *</label>
+                        <input type="text" id="co-nome" maxlength="100" placeholder="Es. Mario Rossi" autocomplete="name" required>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0.9rem;">
+                        <div class="form-field">
+                            <label for="co-email">Email * <small style="font-weight: 400; color: var(--text-muted);">(riceverai il codice OTP)</small></label>
+                            <input type="email" id="co-email" maxlength="150" placeholder="mario.rossi@email.it" autocomplete="email" required>
+                        </div>
+                        <div class="form-field">
+                            <label for="co-telefono">Telefono * <small style="font-weight: 400; color: var(--text-muted);">(per consegne/taglie)</small></label>
+                            <input type="tel" id="co-telefono" maxlength="25" placeholder="Es. 333 1234567" autocomplete="tel" required>
+                        </div>
+                    </div>
+
+                    <!-- Honeypot anti-bot invisibile -->
+                    <div class="hp-field" aria-hidden="true">
+                        <label for="co-website">Non compilare questo campo</label>
+                        <input type="text" id="co-website" name="website" tabindex="-1" autocomplete="off">
+                    </div>
+
+                    <div class="form-field" style="margin-top: 0.4rem;">
+                        <label style="display: flex; align-items: flex-start; gap: 0.55rem; font-weight: 400; font-size: 0.85rem; color: var(--text-secondary); cursor: pointer;">
+                            <input type="checkbox" id="co-privacy" style="margin-top: 3px;">
+                            <span>Dichiaro di aver preso visione dell'<a href="../privacy-policy.html" target="_blank" rel="noopener noreferrer" style="color: var(--color-blue-light); text-decoration: underline;">Informativa Privacy</a> e acconsento all'uso di nome, email e telefono esclusivamente per la gestione di questo ordine di abbigliamento.</span>
+                        </label>
+                    </div>
+
+                    <!-- Widget Cloudflare Turnstile -->
+                    <div style="margin: 1rem 0 0.5rem 0; display: flex; justify-content: center; min-height: 65px;">
+                        <div id="turnstile-container"></div>
+                    </div>
+
+                    <div class="modal-actions">
+                        <button type="button" class="btn btn-secondary" onclick="closeModal('modal-cart')" style="padding: 0.65rem 1.1rem; font-size: 0.92rem;">Continua gli acquisti</button>
+                        <button type="button" id="btn-request-otp" class="btn btn-primary" onclick="submitRequestOtp()" style="padding: 0.7rem 1.4rem; font-size: 0.95rem; background: var(--color-green); border-color: var(--color-green); font-weight: 700;">
+                            ✉️ Invia Codice di Conferma
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STEP 2: INSERIMENTO OTP -->
+            <div id="checkout-step-2" style="display: none;">
+                <h3 style="margin: 0 0 0.6rem 0; font-size: 1.55rem; color: #fff;">🔐 Verifica la tua Email</h3>
+                <p style="font-size: 0.92rem; color: var(--text-secondary); line-height: 1.55;">
+                    Abbiamo inviato un codice di 6 cifre all'indirizzo <strong id="otp-sent-email" style="color: #fff;"></strong>.<br>
+                    Controlla anche la cartella Spam/Posta indesiderata. Il codice è valido per <strong>15 minuti</strong>.
+                </p>
+
+                <div id="checkout-step2-error" class="modal-error"></div>
+
+                <div class="form-field" style="margin-top: 1.2rem;">
+                    <label for="co-otp-code" style="text-align: center;">Inserisci il codice a 6 cifre</label>
+                    <input type="text" id="co-otp-code" class="otp-input" inputmode="numeric" maxlength="6" placeholder="000000" autocomplete="one-time-code">
+                </div>
+
+                <div class="modal-actions" style="justify-content: space-between;">
+                    <button type="button" class="btn btn-secondary" onclick="backToCheckoutStep1()" style="padding: 0.6rem 1rem; font-size: 0.88rem;">&larr; Modifica dati</button>
+                    <button type="button" id="btn-confirm-otp" class="btn btn-primary" onclick="submitConfirmOtp()" style="padding: 0.7rem 1.5rem; font-size: 0.95rem; background: var(--color-green); border-color: var(--color-green); font-weight: 700;">
+                        ✅ Conferma Ordine
+                    </button>
+                </div>
+            </div>
+
+            <!-- STEP 3: CONFERMA FINALE -->
+            <div id="checkout-step-3" style="display: none; text-align: center; padding: 0.5rem 0;">
+                <div style="font-size: 3rem; margin-bottom: 0.5rem;">🎉</div>
+                <h3 style="margin: 0 0 0.5rem 0; font-size: 1.7rem; color: var(--color-green-light);">Ordine Registrato!</h3>
+                <p style="font-size: 0.95rem; color: var(--text-secondary); margin-bottom: 0.8rem;">
+                    Il tuo ordine è stato salvato con riferimento:
+                </p>
+                <div id="receipt-order-ref" style="display: inline-block; background: rgba(43, 122, 210, 0.16); border: 2px solid var(--color-blue-light); color: #60a5fa; font-family: var(--font-title); font-size: 1.9rem; font-weight: 800; padding: 0.4rem 1.3rem; border-radius: 8px; letter-spacing: 0.06em; margin-bottom: 1rem;">
+                    ORD-2026-0001
+                </div>
+                <p id="receipt-summary-text" style="font-size: 0.92rem; color: var(--text-primary); margin-bottom: 1rem;"></p>
+                <div class="no-pay-alert" style="text-align: left;">
+                    <strong>⚠️ Promemoria pagamento:</strong> NON effettuare il bonifico adesso. Riceverai le coordinate IBAN via email appena il materiale sarà disponibile in sede Virtus Groane.
+                </div>
+                <div style="display: flex; justify-content: center; gap: 0.8rem; flex-wrap: wrap; margin-top: 1.3rem;">
+                    <a href="ordini-vestiario.html" class="btn btn-secondary" style="padding: 0.6rem 1.1rem; font-size: 0.9rem; text-decoration: none;">📦 Vedi in Area Riservata</a>
+                    <button type="button" class="btn btn-primary" onclick="closeModal('modal-cart')" style="padding: 0.65rem 1.4rem; font-size: 0.92rem; background: var(--color-green); border-color: var(--color-green);">Chiudi</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICA -->
+    <div id="toast-notification" class="toast-notification"></div>
+
+    <!-- FOOTER CONDIVISO -->
+    <footer>
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <h3 style="color: white; letter-spacing: 0.05em;"><a href="../virtus.html">VIRTUS GROANE ASD</a></h3>
+                    <p>Associazione Sportiva Dilettantistica affiliata FIDAL, FITRI e AICS. Promuoviamo lo sport giovanile, amatoriale ed agonistico a nord-ovest di Milano, nel territorio del Parco delle Groane (Senago, Solaro e Limbiate).</p>
+                </div>
+                <div>
+                    <h4 class="footer-title">Navigazione</h4>
+                    <ul class="footer-links">
+                        <li><a href="../virtus.html">Virtus</a></li>
+                        <li><a href="../info-iscrizioni.html">Info-Iscrizioni</a></li>
+                        <li><a href="../abbigliamento.html">Abbigliamento</a></li>
+                        <li><a href="../societa-ed-eventi.html">Società ed Eventi</a></li>
+                        <li><a href="../contatti.html">Contatti</a></li>
+                        <li><a href="../area-riservata.html" style="color: var(--color-green-light);">Area Riservata</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="footer-title">Sostienici</h4>
+                    <ul class="footer-links">
+                        <li><a href="../sostieni-virtus/5x1000.html">5x1000 (CF 04577740964)</a></li>
+                        <li><a href="../virtus/associarsi.html">Diventa Socio ASD</a></li>
+                        <li><a href="../sostieni-virtus.html">Diventa Sponsor</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 Virtus Groane ASD. Tutti i diritti riservati. CF e P.IVA: 04577740964 &bull; <a href="../privacy-policy.html" style="color: var(--text-muted); text-decoration: underline;">Privacy &amp; Cookie Policy</a> &bull; <span style="color: var(--color-green-light); font-weight: 500;">🔒 Privacy-First (zero cookie di profilazione)</span></p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Reindirizzamento canonico www (evita origin mismatch OAuth & Turnstile)
+        if (window.location.hostname === 'virtusgroane.com') {
+            window.location.replace('https://www.virtusgroane.com' + window.location.pathname + window.location.search);
+        }
+
+        // =====================================================================
+        // CONFIGURAZIONE (Pronta per eventuale proxy Cloudflare cambiando solo l'URL)
+        // =====================================================================
+        const VESTIARIO_PUBLIC_API_URL = 'https://script.google.com/macros/s/AKfycbyDBL59DZLcAfoFYEfuyRKfcRR1dBLUGNfm-UXKT6Iisfi3tL7Xjxa596Hfs1zJ9zVRDA/exec';
+        const GOOGLE_CLIENT_ID = '430736319015-ogb4t5t2tkn4r5nn3mgnn7pelbqmgiea.apps.googleusercontent.com';
+        const DOMINIO_AUTORIZZATO = 'virtusgroane.com';
+        const TURNSTILE_SITE_KEY = '0x4AAAAAAHFoSd9ItsQcPGlO';
+        const REQUIRE_STAFF_AUTH = true;
+        const MAX_CART_ITEMS = 5;
+        const CART_STORAGE_KEY = 'vg_cart_items_v1'; // SOLO capi/opzioni, MAI PII!
+
+        // Fallback statico listino (allineato ai 34 prodotti di GestioneAutomatizzata/Prodotti)
+        const FALLBACK_CATALOG = {
+            "T-Shirt Versione 1": { taglie: ["S", "M", "L", "XL"], prezzo: 32, fornitore: "Bioracer" },
+            "T-Shirt Versione 2": { taglie: ["S", "M", "L", "XL"], prezzo: 32, fornitore: "Bioracer" },
+            "Shirt Long Sleeves Versione 1": { taglie: ["S", "M", "L", "XL"], prezzo: 43, fornitore: "Bioracer" },
+            "Shirt Long Sleeves Versione 2": { taglie: ["S", "M", "L", "XL"], prezzo: 43, fornitore: "Bioracer" },
+            "Singlet Versione 1": { taglie: ["S", "M", "L", "XL"], prezzo: 27, fornitore: "Bioracer" },
+            "Singlet Versione 2": { taglie: ["S", "M", "L", "XL"], prezzo: 27, fornitore: "Bioracer" },
+            "Wintershirt Long Sleeves Versione 1": { taglie: ["S", "M", "L", "XL"], prezzo: 57, fornitore: "Bioracer" },
+            "Wintershirt Long Sleeves Versione 2": { taglie: ["S", "M", "L", "XL"], prezzo: 57, fornitore: "Bioracer" },
+            "Short": { taglie: ["S", "M", "L", "XL"], prezzo: 43, fornitore: "Bioracer" },
+            "Marathon": { taglie: ["S", "M", "L", "XL"], prezzo: 61, fornitore: "Bioracer" },
+            "Long Tights": { taglie: ["S", "M", "L", "XL"], prezzo: 55, fornitore: "Bioracer" },
+            "Maglietta Running": { taglie: ["S", "M", "L", "XL"], prezzo: 25, fornitore: "Mate.3" },
+            "Canotta Running": { taglie: ["XS", "S", "M", "L", "XL"], prezzo: 25, fornitore: "Mate.3" },
+            "Maglia Manica Lunga": { taglie: ["S", "M", "L", "XL"], prezzo: 33, fornitore: "Mate.3" },
+            "Top Running": { taglie: ["XS", "S", "M"], prezzo: 25, fornitore: "Mate.3" },
+            "Smanicato Triathlon": { taglie: ["XS", "S", "M", "L", "XL"], prezzo: 89, fornitore: "Bioracer" },
+            "Smanicato Triathlon + Nome": { taglie: ["XS", "S", "M", "L", "XL"], prezzo: 95, fornitore: "Bioracer" },
+            "Body Suit": { taglie: ["XS", "S", "M", "L", "XL"], prezzo: 139, fornitore: "Bioracer" },
+            "Body Suit + Nome": { taglie: ["XS", "S", "M", "L", "XL"], prezzo: 145, fornitore: "Bioracer" },
+            "Cuffia Nuoto": { taglie: ["N/A"], prezzo: 6, fornitore: "Summer Shop" },
+            "Salopette Estiva": { taglie: ["S", "M", "L", "XL"], prezzo: 75, fornitore: "Bioracer" },
+            "Gilet Estivo": { taglie: ["S", "M", "L", "XL"], prezzo: 65, fornitore: "Bioracer" },
+            "Jersey Estivo": { taglie: ["S", "M", "L", "XL"], prezzo: 61, fornitore: "Bioracer" },
+            "Salopette Invernale": { taglie: ["S", "M", "L", "XL"], prezzo: 98, fornitore: "Bioracer" },
+            "Jersey Semi-Invernale": { taglie: ["S", "M", "L", "XL"], prezzo: 69, fornitore: "Bioracer" },
+            "Jersey Invernale": { taglie: ["S", "M", "L", "XL"], prezzo: 80, fornitore: "Bioracer" },
+            "Giacca Softshell": { taglie: ["XS", "S", "M", "L", "XL"], prezzo: 55, fornitore: "Bitre" },
+            "Giacca Tuta Felpata": { taglie: ["S", "M", "L", "XL"], prezzo: 30, fornitore: "Bitre" },
+            "Pantalone Tuta Felpato": { taglie: ["S", "M", "L", "XL"], prezzo: 25, fornitore: "Bitre" },
+            "Giacca Tuta Garzata": { taglie: ["S", "M", "L", "XL"], prezzo: 30, fornitore: "Bitre" },
+            "Pantalone Tuta Garzato": { taglie: ["S", "M", "L", "XL"], prezzo: 25, fornitore: "Bitre" },
+            "Polo": { taglie: ["XS", "S", "M", "L", "XL"], prezzo: 15, fornitore: "Bitre" },
+            "Zaino con Portascarpe": { taglie: ["N/A"], prezzo: 30, fornitore: "Bitre" },
+            "Zaino": { taglie: ["N/A"], prezzo: 15, fornitore: "Bitre" }
+        };
+
+        // Stato applicativo
+        let currentUser = null;
+        let catalogMap = JSON.parse(JSON.stringify(FALLBACK_CATALOG));
+        let cart = [];
+        let activeProductKey = null;
+        let activeOtpToken = '';
+        let checkoutOpenMs = 0;
+        let turnstileWidgetId = null;
+        let turnstileToken = '';
+        let maxCartAllowed = MAX_CART_ITEMS;
+
+        // =====================================================================
+        // UTILITY
+        // =====================================================================
+        function escapeHtml(str) {
+            return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+        }
+
+        function showToast(msg, isError = false) {
+            const t = document.getElementById('toast-notification');
+            if (!t) return;
+            t.textContent = msg;
+            t.style.borderLeftColor = isError ? '#ef4444' : 'var(--color-green)';
+            t.style.display = 'block';
+            clearTimeout(t._timer);
+            t._timer = setTimeout(() => { t.style.display = 'none'; }, 4200);
+        }
+
+        function parseJwt(token) {
+            try {
+                const base64Url = token.split('.')[1];
+                const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+                const jsonPayload = decodeURIComponent(atob(base64).split('').map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join(''));
+                return JSON.parse(jsonPayload);
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function isValidStaffSession(user) {
+            if (!user || !user.email) return false;
+            const email = user.email.toLowerCase().trim();
+            if (!email.endsWith('@' + DOMINIO_AUTORIZZATO)) return false;
+            const now = Date.now();
+            if (user.vestiarioSessionToken && user.vestiarioSessionExp && (Number(user.vestiarioSessionExp) * 1000) > now) return true;
+            if (user.sessionToken && user.sessionExp && (Number(user.sessionExp) * 1000) > now) return true;
+            if (!user.idToken) return false;
+            const payload = parseJwt(user.idToken);
+            if (!payload || (payload.email || '').toLowerCase().trim() !== email) return false;
+            if (payload.email_verified === false || payload.email_verified === 'false') return false;
+            if (!payload.exp || (payload.exp * 1000) <= now) return false;
+            return true;
+        }
+
+        function getAuthPayloadFields() {
+            if (!currentUser) return {};
+            return {
+                idToken: currentUser.idToken || '',
+                vestiarioSessionToken: currentUser.vestiarioSessionToken || ''
+            };
+        }
+
+        function captureSession(result) {
+            if (!currentUser || !result || !result.vestiarioSessionToken || !result.vestiarioSessionExp) return;
+            currentUser.vestiarioSessionToken = result.vestiarioSessionToken;
+            currentUser.vestiarioSessionExp = Number(result.vestiarioSessionExp);
+            try {
+                const raw = sessionStorage.getItem('vg_staff_user') || localStorage.getItem('vg_staff_user');
+                const merged = raw ? { ...JSON.parse(raw), ...currentUser } : currentUser;
+                const serialized = JSON.stringify(merged);
+                sessionStorage.setItem('vg_staff_user', serialized);
+                localStorage.setItem('vg_staff_user', serialized);
+            } catch (e) {}
+        }
+
+        // =====================================================================
+        // AUTENTICAZIONE STAFF (STAGING GATE)
+        // =====================================================================
+        window.handleCredentialResponse = function(response) {
+            const errBox = document.getElementById('login-error-alert');
+            const errMsg = document.getElementById('login-error-message');
+            errBox.style.display = 'none';
+            const payload = parseJwt(response.credential);
+            if (!payload || !payload.email || payload.email_verified === false) {
+                errMsg.textContent = "Impossibile verificare l'account Google.";
+                errBox.style.display = 'block';
+                return;
+            }
+            const email = payload.email.toLowerCase().trim();
+            if (!email.endsWith('@' + DOMINIO_AUTORIZZATO)) {
+                errMsg.innerHTML = `L'account <strong>${escapeHtml(email)}</strong> non appartiene al dominio societario (@${DOMINIO_AUTORIZZATO}).`;
+                errBox.style.display = 'block';
+                return;
+            }
+            const user = {
+                name: payload.name || email,
+                email: email,
+                picture: payload.picture || '',
+                idToken: response.credential,
+                exp: payload.exp || 0
+            };
+            try {
+                const raw = sessionStorage.getItem('vg_staff_user') || localStorage.getItem('vg_staff_user');
+                const prev = raw ? JSON.parse(raw) : {};
+                const merged = (prev && prev.email && prev.email.toLowerCase() === email) ? { ...prev, ...user } : user;
+                const s = JSON.stringify(merged);
+                sessionStorage.setItem('vg_staff_user', s);
+                localStorage.setItem('vg_staff_user', s);
+                currentUser = merged;
+            } catch (e) {
+                currentUser = user;
+            }
+            unlockCatalog();
+        };
+
+        function unlockCatalog() {
+            document.getElementById('login-container').style.display = 'none';
+            document.getElementById('catalog-app').style.display = 'block';
+            const lbl = document.getElementById('staff-email-label');
+            if (lbl && currentUser) lbl.textContent = currentUser.email;
+            loadCartFromStorage();
+            updateCartUI();
+            fetchCatalogFromServer();
+        }
+
+        function initGoogleAuth() {
+            if (window.google && google.accounts && google.accounts.id) {
+                try {
+                    google.accounts.id.initialize({
+                        client_id: GOOGLE_CLIENT_ID,
+                        callback: handleCredentialResponse,
+                        auto_select: false
+                    });
+                    const btn = document.getElementById('g_id_signin_button');
+                    if (btn) {
+                        google.accounts.id.renderButton(btn, {
+                            theme: 'outline',
+                            size: 'large',
+                            text: 'signin_with',
+                            shape: 'rectangular',
+                            width: 280
+                        });
+                    }
+                } catch (e) {}
+            }
+        }
+
+        // =====================================================================
+        // SINCRONIZZAZIONE LISTINO & TAGLIE DA GESTIONEAUTOMATIZZATA/PRODOTTI
+        // =====================================================================
+        async function fetchCatalogFromServer() {
+            const pill = document.getElementById('catalog-sync-pill');
+            try {
+                const resp = await fetch(VESTIARIO_PUBLIC_API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({
+                        action: 'GET_PUBLIC_CATALOG',
+                        ...getAuthPayloadFields()
+                    })
+                });
+                const result = await resp.json();
+                captureSession(result);
+                if (result.status === 'SUCCESS' && Array.isArray(result.items) && result.items.length > 0) {
+                    const updated = {};
+                    result.items.forEach(item => {
+                        updated[item.capo] = {
+                            taglie: Array.isArray(item.taglie) && item.taglie.length ? item.taglie : ['N/A'],
+                            prezzo: Number(item.prezzo) || 0,
+                            fornitore: item.fornitore || ''
+                        };
+                    });
+                    catalogMap = updated;
+                    if (result.maxPezzi) maxCartAllowed = parseInt(result.maxPezzi, 10) || MAX_CART_ITEMS;
+                    refreshCardPrices();
+                    if (pill) {
+                        pill.textContent = '🟢 Listino live da Prodotti';
+                        pill.style.background = 'rgba(36, 178, 103, 0.15)';
+                        pill.style.color = '#86efac';
+                    }
+                } else if (result.status === 'UNAUTHORIZED') {
+                    if (pill) {
+                        pill.textContent = '🟠 Sessione scaduta: riaccedi per listino live';
+                        pill.style.color = '#fde68a';
+                    }
+                } else {
+                    if (pill) pill.textContent = '🟡 Listino locale di fallback';
+                }
+            } catch (e) {
+                if (pill) pill.textContent = '🟡 Listino locale di fallback';
+            }
+        }
+
+        function refreshCardPrices() {
+            document.querySelectorAll('.product-card[data-product]').forEach(card => {
+                const prodName = card.getAttribute('data-product');
+                const customName = card.getAttribute('data-custom-name-product');
+                const prod = catalogMap[prodName];
+                if (!prod) return;
+                const priceEl = card.querySelector('.price-tag');
+                if (!priceEl) return;
+                if (customName && catalogMap[customName]) {
+                    priceEl.innerHTML = `${prod.prezzo} € <small style="font-size:0.8rem; font-weight:normal; color:#4a5568;">(${catalogMap[customName].prezzo}€ c/nome)</small>`;
+                } else {
+                    priceEl.textContent = `${prod.prezzo} €`;
+                }
+            });
+        }
+
+        // =====================================================================
+        // CARRELLO (localStorage solo articoli/opzioni, MAI PII)
+        // =====================================================================
+        function loadCartFromStorage() {
+            try {
+                const raw = localStorage.getItem(CART_STORAGE_KEY);
+                const parsed = raw ? JSON.parse(raw) : [];
+                cart = Array.isArray(parsed) ? parsed.slice(0, maxCartAllowed) : [];
+            } catch (e) {
+                cart = [];
+            }
+        }
+
+        function saveCartToStorage() {
+            try {
+                localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
+            } catch (e) {}
+        }
+
+        function getCartTotalQty() {
+            return cart.reduce((acc, it) => acc + (parseInt(it.quantita, 10) || 0), 0);
+        }
+
+        function getCartTotalPrice() {
+            return cart.reduce((acc, it) => {
+                const p = catalogMap[it.capo] ? Number(catalogMap[it.capo].prezzo) : Number(it.prezzoUnit || 0);
+                return acc + p * (parseInt(it.quantita, 10) || 0);
+            }, 0);
+        }
+
+        function updateCartUI() {
+            const qty = getCartTotalQty();
+            const total = getCartTotalPrice();
+            const btn = document.getElementById('cart-float-btn');
+            if (qty > 0) {
+                btn.style.display = 'inline-flex';
+                document.getElementById('cart-float-count').textContent = qty;
+                document.getElementById('cart-float-total').textContent = `${total} €`;
+            } else {
+                btn.style.display = 'none';
+            }
+        }
+
+        // =====================================================================
+        // MODAL 1: AGGIUNGI AL CARRELLO
+        // =====================================================================
+        function openAddModal(productName) {
+            const card = document.querySelector(`.product-card[data-product="${productName.replace(/"/g, '\\"')}"]`);
+            const prod = catalogMap[productName];
+            if (!card || !prod) return;
+
+            activeProductKey = productName;
+            document.getElementById('add-modal-error').style.display = 'none';
+            const imgEl = card.querySelector('img');
+            document.getElementById('add-modal-img').src = imgEl ? imgEl.getAttribute('src') : '';
+            document.getElementById('add-modal-img').alt = productName;
+            document.getElementById('add-modal-title').textContent = productName;
+            document.getElementById('add-modal-supplier').textContent = prod.fornitore ? `Fornitore: ${prod.fornitore}` : '';
+            document.getElementById('add-modal-price').textContent = `${prod.prezzo} €`;
+
+            // Taglie dinamiche
+            const sizeSelect = document.getElementById('add-select-size');
+            const singleLbl = document.getElementById('add-single-size-label');
+            const taglie = (prod.taglie && prod.taglie.length > 0) ? prod.taglie : ['N/A'];
+            sizeSelect.innerHTML = '';
+            if (taglie.length === 1 && taglie[0].toUpperCase() === 'N/A') {
+                sizeSelect.innerHTML = '<option value="N/A">Taglia Unica</option>';
+                sizeSelect.style.display = 'none';
+                singleLbl.style.display = 'block';
+            } else {
+                taglie.forEach(t => {
+                    const opt = document.createElement('option');
+                    opt.value = t;
+                    opt.textContent = (t === 'N/A') ? 'Taglia Unica' : t;
+                    sizeSelect.appendChild(opt);
+                });
+                sizeSelect.style.display = 'block';
+                singleLbl.style.display = 'none';
+            }
+
+            // Quantità massima residua
+            const remaining = maxCartAllowed - getCartTotalQty();
+            const qtySelect = document.getElementById('add-select-qty');
+            const limitWarn = document.getElementById('add-modal-limit-warning');
+            const confirmBtn = document.getElementById('btn-confirm-add-cart');
+            const qtyHint = document.getElementById('add-qty-hint');
+
+            qtySelect.innerHTML = '';
+            if (remaining <= 0) {
+                qtySelect.innerHTML = '<option value="0">0</option>';
+                qtySelect.disabled = true;
+                limitWarn.style.display = 'block';
+                confirmBtn.disabled = true;
+                qtyHint.textContent = `(max ${maxCartAllowed} raggiunti)`;
+            } else {
+                qtySelect.disabled = false;
+                limitWarn.style.display = 'none';
+                confirmBtn.disabled = false;
+                for (let i = 1; i <= remaining; i++) {
+                    const opt = document.createElement('option');
+                    opt.value = String(i);
+                    opt.textContent = String(i);
+                    qtySelect.appendChild(opt);
+                }
+                qtyHint.textContent = `(disponibili nel carrello: ${remaining}/${maxCartAllowed})`;
+            }
+
+            // Opzioni Triathlon
+            const hasZip = card.getAttribute('data-triathlon-zip') === 'true';
+            const hasCustomName = !!card.getAttribute('data-custom-name-product');
+            const triBox = document.getElementById('add-triathlon-box');
+            document.getElementById('add-zip-group').style.display = hasZip ? 'block' : 'none';
+            document.getElementById('add-custom-name-group').style.display = hasCustomName ? 'block' : 'none';
+            triBox.style.display = (hasZip || hasCustomName) ? 'block' : 'none';
+
+            document.querySelectorAll('input[name="tri-zip"]').forEach(r => { r.checked = false; });
+            const chk = document.getElementById('add-chk-custom-name');
+            chk.checked = false;
+            document.getElementById('add-input-custom-name').value = '';
+            document.getElementById('add-custom-name-input-wrap').style.display = 'none';
+
+            // Note
+            document.getElementById('add-input-note').value = '';
+            updateNoteCounter();
+
+            document.getElementById('modal-add-item').style.display = 'flex';
+        }
+
+        function updateAddModalCustomNameUI() {
+            const checked = document.getElementById('add-chk-custom-name').checked;
+            document.getElementById('add-custom-name-input-wrap').style.display = checked ? 'block' : 'none';
+            if (!activeProductKey) return;
+            const card = document.querySelector(`.product-card[data-product="${activeProductKey.replace(/"/g, '\\"')}"]`);
+            const customProdName = card ? card.getAttribute('data-custom-name-product') : null;
+            const targetName = (checked && customProdName && catalogMap[customProdName]) ? customProdName : activeProductKey;
+            const p = catalogMap[targetName];
+            if (p) document.getElementById('add-modal-price').textContent = `${p.prezzo} €`;
+        }
+
+        function updateNoteCounter() {
+            const len = (document.getElementById('add-input-note').value || '').length;
+            document.getElementById('add-note-counter').textContent = String(len);
+        }
+
+        function confirmAddToCart() {
+            const errEl = document.getElementById('add-modal-error');
+            errEl.style.display = 'none';
+            if (!activeProductKey) return;
+
+            const remaining = maxCartAllowed - getCartTotalQty();
+            const qta = parseInt(document.getElementById('add-select-qty').value, 10) || 0;
+            if (qta < 1 || qta > remaining) {
+                errEl.textContent = `Puoi aggiungere al massimo ${remaining} capi (limite ${maxCartAllowed} totali per ordine).`;
+                errEl.style.display = 'block';
+                return;
+            }
+
+            const card = document.querySelector(`.product-card[data-product="${activeProductKey.replace(/"/g, '\\"')}"]`);
+            const hasZip = card && card.getAttribute('data-triathlon-zip') === 'true';
+            const customProdName = card ? card.getAttribute('data-custom-name-product') : '';
+
+            let zip = '';
+            if (hasZip) {
+                const selectedZip = document.querySelector('input[name="tri-zip"]:checked');
+                if (!selectedZip) {
+                    errEl.textContent = 'Seleziona la posizione della zip (Fronte o Retro).';
+                    errEl.style.display = 'block';
+                    return;
+                }
+                zip = selectedZip.value;
+            }
+
+            let targetCapo = activeProductKey;
+            let nomeStampa = '';
+            if (customProdName && document.getElementById('add-chk-custom-name').checked) {
+                nomeStampa = document.getElementById('add-input-custom-name').value.trim();
+                if (nomeStampa.length < 2) {
+                    errEl.textContent = 'Inserisci il nome da stampare sul capo (minimo 2 caratteri).';
+                    errEl.style.display = 'block';
+                    return;
+                }
+                targetCapo = customProdName;
+            }
+
+            const taglia = document.getElementById('add-select-size').value || 'N/A';
+            const note = document.getElementById('add-input-note').value.trim().substring(0, 500);
+            const prezzoUnit = catalogMap[targetCapo] ? Number(catalogMap[targetCapo].prezzo) : 0;
+
+            // Unisci solo se identico in tutto (capo, taglia, zip, nomeStampa, note)
+            const existing = cart.find(it =>
+                it.capo === targetCapo &&
+                it.taglia === taglia &&
+                (it.zip || '') === zip &&
+                (it.nomeStampa || '') === nomeStampa &&
+                (it.note || '') === note
+            );
+            if (existing) {
+                existing.quantita += qta;
+            } else {
+                cart.push({ capo: targetCapo, taglia, quantita: qta, zip, nomeStampa, note, prezzoUnit });
+            }
+
+            saveCartToStorage();
+            updateCartUI();
+            closeModal('modal-add-item');
+            showToast(`✅ Aggiunto al carrello: ${qta}x ${targetCapo} (${taglia === 'N/A' ? 'Taglia Unica' : taglia})`);
+        }
+
+        // =====================================================================
+        // MODAL 2: CARRELLO & CHECKOUT (3 STEP + TURNSTILE + OTP)
+        // =====================================================================
+        function openCartModal() {
+            checkoutOpenMs = Date.now();
+            document.getElementById('checkout-step-1').style.display = 'block';
+            document.getElementById('checkout-step-2').style.display = 'none';
+            document.getElementById('checkout-step-3').style.display = 'none';
+            document.getElementById('checkout-step1-error').style.display = 'none';
+            document.getElementById('checkout-step2-error').style.display = 'none';
+            renderCartItems();
+            document.getElementById('modal-cart').style.display = 'flex';
+            renderTurnstileWidget();
+        }
+
+        function renderCartItems() {
+            const listEl = document.getElementById('cart-items-list');
+            const emptyEl = document.getElementById('cart-empty-msg');
+            const formWrap = document.getElementById('checkout-form-wrap');
+            listEl.innerHTML = '';
+
+            if (cart.length === 0) {
+                emptyEl.style.display = 'block';
+                formWrap.style.display = 'none';
+                return;
+            }
+            emptyEl.style.display = 'none';
+            formWrap.style.display = 'block';
+
+            const totalQty = getCartTotalQty();
+            cart.forEach((it, idx) => {
+                const unitPrice = catalogMap[it.capo] ? Number(catalogMap[it.capo].prezzo) : Number(it.prezzoUnit || 0);
+                const subTotal = unitPrice * it.quantita;
+                const details = [];
+                if (it.zip) details.push(`Zip: ${it.zip}`);
+                if (it.nomeStampa) details.push(`Nome stampa: ${it.nomeStampa}`);
+                if (it.note) details.push(`Nota: ${it.note}`);
+
+                const row = document.createElement('div');
+                row.className = 'cart-item-row';
+                row.innerHTML = `
+                    <div class="cart-item-info">
+                        <strong style="color:#fff;">${escapeHtml(it.capo)}</strong>
+                        <span style="color:var(--text-secondary);"> &bull; ${it.taglia === 'N/A' ? 'Taglia Unica' : 'Taglia ' + escapeHtml(it.taglia)}</span><br>
+                        <span style="color:var(--color-green-light); font-weight:700;">${subTotal} €</span>
+                        <small style="color:var(--text-muted);"> (${unitPrice} € cad.)</small>
+                        ${details.length ? `<div style="margin-top:0.25rem; font-size:0.82rem; color:#cbd5e0;">${escapeHtml(details.join(' | '))}</div>` : ''}
+                    </div>
+                    <div class="cart-qty-controls">
+                        <button type="button" class="btn-mini" onclick="changeCartItemQty(${idx}, -1)" aria-label="Riduci quantità">&minus;</button>
+                        <strong style="min-width:18px; text-align:center;">${it.quantita}</strong>
+                        <button type="button" class="btn-mini" onclick="changeCartItemQty(${idx}, 1)" ${totalQty >= maxCartAllowed ? 'disabled' : ''} aria-label="Aumenta quantità">+</button>
+                        <button type="button" class="btn-mini btn-mini-danger" onclick="removeCartItem(${idx})" aria-label="Rimuovi">🗑</button>
+                    </div>
+                `;
+                listEl.appendChild(row);
+            });
+
+            document.getElementById('checkout-total-value').textContent = `${getCartTotalPrice()} €`;
+        }
+
+        function changeCartItemQty(idx, delta) {
+            if (!cart[idx]) return;
+            const newQty = cart[idx].quantita + delta;
+            if (newQty <= 0) {
+                cart.splice(idx, 1);
+            } else if (delta > 0 && getCartTotalQty() >= maxCartAllowed) {
+                showToast(`Limite massimo di ${maxCartAllowed} capi per ordine raggiunto.`, true);
+                return;
+            } else {
+                cart[idx].quantita = newQty;
+            }
+            saveCartToStorage();
+            updateCartUI();
+            renderCartItems();
+        }
+
+        function removeCartItem(idx) {
+            cart.splice(idx, 1);
+            saveCartToStorage();
+            updateCartUI();
+            renderCartItems();
+        }
+
+        function renderTurnstileWidget() {
+            const container = document.getElementById('turnstile-container');
+            if (!container) return;
+            if (window.turnstile && typeof window.turnstile.render === 'function') {
+                if (turnstileWidgetId !== null) {
+                    try { window.turnstile.reset(turnstileWidgetId); } catch (e) {}
+                    turnstileToken = '';
+                    return;
+                }
+                container.innerHTML = '';
+                try {
+                    turnstileWidgetId = window.turnstile.render(container, {
+                        sitekey: TURNSTILE_SITE_KEY,
+                        theme: 'dark',
+                        callback: function(token) {
+                            turnstileToken = token || '';
+                        },
+                        'expired-callback': function() {
+                            turnstileToken = '';
+                        },
+                        'error-callback': function() {
+                            turnstileToken = '';
+                        }
+                    });
+                } catch (e) {}
+            } else {
+                setTimeout(renderTurnstileWidget, 300);
+            }
+        }
+
+        async function submitRequestOtp() {
+            const errEl = document.getElementById('checkout-step1-error');
+            errEl.style.display = 'none';
+
+            if (cart.length === 0) {
+                errEl.textContent = 'Il carrello è vuoto.';
+                errEl.style.display = 'block';
+                return;
+            }
+
+            const nome = document.getElementById('co-nome').value.trim();
+            const email = document.getElementById('co-email').value.trim();
+            const telefono = document.getElementById('co-telefono').value.trim();
+            const privacy = document.getElementById('co-privacy').checked;
+            const website = document.getElementById('co-website').value;
+
+            if (nome.length < 3) {
+                errEl.textContent = 'Inserisci Nome e Cognome completi.';
+                errEl.style.display = 'block';
+                return;
+            }
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+                errEl.textContent = 'Inserisci un indirizzo email valido.';
+                errEl.style.display = 'block';
+                return;
+            }
+            if (telefono.replace(/\D/g, '').length < 7) {
+                errEl.textContent = 'Inserisci un numero di telefono valido.';
+                errEl.style.display = 'block';
+                return;
+            }
+            if (!privacy) {
+                errEl.textContent = "Conferma la presa visione dell'Informativa Privacy.";
+                errEl.style.display = 'block';
+                return;
+            }
+
+            const btn = document.getElementById('btn-request-otp');
+            const origText = btn.textContent;
+            btn.disabled = true;
+            btn.textContent = '⏳ Invio codice in corso...';
+
+            try {
+                const resp = await fetch(VESTIARIO_PUBLIC_API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({
+                        action: 'REQUEST_ORDER_OTP',
+                        nome,
+                        email,
+                        telefono,
+                        privacyAccepted: true,
+                        website,
+                        formOpenMs: checkoutOpenMs,
+                        turnstileToken: turnstileToken,
+                        items: cart.map(it => ({
+                            capo: it.capo,
+                            taglia: it.taglia,
+                            quantita: it.quantita,
+                            zip: it.zip || '',
+                            nomeStampa: it.nomeStampa || '',
+                            note: it.note || ''
+                        })),
+                        ...getAuthPayloadFields()
+                    })
+                });
+                const result = await resp.json();
+                captureSession(result);
+
+                if (result.status === 'OTP_SENT') {
+                    activeOtpToken = result.otpToken || '';
+                    document.getElementById('otp-sent-email').textContent = email;
+                    document.getElementById('co-otp-code').value = '';
+                    document.getElementById('checkout-step2-error').style.display = 'none';
+                    document.getElementById('checkout-step-1').style.display = 'none';
+                    document.getElementById('checkout-step-2').style.display = 'block';
+                    showToast('✉️ Codice di conferma inviato via email!');
+                } else {
+                    errEl.textContent = result.message || 'Impossibile inviare il codice di conferma.';
+                    errEl.style.display = 'block';
+                    if (window.turnstile && turnstileWidgetId !== null) {
+                        try { window.turnstile.reset(turnstileWidgetId); } catch (e) {}
+                        turnstileToken = '';
+                    }
+                }
+            } catch (e) {
+                errEl.textContent = 'Errore di connessione. Riprova tra qualche secondo.';
+                errEl.style.display = 'block';
+            } finally {
+                btn.disabled = false;
+                btn.textContent = origText;
+            }
+        }
+
+        function backToCheckoutStep1() {
+            document.getElementById('checkout-step-2').style.display = 'none';
+            document.getElementById('checkout-step-1').style.display = 'block';
+            renderTurnstileWidget();
+        }
+
+        async function submitConfirmOtp() {
+            const errEl = document.getElementById('checkout-step2-error');
+            errEl.style.display = 'none';
+
+            const otpCode = document.getElementById('co-otp-code').value.replace(/\D/g, '').trim();
+            if (otpCode.length !== 6) {
+                errEl.textContent = 'Inserisci tutte e 6 le cifre del codice ricevuto via email.';
+                errEl.style.display = 'block';
+                return;
+            }
+
+            const btn = document.getElementById('btn-confirm-otp');
+            const origText = btn.textContent;
+            btn.disabled = true;
+            btn.textContent = '⏳ Registrazione ordine...';
+
+            try {
+                const resp = await fetch(VESTIARIO_PUBLIC_API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({
+                        action: 'CONFIRM_ORDER_OTP',
+                        otpToken: activeOtpToken,
+                        otpCode: otpCode,
+                        ...getAuthPayloadFields()
+                    })
+                });
+                const result = await resp.json();
+                captureSession(result);
+
+                if (result.status === 'SUCCESS') {
+                    document.getElementById('receipt-order-ref').textContent = result.rifOrdine || 'ORDINE OK';
+                    document.getElementById('receipt-summary-text').textContent =
+                        `Registrati ${result.righeInserite || getCartTotalQty()} capi (totale stimato ${result.totaleStimato || getCartTotalPrice()} €). Ti abbiamo inviato un'email di riepilogo.`;
+                    cart = [];
+                    saveCartToStorage();
+                    updateCartUI();
+                    activeOtpToken = '';
+                    document.getElementById('checkout-step-2').style.display = 'none';
+                    document.getElementById('checkout-step-3').style.display = 'block';
+                    showToast(`🎉 Ordine ${result.rifOrdine} registrato con successo!`);
+                } else {
+                    errEl.textContent = result.message || 'Codice non valido o scaduto.';
+                    errEl.style.display = 'block';
+                }
+            } catch (e) {
+                errEl.textContent = 'Errore di rete durante la conferma. Riprova.';
+                errEl.style.display = 'block';
+            } finally {
+                btn.disabled = false;
+                btn.textContent = origText;
+            }
+        }
+
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            if (el) el.style.display = 'none';
+        }
+
+        // Chiusura modali su click backdrop o Escape
+        document.querySelectorAll('.modal-overlay').forEach(overlay => {
+            overlay.addEventListener('click', (e) => {
+                if (e.target === overlay) overlay.style.display = 'none';
+            });
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeModal('modal-add-item');
+                closeModal('modal-cart');
+            }
+        });
+
+        // Avvio
+        window.addEventListener('load', () => {
+            if (!REQUIRE_STAFF_AUTH) {
+                unlockCatalog();
+                return;
+            }
+            const saved = sessionStorage.getItem('vg_staff_user') || localStorage.getItem('vg_staff_user');
+            if (saved) {
+                try {
+                    const u = JSON.parse(saved);
+                    if (isValidStaffSession(u)) {
+                        currentUser = u;
+                        unlockCatalog();
+                        return;
+                    }
+                } catch (e) {}
+            }
+            initGoogleAuth();
+            let gisCount = 0;
+            const iv = setInterval(() => {
+                gisCount++;
+                if (window.google && google.accounts && google.accounts.id) {
+                    initGoogleAuth();
+                    clearInterval(iv);
+                } else if (gisCount > 20) {
+                    clearInterval(iv);
+                }
+            }, 150);
+        });
+    </script>
+</body>
+</html>
