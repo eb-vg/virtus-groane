@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hybrid Racing (Hyrox) - Novità 2027 FITRI - Virtus Groane ASD</title>
+    <meta name="description" content="Hybrid Racing (Hyrox) con Virtus Groane ASD: scopri la disciplina e le nuove opportunità dal 2027 nel circuito FITRI a Senago, Solaro e Limbiate nel Parco delle Groane.">
+    <link rel="canonical" href="https://www.virtusgroane.com/info-iscrizioni/hyrox.html">
+    <link rel="icon" type="image/png" sizes="192x192" href="/favicon.png">
+    <link rel="shortcut icon" href="/favicon.ico">
+    <!-- Open Graph / Anteprima Social & WhatsApp -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://www.virtusgroane.com/info-iscrizioni/hyrox.html">
+    <meta property="og:title" content="Hybrid Racing (Hyrox) - Novità 2027 FITRI - Virtus Groane ASD">
+    <meta property="og:description" content="Hybrid Racing (Hyrox) con Virtus Groane ASD: scopri la disciplina e le nuove opportunità dal 2027 nel circuito FITRI a Senago, Solaro e Limbiate nel Parco delle Groane.">
+    <meta property="og:image" content="https://www.virtusgroane.com/logo.png">
+    <!-- Geo Meta Tags (Geolocalizzazione & Local Search) -->
+    <meta name="geo.region" content="IT-MI">
+    <meta name="geo.placename" content="Senago, Solaro, Limbiate, Parco delle Groane (Nord-Ovest Milano)">
+    <meta name="geo.position" content="45.570603;9.126529">
+    <meta name="ICBM" content="45.570603, 9.126529">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=block" rel="stylesheet">
+    <link rel="stylesheet" href="../style.css?v=1.4">
+    <style>
+        .stations-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 1rem;
+            margin: 1.5rem 0 2rem;
+        }
+        .station-card {
+            background-color: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-left: 3px solid #ffd100;
+            border-radius: 8px;
+            padding: 1rem 1.2rem;
+        }
+        .station-num {
+            font-family: var(--font-title);
+            font-size: 0.82rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #ffd100;
+            margin-bottom: 0.25rem;
+        }
+        .station-title {
+            font-family: var(--font-title);
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+        .station-desc {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin: 0;
+            line-height: 1.45;
+        }
+        .referente-card {
+            background-color: var(--bg-tertiary);
+            border: 1px solid rgba(37, 211, 102, 0.35);
+            border-left: 4px solid #25D366;
+            border-radius: 12px;
+            padding: 1.75rem;
+            margin: 2.5rem 0;
+            display: flex;
+            align-items: center;
+            gap: 1.75rem;
+            flex-wrap: wrap;
+        }
+        .referente-photo {
+            flex: 0 0 130px;
+            width: 130px;
+            height: 130px;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 3px solid var(--color-green-light);
+            background-color: var(--bg-secondary);
+        }
+        .referente-photo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: top center;
+            display: block;
+        }
+        .referente-body {
+            flex: 1 1 280px;
+        }
+        .btn-whatsapp-referente {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.65rem;
+            background-color: #25D366;
+            color: #ffffff !important;
+            padding: 0.9rem 1.5rem;
+            border-radius: 8px;
+            font-family: var(--font-title);
+            font-weight: 700;
+            font-size: 1.1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            text-decoration: none;
+            box-shadow: 0 4px 16px rgba(37, 211, 102, 0.35);
+            transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .btn-whatsapp-referente:hover {
+            background-color: #1ebd56;
+            color: #ffffff !important;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(37, 211, 102, 0.5);
+        }
+        .btn-whatsapp-referente svg {
+            width: 22px;
+            height: 22px;
+            fill: #ffffff;
+            flex-shrink: 0;
+        }
+        .categories-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.65rem;
+            margin: 1rem 0 1.5rem;
+        }
+        .category-pill {
+            background-color: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 50px;
+            padding: 0.4rem 1rem;
+            font-size: 0.9rem;
+            color: var(--text-primary);
+        }
+        .category-pill strong {
+            color: #ffd100;
+        }
+        @media (max-width: 600px) {
+            .referente-card {
+                flex-direction: column;
+                text-align: center;
+                padding: 1.25rem;
+            }
+            .btn-whatsapp-referente {
+                width: 100%;
+                font-size: 1rem;
+                padding: 0.85rem 1rem;
+            }
+        }
+    </style>
+
+    <!-- Dati Strutturati Schema.org (BreadcrumbList) -->
+    <script type="application/ld+json">
+    {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://www.virtusgroane.com/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Info e Iscrizioni",
+      "item": "https://www.virtusgroane.com/info-iscrizioni.html"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Hybrid Racing (Hyrox)",
+      "item": "https://www.virtusgroane.com/info-iscrizioni/hyrox.html"
+    }
+  ]
+}
+    </script>
+</head>
+<body>
+    <!-- Accessibilità (A11y): Skip Link -->
+    <a href="#main-content" class="skip-link" style="position: absolute; top: -9999px; left: -9999px;">Salta al contenuto principale</a>
+
+    <header style="background-color: var(--bg-secondary); border-bottom: 1px solid var(--border-color);">
+        <div class="container nav-container">
+            <a href="../index.html" class="logo-link">
+                <img src="../logo.webp" alt="Virtus Groane" class="logo-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
+                <div class="logo-placeholder" style="display:none;">VG</div>
+            </a>
+            
+            <input type="checkbox" id="menu-toggle" class="menu-checkbox" aria-label="Menu di navigazione">
+            <label for="menu-toggle" class="menu-toggle-label" aria-label="Apri o chiudi il menu di navigazione" role="button" tabindex="0">
+                <span></span>
+                <span></span>
+                <span></span>
+            </label>
+            
+            <nav class="nav-menu">
+                <ul class="nav-list">
+                    <li class="nav-item">
+                        <a href="../virtus.html" class="nav-dropdown-trigger">Chi Siamo</a>
+                        <ul class="dropdown-menu">
+                            <li><a href="../virtus/organigramma.html">Organigramma</a></li>
+                            <li><a href="../virtus/allenatori.html">Allenatori</a></li>
+                            <li><a href="../virtus/safeguarding.html">Safeguarding</a></li>
+                            <li><a href="../virtus/tesseramento.html">Tesseramento</a></li>
+                            <li><a href="../virtus/statuto-sociale.html">Statuto Sociale</a></li>
+                            <li><a href="../virtus/associarsi.html">Associarsi</a></li>
+                            <li><a href="../virtus/regolamenti.html">Regolamenti</a></li>
+                            <li><a href="../virtus/collaborazioni.html">Collaborazioni</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item">
+                        <a href="../info-iscrizioni.html" class="nav-dropdown-trigger">Info-Iscrizioni</a>
+                        <ul class="dropdown-menu">
+                            <li><a href="../info-iscrizioni/atletica-leggera.html">Atletica Leggera</a></li>
+                            <li><a href="../info-iscrizioni/triathlon.html">Triathlon</a></li>
+                            <li><a href="../info-iscrizioni/running-school.html">Running School</a></li>
+                            <li><a href="../info-iscrizioni/mamme-che-sport.html">Mamme che Sport!</a></li>
+                            <li><a href="../info-iscrizioni/nordic-walking.html">Nordic Walking</a></li>
+                            <li><a href="../info-iscrizioni/hyrox.html" style="color: var(--color-green-light);">Hybrid Racing (Hyrox)</a></li>
+                            <li><a href="../info-iscrizioni/visita-medica.html">Visita Medica</a></li>
+                            <li><a href="../info-iscrizioni/convenzioni.html">Convenzioni</a></li>
+                            <li><a href="../info-iscrizioni/golee.html">Golee</a></li>
+                            <li><a href="../info-iscrizioni/dove-ci-alleniamo.html">Dove ci Alleniamo</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item">
+                        <a href="../abbigliamento.html" class="nav-dropdown-trigger">Abbigliamento</a>
+                        <ul class="dropdown-menu">
+                            <li><a href="../abbigliamento/catalogo.html">Catalogo</a></li>
+                            <li><a href="../abbigliamento/ordini.html">Ordini</a></li>
+                            <li><a href="../abbigliamento/fornitori.html">Fornitori</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item">
+                        <a href="../societa-ed-eventi.html" class="nav-dropdown-trigger">Società ed Eventi</a>
+                        <ul class="dropdown-menu">
+                            <li><a href="../societa-ed-eventi/pizza-di-natale-2026.html" style="color: var(--color-green-light);">🎄 Pizza Natale 26</a></li>
+                            <li><a href="../societa-ed-eventi/10k-delle-groane.html">10K delle Groane</a></li>
+                            <li><a href="../societa-ed-eventi/record-societari.html">Record Societari</a></li>
+                            <li><a href="../societa-ed-eventi/gara-sociale.html">Gara Sociale</a></li>
+                            <li><a href="../societa-ed-eventi/24x1-ora.html">24x1 Ora</a></li>
+                            <li><a href="../societa-ed-eventi/estate-correndo.html">E...state Correndo</a></li>
+                            <li><a href="../societa-ed-eventi/fametta-run.html">Fametta Run</a></li>
+                            <li><a href="../societa-ed-eventi/prova-l-atletica.html">Prova l'Atletica</a></li>
+                            <li><a href="../societa-ed-eventi/dicono-di-noi.html">Dicono di Noi</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item">
+                        <a href="../sostieni-virtus.html" class="nav-dropdown-trigger">Sostieni Virtus</a>
+                        <ul class="dropdown-menu">
+                            <li><a href="../sostieni-virtus/donazioni.html">Donazioni</a></li>
+                            <li><a href="../sostieni-virtus/giocoatletica-2025.html">GiocoAtletica 2025</a></li>
+                            <li><a href="../sostieni-virtus/estate-correndo-2026.html">Sponsor E...state Correndo 2026</a></li>
+                            <li><a href="../sostieni-virtus/5x1000.html">5x1000</a></li>
+                            <li><a href="../sostieni-virtus/tutti-in-campo.html">Tutti in Campo</a></li>
+                            <li><a href="../sostieni-virtus/amici-dello-sport.html">Amici dello Sport</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item">
+                        <a href="../contatti.html">Contatti</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="../english.html"><img src="../uk-flag.png" alt="English" style="width: 24px; height: auto; vertical-align: middle;"></a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <section id="main-content" class="page-hero">
+        <div class="container">
+            <h1><a href="../info-iscrizioni.html" class="parent-link">Info-Iscrizioni</a> <span class="parent-separator">/</span> Hybrid Racing (Hyrox)</h1>
+            <p style="color: var(--text-secondary); margin-top: 0.5rem;">Corsa e allenamento funzionale: la nuova frontiera multidisciplinare verso il 2027 con FITRI</p>
+        </div>
+    </section>
+
+    <section class="internal-layout">
+        <div class="container">
+            <div class="article-content">
+
+                <h2>Hybrid Racing (Hyrox)</h2>
+                <picture>
+                    <source srcset="../images/hyrox.webp" type="image/webp">
+                    <img loading="lazy" decoding="async" src="../images/hyrox.jpg" width="1200" height="800" style="width: 100%; height: 300px; object-fit: cover; border-radius: 8px; margin-bottom: 0.4rem;" alt="Hybrid Racing (Hyrox) - gara di corsa e fitness funzionale">
+                </picture>
+                <p style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0; margin-bottom: 2rem; text-align: right;">Foto: HybridFitty (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer" style="color: var(--text-muted); text-decoration: underline;">CC BY 4.0</a>, Wikimedia Commons)</p>
+
+                <!-- BOX RISPOSTA DIRETTA / BLUF (Answer-First per Motori AI e Visitatori) -->
+                <div style="background-color: var(--bg-secondary); border: 1px solid var(--border-color); border-left: 4px solid var(--color-green-light); border-radius: 8px; padding: 1.5rem; margin-bottom: 2rem;">
+                    <h3 style="margin-top: 0; color: var(--color-green-light); font-size: 1.25rem;">Riepilogo Hybrid Racing (Hyrox) — Novità 2027</h3>
+                    <ul style="list-style: none; padding: 0; margin: 0.8rem 0 0; display: flex; flex-direction: column; gap: 0.6rem; font-size: 0.95rem; color: var(--text-primary);">
+                        <li><strong>🏋️‍♂️ Disciplina:</strong> Hybrid Racing (Hyrox) — 8 km di corsa (8 × 1 km) alternati a 8 stazioni di allenamento funzionale standardizzate.</li>
+                        <li><strong>🏅 Federazione:</strong> Dal 2027 integrata nel circuito federale <strong>FITRI</strong> (Federazione Italiana Triathlon) in collaborazione con World Triathlon.</li>
+                        <li><strong>🚀 Novità Virtus Groane 2027:</strong> A fronte delle novità per la pratica dell'Hyrox a partire dal 2027, anche <strong>Virtus Groane ASD</strong> (società ufficialmente affiliata FITRI) offrirà nuove opportunità dedicate sul territorio di Senago, Solaro e Limbiate nel Parco delle Groane.</li>
+                        <li><strong>👤 Referente Tecnico:</strong> <strong>Marco Locatelli</strong>, referente e allenatore Triathlon (settore FITRI) — contattabile direttamente <a href="https://wa.me/393487952115?text=Ciao%20Marco,%20vorrei%20informazioni%20sulle%20opportunit%C3%A0%20Virtus%20Groane%20per%20Hybrid%20Racing%20(Hyrox)%20dal%202027" target="_blank" rel="noopener noreferrer" style="color: var(--color-green-light); text-decoration: underline;">su WhatsApp</a>.</li>
+                    </ul>
+                </div>
+
+                <h3>Cos'è l'Hybrid Racing (Hyrox)?</h3>
+                <p>
+                    <strong>Hyrox</strong> è una delle competizioni di <strong>fitness ibrido</strong> (<em>hybrid fitness racing</em>) in più rapida crescita a livello internazionale. Nata nel 2017, unisce due grandi anime dello sport: la <strong>corsa di resistenza</strong> e la <strong>forza funzionale</strong>.
+                </p>
+                <p>
+                    Il suo punto di forza è un <strong>format completamente standardizzato e inclusivo</strong>: distanze, sequenza e carichi sono identici in ogni parte del mondo, rendendo la sfida accessibile sia agli atleti esperti sia agli appassionati di corsa e fitness che vogliono mettersi alla prova insieme ad altri.
+                </p>
+
+                <div class="categories-pills">
+                    <span class="category-pill"><strong>Open:</strong> Individuale, carichi standard</span>
+                    <span class="category-pill"><strong>Pro:</strong> Individuale, carichi avanzati</span>
+                    <span class="category-pill"><strong>Doubles:</strong> In coppia, dividendosi le stazioni</span>
+                    <span class="category-pill"><strong>Relay:</strong> Staffetta a squadre da 4</span>
+                </div>
+
+                <p>La gara alterna <strong>8 frazioni da 1 km di corsa</strong> a <strong>8 stazioni di esercizi funzionali</strong>, sempre nello stesso ordine:</p>
+
+                <div class="stations-grid">
+                    <div class="station-card">
+                        <div class="station-num">Stazione 1 • dopo 1 km</div>
+                        <div class="station-title">SkiErg (1.000 m)</div>
+                        <p class="station-desc">1 km al simulatore di sci nordico per dorsali, braccia e core.</p>
+                    </div>
+                    <div class="station-card">
+                        <div class="station-num">Stazione 2 • dopo 1 km</div>
+                        <div class="station-title">Sled Push (50 m)</div>
+                        <p class="station-desc">Spinta di una slitta zavorrata su corsia in erba sintetica.</p>
+                    </div>
+                    <div class="station-card">
+                        <div class="station-num">Stazione 3 • dopo 1 km</div>
+                        <div class="station-title">Sled Pull (50 m)</div>
+                        <p class="station-desc">Trazione della slitta verso di sé con l'uso della corda.</p>
+                    </div>
+                    <div class="station-card">
+                        <div class="station-num">Stazione 4 • dopo 1 km</div>
+                        <div class="station-title">Burpee Broad Jump (80 m)</div>
+                        <p class="station-desc">Sequenza continua di burpee seguiti da salti in lungo in avanti.</p>
+                    </div>
+                    <div class="station-card">
+                        <div class="station-num">Stazione 5 • dopo 1 km</div>
+                        <div class="station-title">Rowing (1.000 m)</div>
+                        <p class="station-desc">1 km di voga sul vogatore per resistenza aerobica e spinta gambe.</p>
+                    </div>
+                    <div class="station-card">
+                        <div class="station-num">Stazione 6 • dopo 1 km</div>
+                        <div class="station-title">Farmer's Carry (200 m)</div>
+                        <p class="station-desc">Trasporto di due kettlebell zavorrati lungo il percorso.</p>
+                    </div>
+                    <div class="station-card">
+                        <div class="station-num">Stazione 7 • dopo 1 km</div>
+                        <div class="station-title">Sandbag Lunges (100 m)</div>
+                        <p class="station-desc">Affondi in movimento portando un sacco di sabbia sulle spalle.</p>
+                    </div>
+                    <div class="station-card">
+                        <div class="station-num">Stazione 8 • dopo 1 km</div>
+                        <div class="station-title">Wall Balls (100 rip.)</div>
+                        <p class="station-desc">Squat profondi e lanci della palla medica al bersaglio fino al traguardo.</p>
+                    </div>
+                </div>
+
+                <h3>Le Novità 2027 e il Legame con FITRI</h3>
+                <p>
+                    A partire dal <strong>2027</strong> il panorama italiano dell'<strong>Hybrid Racing (Hyrox)</strong> entra in una nuova fase storica con il riconoscimento ufficiale della disciplina da parte della <strong>FITRI (Federazione Italiana Triathlon)</strong> e l'accordo internazionale con World Triathlon. Dalla primavera 2027 le tappe ufficiali italiane prevedono l'ingresso nel sistema sportivo federale, con <strong>tesseramento FITRI</strong> e relativa tutela sanitaria sportiva.
+                </p>
+                <p>
+                    A fronte di queste novità per la pratica dell'Hyrox, <strong>a partire dal 2027 anche Virtus Groane ASD offrirà delle opportunità dedicate</strong>: essendo già ufficialmente affiliata alla <strong>FITRI</strong> per la sezione <a href="../info-iscrizioni/triathlon.html" style="color: var(--color-green-light); text-decoration: underline;">Triathlon</a>, la nostra società è pronta ad accompagnare gli appassionati di <strong>Senago, Solaro, Limbiate e del Parco delle Groane</strong> che desiderano avvicinarsi al mondo Hybrid Racing e prepararsi insieme al nostro gruppo.
+                </p>
+
+                <!-- CARD REFERENTE WHATSAPP: MARCO LOCATELLI -->
+                <div class="referente-card">
+                    <div class="referente-photo">
+                        <picture>
+                            <source srcset="../images/allenatori/marco-locatelli.webp" type="image/webp">
+                            <img src="../images/allenatori/marco-locatelli.jpg" alt="Marco Locatelli - Referente Triathlon e Hybrid Racing (Hyrox) Virtus Groane ASD" width="600" height="907" loading="lazy">
+                        </picture>
+                    </div>
+                    <div class="referente-body">
+                        <span style="display: inline-block; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--color-green-light); margin-bottom: 0.3rem;">Referente &amp; Allenatore Triathlon — Contatto Hyrox (FITRI)</span>
+                        <h3 style="margin: 0 0 0.6rem; color: var(--text-primary);">Vuoi informazioni sulle opportunità 2027?</h3>
+                        <p style="margin: 0 0 1.25rem; font-size: 0.96rem; color: var(--text-secondary);">
+                            Poiché l'<strong>Hybrid Racing (Hyrox)</strong> è legato alla federazione <strong>FITRI</strong>, il punto di riferimento in Virtus Groane è <strong>Marco Locatelli</strong>, referente e allenatore della nostra sezione Triathlon. Scrivigli direttamente su WhatsApp: ti fornirà tutte le informazioni aggiornate sulle novità e sulle opportunità previste per il 2027!
+                        </p>
+                        <a href="https://wa.me/393487952115?text=Ciao%20Marco,%20vorrei%20informazioni%20sulle%20opportunit%C3%A0%20Virtus%20Groane%20per%20Hybrid%20Racing%20(Hyrox)%20dal%202027" class="btn-whatsapp-referente" target="_blank" rel="noopener noreferrer" aria-label="Scrivi su WhatsApp a Marco Locatelli per informazioni su Hybrid Racing Hyrox">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397.01 12.008.01c3.202.001 6.212 1.246 8.477 3.513 2.262 2.268 3.507 5.28 3.505 8.484-.004 6.657-5.34 11.997-11.953 11.997-2.005-.001-3.973-.502-5.724-1.457L0 24zm6.25-3.858l.412.245c1.554.923 3.393 1.41 5.289 1.411 5.922 0 10.741-4.812 10.745-10.739.002-2.872-1.116-5.573-3.149-7.608C17.573 1.419 14.878.3 12.01.3 6.086.3 1.267 5.111 1.263 11.039c-.001 1.986.518 3.926 1.503 5.64l.269.467-1.002 3.659 3.774-.989zm11.238-7.79c-.31-.155-1.832-.903-2.112-1.004-.28-.101-.483-.153-.687.153-.203.305-.788 1.004-.966 1.207-.178.203-.355.228-.665.074-1.636-.818-2.695-1.442-3.772-3.287-.285-.488.285-.453.818-1.517.089-.178.045-.33-.022-.483-.067-.152-.574-1.385-.787-1.894-.207-.498-.418-.43-.574-.438-.148-.008-.317-.008-.487-.008-.17 0-.446.064-.68.315-.233.251-.892.871-.892 2.122 0 1.25.909 2.457 1.036 2.628.127.172 1.79 2.732 4.336 3.829.605.261 1.077.417 1.445.534.609.193 1.164.166 1.603.1.489-.073 1.832-.749 2.088-1.474.255-.724.255-1.346.178-1.473-.076-.127-.275-.203-.585-.358z"/></svg>
+                            <span>Scrivi su WhatsApp a Marco Locatelli</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- TABELLA SINOTTICA HYBRID RACING (HYROX) -->
+                <h3 style="margin-top: 2.5rem; color: var(--color-blue-light);">Scheda Riassuntiva Hybrid Racing (Hyrox)</h3>
+                <div class="table-responsive">
+                    <table class="table-two-tier">
+                        <thead>
+                            <tr>
+                                <th>Disciplina</th>
+                                <th>Federazione di Riferimento</th>
+                                <th>Attivazione &amp; Territorio</th>
+                                <th></th>
+                            </tr>
+                            <tr class="sub-header">
+                                <th></th>
+                                <th>Format Gara</th>
+                                <th>Referente Tecnico</th>
+                                <th>Richiesta Info</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="main-row">
+                                <td>Hybrid Racing (Hyrox)</td>
+                                <td>FITRI (Federazione Italiana Triathlon)</td>
+                                <td>🚀 Opportunità dal 2027 (Senago / Solaro / Limbiate)</td>
+                                <td></td>
+                            </tr>
+                            <tr class="details-row">
+                                <td></td>
+                                <td>8 × 1 km corsa + 8 stazioni funzionali</td>
+                                <td>Marco Locatelli (Allenatore Triathlon)</td>
+                                <td><a href="https://wa.me/393487952115?text=Ciao%20Marco,%20vorrei%20informazioni%20sulle%20opportunit%C3%A0%20Virtus%20Groane%20per%20Hybrid%20Racing%20(Hyrox)%20dal%202027" target="_blank" rel="noopener noreferrer">WhatsApp Marco &rarr;</a></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <h3 style="color: white; letter-spacing: 0.05em;"><a href="../virtus.html">VIRTUS GROANE</a></h3>
+                    <p>Associazione Sportiva Dilettantistica affiliata FIDAL, FITRI e AICS. Promuoviamo lo sport giovanile, amatoriale ed agonistico a nord-ovest di Milano, nel territorio del Parco delle Groane (Senago, Solaro e Limbiate).</p>
+                </div>
+                <div>
+                    <h4 class="footer-title">Collegamenti Veloci</h4>
+                    <ul class="footer-links">
+                        <li><a href="../info-iscrizioni.html">Iscrizioni</a></li>
+                        <li><a href="../abbigliamento.html">Abbigliamento</a></li>
+                        <li><a href="../societa-ed-eventi.html">Eventi</a></li>
+                        <li><a href="../area-riservata.html">Area Riservata</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="footer-title footer-placeholder" style="visibility: hidden;">&nbsp;</h4>
+                    <ul class="footer-links">
+                        <li><a href="../sostieni-virtus/5x1000.html">5x1000</a></li>
+                        <li><a href="../virtus/associarsi.html">Diventa Socio Sostenitore</a></li>
+                        <li><a href="../sostieni-virtus.html">Diventa Sponsor</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 Virtus Groane ASD. Tutti i diritti riservati. CF e P.IVA: 04577740964 &bull; <a href="../privacy-policy.html" style="color: var(--text-muted); text-decoration: underline;">Privacy &amp; Cookie Policy</a> &bull; <span style="color: var(--color-green-light); font-weight: 500;">🔒 Privacy-First (zero cookie di profilazione)</span></p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Pulsante Flottante WhatsApp (Referente Hyrox / FITRI: Marco Locatelli) -->
+    <a href="https://wa.me/393487952115?text=Ciao%20Marco,%20vorrei%20informazioni%20su%20Hybrid%20Racing%20(Hyrox)%20con%20Virtus%20Groane" class="whatsapp-float" target="_blank" rel="noopener noreferrer" aria-label="Contatta Marco Locatelli su WhatsApp per Hybrid Racing (Hyrox)">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397.01 12.008.01c3.202.001 6.212 1.246 8.477 3.513 2.262 2.268 3.507 5.28 3.505 8.484-.004 6.657-5.34 11.997-11.953 11.997-2.005-.001-3.973-.502-5.724-1.457L0 24zm6.25-3.858l.412.245c1.554.923 3.393 1.41 5.289 1.411 5.922 0 10.741-4.812 10.745-10.739.002-2.872-1.116-5.573-3.149-7.608C17.573 1.419 14.878.3 12.01.3 6.086.3 1.267 5.111 1.263 11.039c-.001 1.986.518 3.926 1.503 5.64l.269.467-1.002 3.659 3.774-.989zm11.238-7.79c-.31-.155-1.832-.903-2.112-1.004-.28-.101-.483-.153-.687.153-.203.305-.788 1.004-.966 1.207-.178.203-.355.228-.665.074-1.636-.818-2.695-1.442-3.772-3.287-.285-.488.285-.453.818-1.517.089-.178.045-.33-.022-.483-.067-.152-.574-1.385-.787-1.894-.207-.498-.418-.43-.574-.438-.148-.008-.317-.008-.487-.008-.17 0-.446.064-.68.315-.233.251-.892.871-.892 2.122 0 1.25.909 2.457 1.036 2.628.127.172 1.79 2.732 4.336 3.829.605.261 1.077.417 1.445.534.609.193 1.164.166 1.603.1.489-.073 1.832-.749 2.088-1.474.255-.724.255-1.346.178-1.473-.076-.127-.275-.203-.585-.358z"/></svg>
+        <span>WhatsApp Marco</span>
+    </a>
+</body>
+</html>
