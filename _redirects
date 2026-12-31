@@ -61,7 +61,9 @@
 /campagne/5x1000                 /sostieni-virtus/5x1000                 301
 /campagne/tutti-in-campo         /sostieni-virtus/tutti-in-campo         301
 
-# Vecchi allegati PDF ospitati su CDN Wix
-/_files/ugd/ba3d46_e9ef617f646a435b846f54f0b764484c.pdf /docs/modello-mog-virtus-groane.pdf 301
-/_files/ugd/ba3d46_8afab060ae194c6c802060eba346249c.pdf /docs/codice-di-condotta-virtus-groane.pdf 301
+# Vecchi allegati PDF ospitati su CDN Wix e redirect versioni precedenti
+/_files/ugd/ba3d46_e9ef617f646a435b846f54f0b764484c.pdf /docs/modello-mog-virtus-groane-2027.pdf 301
+/_files/ugd/ba3d46_8afab060ae194c6c802060eba346249c.pdf /docs/codice-di-condotta-virtus-groane-2027.pdf 301
+/docs/modello-mog-virtus-groane.pdf /docs/modello-mog-virtus-groane-2027.pdf 302
+/docs/codice-di-condotta-virtus-groane.pdf /docs/codice-di-condotta-virtus-groane-2027.pdf 302
 /_files/ugd/*                    /docs/info-corsi-virtus-groane-2026-09-07-2310.pdf 301

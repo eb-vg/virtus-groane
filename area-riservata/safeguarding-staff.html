@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Safeguarding Staff - Area Riservata - Virtus Groane ASD</title>
+    <meta name="description" content="Materiali operativi Safeguarding riservati a dirigenti, allenatori e collaboratori di Virtus Groane ASD.">
+    <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+
+    <!-- Google Identity Services (GIS) -->
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+
+    <!-- Fonts & Stile Ufficiale Virtus Groane -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,600;1,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../style.css?v=1.3">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" sizes="192x192" href="../favicon.png">
+    <link rel="shortcut icon" href="../favicon.ico">
+
+    <style>
+        .auth-card {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 3rem 2rem;
+            max-width: 520px;
+            margin: 1.5rem auto 3rem;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+        }
+
+        .auth-badge {
+            display: inline-block;
+            background: rgba(43, 122, 210, 0.15);
+            color: #4da3ff;
+            border: 1px solid rgba(43, 122, 210, 0.35);
+            padding: 0.35rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            margin-bottom: 1.2rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .user-panel-bar {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.2rem 1.6rem;
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-avatar {
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            border: 2px solid var(--color-green);
+            object-fit: cover;
+            background: var(--bg-tertiary);
+        }
+
+        .user-details h3 {
+            margin: 0;
+            font-size: 1.15rem;
+            color: white;
+            text-transform: none;
+            letter-spacing: normal;
+        }
+
+        .user-details p {
+            margin: 0;
+            font-size: 0.88rem;
+            color: var(--color-green-light);
+        }
+
+        .staff-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.25rem;
+            margin-top: 1.25rem;
+        }
+
+        .staff-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 1.4rem;
+        }
+
+        .staff-card h3 {
+            margin: 0 0 0.5rem 0;
+            font-size: 1.15rem;
+            color: var(--color-green-light);
+        }
+
+        .staff-card p {
+            margin: 0;
+            color: var(--text-secondary);
+            font-size: 0.93rem;
+            line-height: 1.55;
+        }
+
+        .pill-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1.25rem;
+            background: var(--bg-secondary);
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+
+        .pill-table th,
+        .pill-table td {
+            padding: 0.95rem 1.1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.92rem;
+            vertical-align: top;
+        }
+
+        .pill-table th {
+            background: var(--bg-tertiary);
+            color: white;
+            font-family: var(--font-title);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            font-size: 0.95rem;
+        }
+
+        .pill-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .badge-role {
+            display: inline-block;
+            padding: 0.2rem 0.55rem;
+            border-radius: 4px;
+            font-size: 0.76rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+    </style>
+</head>
+<body>
+    <!-- Accessibilità: Skip Link -->
+    <a href="#main-content" class="skip-link" style="position: absolute; top: -9999px; left: -9999px;">Salta al contenuto principale</a>
+
+    <!-- HEADER / NAVIGATION -->
+    <header>
+        <div class="container nav-container">
+            <a href="../index.html" class="logo-link">
+                <img src="../logo.webp" alt="Virtus Groane ASD" class="logo-img"
+                    onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
+                <div class="logo-placeholder" style="display:none;">VG</div>
+            </a>
+
+            <input type="checkbox" id="menu-toggle" class="menu-checkbox" aria-label="Menu di navigazione">
+            <label for="menu-toggle" class="menu-toggle-label" aria-label="Apri o chiudi il menu di navigazione" role="button" tabindex="0">
+                <span></span>
+                <span></span>
+                <span></span>
+            </label>
+
+            <nav class="nav-menu">
+                <ul class="nav-list">
+                    <li class="nav-item">
+                        <a href="../virtus.html" class="nav-dropdown-trigger">Chi Siamo</a>
+                        <ul class="dropdown-menu">
+                            <li><a href="../virtus/organigramma.html">Organigramma</a></li>
+                            <li><a href="../virtus/allenatori.html">Allenatori</a></li>
+                            <li><a href="../virtus/safeguarding.html">Safeguarding</a></li>
+                            <li><a href="../virtus/tesseramento.html">Tesseramento</a></li>
+                            <li><a href="../virtus/statuto-sociale.html">Statuto Sociale</a></li>
+                            <li><a href="../virtus/associarsi.html">Associarsi</a></li>
+                            <li><a href="../virtus/regolamenti.html">Regolamenti</a></li>
+                            <li><a href="../virtus/collaborazioni.html">Collaborazioni</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item">
+                        <a href="../info-iscrizioni.html" class="nav-dropdown-trigger">Info-Iscrizioni</a>
+                        <ul class="dropdown-menu">
+                            <li><a href="../info-iscrizioni/atletica-leggera.html">Atletica Leggera</a></li>
+                            <li><a href="../info-iscrizioni/triathlon.html">Triathlon</a></li>
+                            <li><a href="../info-iscrizioni/running-school.html">Running School</a></li>
+                            <li><a href="../info-iscrizioni/mamme-che-sport.html">Mamme che Sport!</a></li>
+                            <li><a href="../info-iscrizioni/nordic-walking.html">Nordic Walking</a></li>
+                            <li><a href="../info-iscrizioni/hyrox.html">Hybrid Racing (Hyrox)</a></li>
+                            <li><a href="../info-iscrizioni/visita-medica.html">Visita Medica</a></li>
+                            <li><a href="../info-iscrizioni/convenzioni.html">Convenzioni</a></li>
+                            <li><a href="../info-iscrizioni/golee.html">Golee</a></li>
+                            <li><a href="../info-iscrizioni/dove-ci-alleniamo.html">Dove ci Alleniamo</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item">
+                        <a href="../abbigliamento.html" class="nav-dropdown-trigger">Abbigliamento</a>
+                        <ul class="dropdown-menu">
+                            <li><a href="../abbigliamento/catalogo.html">Catalogo</a></li>
+                            <li><a href="../abbigliamento/ordini.html">Ordini</a></li>
+                            <li><a href="../abbigliamento/fornitori.html">Fornitori</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item">
+                        <a href="../societa-ed-eventi.html" class="nav-dropdown-trigger">Società ed Eventi</a>
+                        <ul class="dropdown-menu">
+                            <li><a href="../societa-ed-eventi/pizza-di-natale-2026.html" style="color: var(--color-green-light);">🎄 Pizza Natale 26</a></li>
+                            <li><a href="../societa-ed-eventi/10k-delle-groane.html">10K delle Groane</a></li>
+                            <li><a href="../societa-ed-eventi/record-societari.html">Record Societari</a></li>
+                            <li><a href="../societa-ed-eventi/gara-sociale.html">Gara Sociale</a></li>
+                            <li><a href="../societa-ed-eventi/24x1-ora.html">24x1 Ora</a></li>
+                            <li><a href="../societa-ed-eventi/estate-correndo.html">E...state Correndo</a></li>
+                            <li><a href="../societa-ed-eventi/fametta-run.html">Fametta Run</a></li>
+                            <li><a href="../societa-ed-eventi/prova-l-atletica.html">Prova l'Atletica</a></li>
+                            <li><a href="../societa-ed-eventi/dicono-di-noi.html">Dicono di Noi</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item">
+                        <a href="../sostieni-virtus.html" class="nav-dropdown-trigger">Sostieni Virtus</a>
+                        <ul class="dropdown-menu">
+                            <li><a href="../sostieni-virtus/donazioni.html">Donazioni</a></li>
+                            <li><a href="../sostieni-virtus/giocoatletica-2025.html">GiocoAtletica 2025</a></li>
+                            <li><a href="../sostieni-virtus/estate-correndo-2026.html">Sponsor E...state Correndo 2026</a></li>
+                            <li><a href="../sostieni-virtus/5x1000.html">5x1000</a></li>
+                            <li><a href="../sostieni-virtus/tutti-in-campo.html">Tutti in Campo</a></li>
+                            <li><a href="../sostieni-virtus/amici-dello-sport.html">Amici dello Sport</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item">
+                        <a href="../contatti.html">Contatti</a>
+                    </li>
+                    <li class="nav-item nav-item-lang">
+                        <a href="../english.html"><img src="../uk-flag.png" alt="English" style="width: 24px; height: auto; vertical-align: middle;"></a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- PAGE HERO -->
+    <section id="main-content" class="page-hero">
+        <div class="container">
+            <h1><a href="../area-riservata.html" class="parent-link">Area Riservata</a> <span class="parent-separator">/</span> Safeguarding Staff</h1>
+            <p style="color: var(--text-secondary); margin-top: 0.5rem;">Vademecum operativo, pillole formative mensili e risorse per dirigenti, allenatori e collaboratori</p>
+        </div>
+    </section>
+
+    <!-- CONTENUTO PRINCIPALE -->
+    <section class="internal-layout" style="padding: 2.5rem 0 5rem;">
+        <div class="container">
+
+            <!-- STATO 1: NON AUTENTICATO -->
+            <div id="login-container">
+                <div class="auth-card">
+                    <div class="auth-badge">🔒 Area Riservata Staff</div>
+                    <h2 style="font-size: 1.8rem; margin-bottom: 0.8rem;">Safeguarding — Dirigenti &amp; Tecnici</h2>
+                    <p style="font-size: 0.95rem; color: var(--text-secondary); margin-bottom: 2rem;">
+                        Accedi con il tuo account istituzionale <strong>@virtusgroane.com</strong> per consultare il vademecum operativo e le pillole formative interne.
+                    </p>
+
+                    <div id="login-error-alert" style="display:none; background: rgba(239, 68, 68, 0.15); border: 1px solid #ef4444; color: #fca5a5; padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem; text-align: left;">
+                        <strong>❌ Accesso Negato:</strong>
+                        <div id="login-error-message" style="margin-top: 0.3rem; font-size: 0.88rem;"></div>
+                    </div>
+
+                    <div style="display: flex; justify-content: center; margin-bottom: 1.5rem;">
+                        <div id="g_id_onload"
+                             data-client_id="430736319015-ogb4t5t2tkn4r5nn3mgnn7pelbqmgiea.apps.googleusercontent.com"
+                             data-context="signin"
+                             data-ux_mode="popup"
+                             data-callback="handleCredentialResponse"
+                             data-auto_prompt="false">
+                        </div>
+                        <div id="g_id_signin_button" class="g_id_signin"
+                             data-type="standard"
+                             data-shape="rectangular"
+                             data-theme="outline"
+                             data-text="signin_with"
+                             data-size="large"
+                             data-logo_alignment="left">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STATO 2: AUTENTICATO -->
+            <div id="dashboard-container" style="display: none;">
+
+                <!-- Barra Utente -->
+                <div class="user-panel-bar">
+                    <div class="user-info">
+                        <img id="user-avatar-img" class="user-avatar" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%232ecc71'%3E%3Cpath d='M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z'/%3E%3C/svg%3E" alt="Avatar">
+                        <div class="user-details">
+                            <h3 id="user-display-name">Nome Utente</h3>
+                            <p id="user-display-email">email@virtusgroane.com</p>
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+                        <a href="../area-riservata.html" class="btn btn-secondary" style="padding: 0.5rem 1rem; font-size: 0.85rem;">← Torna all'Hub Area Riservata</a>
+                        <button type="button" id="btn-logout" class="btn btn-secondary" style="padding: 0.5rem 1rem; font-size: 0.85rem;">Esci</button>
+                    </div>
+                </div>
+
+                <!-- 1. VADEMECUM OPERATIVO RAPIDO -->
+                <h2>🛡️ Vademecum Operativo Rapido (Dirigenti e Tecnici)</h2>
+                <p style="color: var(--text-secondary); margin-bottom: 0.5rem;">
+                    Sei regole concrete da tenere sempre a mente su pista, impianti (Solaro, Limbiate, futura Senago) e trasferte. Queste regole tutelano gli atleti e <strong>tutelano prima di tutto anche te</strong> da fraintendimenti.
+                </p>
+
+                <div class="staff-grid">
+                    <div class="staff-card">
+                        <h3>1. Spogliatoi e docce</h3>
+                        <p>Accesso riservato agli atleti Virtus Groane. Esterni e genitori non entrano salvo tua autorizzazione e <strong>solo per assistere minori sotto i 6 anni o con disabilit&agrave;</strong>. Non restare mai da solo in spogliatoio con un minore.</p>
+                    </div>
+                    <div class="staff-card">
+                        <h3>2. Infermeria e primo soccorso</h3>
+                        <p>In caso di infortunio o malore, chiama subito i soccorsi se necessario. L'accesso &egrave; consentito solo al medico o a un tecnico formato al primo soccorso: <strong>porta sempre aperta</strong> e, se possibile, <strong>almeno una terza persona presente</strong>.</p>
+                    </div>
+                    <div class="staff-card">
+                        <h3>3. Ritiro minori a fine allenamento</h3>
+                        <p>Sorveglia i ragazzi fino al termine dell'attivit&agrave;. I minorenni vanno consegnati a un genitore o a una persona autorizzata, salvo <strong>delega scritta</strong> all'uscita autonoma depositata in Segreteria.</p>
+                    </div>
+                    <div class="staff-card">
+                        <h3>4. Trasferte e pernottamenti</h3>
+                        <p>Condividi in anticipo con i genitori orari e logistica. In caso di pernottamento, gli atleti dormono sempre in <strong>camere separate</strong> da tecnici, dirigenti e accompagnatori (salvo stretta parentela).</p>
+                    </div>
+                    <div class="staff-card">
+                        <h3>5. Foto, WhatsApp e social</h3>
+                        <p>Scatta e pubblica foto/video di minori <strong>solo se c'&egrave; liberatoria scritta</strong>. Usa gruppi ufficiali (o includi i genitori) ed evita chat private inappropriate con minori o commenti personali sui social.</p>
+                    </div>
+                    <div class="staff-card">
+                        <h3>6. Se noti un problema: niente "fai-da-te"</h3>
+                        <p><strong>Non avviare indagini autonome</strong> e non diffondere voci. Ascolta con calma, annota solo fatti oggettivi (chi, cosa, quando, dove, eventuali testimoni) e segnala subito in riservatezza a <a href="mailto:safeguarding@virtusgroane.com" style="color: var(--color-blue-light); text-decoration: underline;">safeguarding@virtusgroane.com</a> o al <a href="tel:+393332183357" style="color: var(--color-green-light);">+39 333 218 33 57</a>.</p>
+                    </div>
+                </div>
+
+                <!-- 2. FORMAZIONE A PILLOLE MENSILI -->
+                <h2 style="margin-top: 3rem;">⏱️ Formazione a Pillole Mensili (3–5 minuti)</h2>
+                <p style="color: var(--text-secondary);">
+                    Percorso agile fino alla scadenza del mandato (<strong>maggio 2029</strong>), calibrato sui diversi ruoli. Ogni pillola sar&agrave; composta da una <strong>scheda rapida mobile-friendly</strong> e da un <strong>micro-questionario Google Form da 2–3 domande</strong> (risposte tracciate automaticamente su Google Drive).
+                </p>
+
+                <div style="overflow-x: auto;">
+                    <table class="pill-table">
+                        <thead>
+                            <tr>
+                                <th>Ruolo destinatario</th>
+                                <th>Dove si trova</th>
+                                <th>Temi chiave &amp; verifica Codice di Condotta</th>
+                                <th>Stato</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><span class="badge-role" style="background: rgba(46, 204, 113, 0.15); color: #2ecc71; border: 1px solid rgba(46, 204, 113, 0.35);">Tecnici / Allenatori</span></td>
+                                <td>Qui in Area Riservata</td>
+                                <td>Confini fisici, spogliatoi, infermeria, fine allenamento, trasferte, chat/foto, linguaggio educativo, disturbi alimentari, inclusivit&agrave; e verifica pratica Codice di Condotta.</td>
+                                <td style="color: var(--color-green-light);">Prime 3 pillole pronte sotto (Q1 2027)</td>
+                            </tr>
+                            <tr>
+                                <td><span class="badge-role" style="background: rgba(43, 122, 210, 0.15); color: #4da3ff; border: 1px solid rgba(43, 122, 210, 0.35);">Dirigenti</span></td>
+                                <td>Qui in Area Riservata</td>
+                                <td>Governance, obblighi multi-ente (FIDAL/FITRI/AICS/MSPI + FIASP), casellari, Registro Volontari, inclusione, non interferenza nelle segnalazioni e verifica Codice di Condotta.</td>
+                                <td style="color: var(--color-green-light);">Pillole 1 e 3 pronte sotto</td>
+                            </tr>
+                            <tr>
+                                <td><span class="badge-role" style="background: rgba(255, 209, 0, 0.15); color: #ffd100; border: 1px solid rgba(255, 209, 0, 0.35);">Responsabile / Sostituto</span></td>
+                                <td>Qui in Area Riservata</td>
+                                <td>Terziet&agrave; verbale, assenza di indagini autonome, gestione riservata e inoltro ai Safeguarding Office, report annuale FIDAL (31/12) e affiancamento passaggio di consegne.</td>
+                                <td style="color: var(--color-green-light);">Pillola S1 pronta sotto</td>
+                            </tr>
+                            <tr>
+                                <td><span class="badge-role" style="background: rgba(255, 255, 255, 0.08); color: #e2e8f0; border: 1px solid var(--border-color);">Tesserati / Famiglie &amp; Atleti</span></td>
+                                <td>Pubbliche su <a href="../virtus/safeguarding.html" style="color: var(--color-blue-light); text-decoration: underline;">virtus/safeguarding.html</a></td>
+                                <td>Diritti, regole di campo e spogliatoi, patto educativo genitori, stop a bullismo/cyberbullismo e come chiedere aiuto.</td>
+                                <td style="color: var(--color-green-light);">Pillole A1 e F1 pubblicate in locale</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3 style="margin: 2rem 0 0.8rem; color: white;">Schede-pillola pronte — Q1 2027 (da collegare ai Google Form)</h3>
+                <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                    <details style="background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 10px; padding: 1rem 1.25rem;">
+                        <summary style="cursor: pointer; font-weight: 700; color: var(--color-green-light);">
+                            Pillola 1 (Gennaio 2027 &bull; Tecnici e Dirigenti) — Perch&eacute; il Safeguarding tutela anche gli allenatori
+                        </summary>
+                        <div style="margin-top: 0.8rem; color: var(--text-secondary); font-size: 0.93rem; line-height: 1.6;">
+                            <p>Regole chiare su spazi, chat, contatto fisico e segnalazioni sono uno <strong style="color: white;">scudo anche per chi allena</strong>: riducono fraintendimenti o accuse infondate, evitano di lasciar soli i tecnici davanti a situazioni delicate e chiariscono le aspettative alle famiglie.</p>
+                            <p>Regola d'oro del Codice di Condotta 2027: <strong style="color: white;">salute, dignit&agrave; e serenit&agrave; dell'atleta vengono sempre prima di tempi o medaglie.</strong></p>
+                            <ul style="margin: 0.4rem 0 0.6rem 1.2rem;">
+                                <li><em>Domanda 1:</em> Scopo principale per un allenatore? &rarr; Proteggere atleti e tutelare lo staff da fraintendimenti.</li>
+                                <li><em>Domanda 2:</em> Cosa prevale sempre? &rarr; Salute, dignit&agrave; e benessere psico-fisico dell'atleta.</li>
+                                <li><em>Domanda 3:</em> Se hai un dubbio su un comportamento delicato? &rarr; Parlare subito in riservatezza al Responsabile Safeguarding senza indagini autonome.</li>
+                            </ul>
+                            <p style="margin: 0; font-size: 0.86rem; color: #ffd100;"><em>[Spazio link Google Form Pillola 1 — da collegare al foglio Registro Pillole Formative 2027-2029 su Drive]</em></p>
+                        </div>
+                    </details>
+
+                    <details style="background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 10px; padding: 1rem 1.25rem;">
+                        <summary style="cursor: pointer; font-weight: 700; color: var(--color-green-light);">
+                            Pillola 2 (Febbraio 2027 &bull; Tecnici) — Confini sani e contatto fisico in allenamento
+                        </summary>
+                        <div style="margin-top: 0.8rem; color: var(--text-secondary); font-size: 0.93rem; line-height: 1.6;">
+                            <p>Per correzioni tecniche o assistenza fisica segui sempre tre criteri: <strong style="color: white;">1) Necessit&agrave; tecnica</strong> (prima spiega a voce o mostra); <strong style="color: white;">2) Trasparenza</strong> (sempre in campo aperto davanti al gruppo); <strong style="color: white;">3) Rispetto e consenso</strong> (chiedi permesso e fermati subito se noti disagio). Vietati spintoni, punizioni fisiche e battute o contatti ambigui anche &ldquo;per scherzo&rdquo;.</p>
+                            <ul style="margin: 0.4rem 0 0.6rem 1.2rem;">
+                                <li><em>Domanda 1:</em> Prima di correggere fisicamente una postura? &rarr; Provare a voce/esempio; se serve, chiedere permesso alla vista del gruppo.</li>
+                                <li><em>Domanda 2:</em> Battute fisiche o contatti &ldquo;per gioco&rdquo;? &rarr; Sempre vietati dal Codice di Condotta.</li>
+                                <li><em>Domanda 3:</em> Se l'atleta mostra disagio? &rarr; Fermarsi subito, cambiare approccio e confrontarsi col Responsabile.</li>
+                            </ul>
+                            <p style="margin: 0; font-size: 0.86rem; color: #ffd100;"><em>[Spazio link Google Form Pillola 2 — da collegare al foglio Registro Pillole Formative 2027-2029 su Drive]</em></p>
+                        </div>
+                    </details>
+
+                    <details style="background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 10px; padding: 1rem 1.25rem;">
+                        <summary style="cursor: pointer; font-weight: 700; color: var(--color-green-light);">
+                            Pillola 3 (Marzo 2027 &bull; Tecnici e Dirigenti) — Spogliatoi, docce e gestione degli spazi
+                        </summary>
+                        <div style="margin-top: 0.8rem; color: var(--text-secondary); font-size: 0.93rem; line-height: 1.6;">
+                            <p>Durante allenamenti e prove entrano solo gli atleti Virtus Groane. Genitori/esterni solo su autorizzazione e <strong style="color: white;">unicamente per assistere minori sotto i 6 anni o con disabilit&agrave;</strong>. Nessun adulto dello staff deve restare <strong style="color: white;">da solo</strong> con un minore in spogliatoio: chiamare sempre dalla porta aperta o con un altro adulto.</p>
+                            <p>A <strong style="color: white;">Limbiate</strong> (spazi condivisi), ricordare le regole a voce ai nuovi arrivati e rimandare al sito/email.</p>
+                            <ul style="margin: 0.4rem 0 0.6rem 1.2rem;">
+                                <li><em>Domanda 1:</em> Quando entra un genitore? &rarr; Solo su autorizzazione per minori &lt;6 anni o con disabilit&agrave;.</li>
+                                <li><em>Domanda 2:</em> Come chiamare un minore rimasto solo in spogliatoio? &rarr; Dalla porta aperta o con un altro adulto.</li>
+                                <li><em>Domanda 3:</em> Come coprire chi si allena a Limbiate? &rarr; Sito in evidenza + email/WhatsApp diretti.</li>
+                            </ul>
+                            <p style="margin: 0; font-size: 0.86rem; color: #ffd100;"><em>[Spazio link Google Form Pillola 3 — da collegare al foglio Registro Pillole Formative 2027-2029 su Drive]</em></p>
+                        </div>
+                    </details>
+
+                    <details style="background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 10px; padding: 1rem 1.25rem;">
+                        <summary style="cursor: pointer; font-weight: 700; color: #ffd100;">
+                            Pillola S1 (Q1 2027 &bull; Responsabile e Futuro Sostituto) — Presidio, terziet&agrave; verbale e 4 enti CONI
+                        </summary>
+                        <div style="margin-top: 0.8rem; color: var(--text-secondary); font-size: 0.93rem; line-height: 1.6;">
+                            <p>Il Responsabile societario <strong style="color: white;">non fa indagini investigative autonome</strong>, non applica da solo sanzioni e non comunica i dettagli riservati al Direttivo. Verbalizza con <strong style="color: white;">terziet&agrave; verbale</strong> (&ldquo;il segnalante riferisce che...&rdquo;) riportando tempi, luoghi, soggetti e testimoni, poi inoltra al canale competente (FIDAL + report 31/12, FITRI, AICS/AICSNetwork, MSPI MI100545) e alle Forze dell'Ordine per possibili reati.</p>
+                            <ul style="margin: 0.4rem 0 0.6rem 1.2rem;">
+                                <li><em>Domanda 1:</em> Cosa fare su segnalazione grave? &rarr; Ascolto neutro, verbale oggettivo e inoltro immediato all'ente federale/Forze dell'Ordine senza divulgare dettagli al Direttivo.</li>
+                                <li><em>Domanda 2:</em> Scadenza report annuale FIDAL? &rarr; 31 dicembre.</li>
+                                <li><em>Domanda 3:</em> Cos'&egrave; la terziet&agrave; verbale? &rarr; Riportare solo fatti attribuiti, senza opinioni personali.</li>
+                            </ul>
+                            <p style="margin: 0; font-size: 0.86rem; color: #ffd100;"><em>[Spazio link Google Form Pillola S1 — percorso affiancamento sostituto fino a maggio 2029]</em></p>
+                        </div>
+                    </details>
+                </div>
+
+                <!-- 3. DOCUMENTI E PORTALI FORMATIVI ESTERNI -->
+                <h2 style="margin-top: 3rem;">📚 Documenti e Portali Formativi Esterni</h2>
+                <div class="staff-grid">
+                    <div class="staff-card">
+                        <h3>Documenti Virtus Groane</h3>
+                        <p style="line-height: 1.8;">
+                            &bull; <a href="../virtus/safeguarding.html" style="color: var(--color-blue-light); text-decoration: underline;">Pagina pubblica Safeguarding</a><br>
+                            &bull; <a href="../docs/modello-mog-virtus-groane-2027.pdf" target="_blank" rel="noopener noreferrer" style="color: var(--color-blue-light); text-decoration: underline;">MOG/MOCAS 2027 (PDF)</a><br>
+                            &bull; <a href="../docs/codice-di-condotta-virtus-groane-2027.pdf" target="_blank" rel="noopener noreferrer" style="color: var(--color-blue-light); text-decoration: underline;">Codice di Condotta 2027 (PDF)</a><br>
+                            &bull; <a href="../docs/informativa-safeguarding-virtus-groane-2027.pdf" target="_blank" rel="noopener noreferrer" style="color: var(--color-blue-light); text-decoration: underline;">Informativa Tesseramento 2027 (PDF)</a>
+                        </p>
+                    </div>
+                    <div class="staff-card">
+                        <h3>Corsi CONI &amp; Enti Affilianti</h3>
+                        <p style="line-height: 1.8;">
+                            &bull; <a href="https://lombardia.coni.it/scuola-regionale-dello-sport.html" target="_blank" rel="noopener noreferrer" style="color: var(--color-green-light); text-decoration: underline;">SRdS CONI Lombardia — Calendario Corsi</a><br>
+                            &bull; <a href="https://formazione.aics.it" target="_blank" rel="noopener noreferrer" style="color: var(--color-green-light); text-decoration: underline;">AICS Formazione (webinar gratuiti)</a><br>
+                            &bull; <a href="https://www.fidal.it/" target="_blank" rel="noopener noreferrer" style="color: var(--color-green-light); text-decoration: underline;">FIDAL</a> &bull; <a href="https://www.fitri.it/" target="_blank" rel="noopener noreferrer" style="color: var(--color-green-light); text-decoration: underline;">FITRI</a> &bull; <a href="https://mspitalia.it/" target="_blank" rel="noopener noreferrer" style="color: var(--color-green-light); text-decoration: underline;">MSP Italia</a>
+                        </p>
+                    </div>
+                    <div class="staff-card">
+                        <h3>Toolkit &amp; Risorse Pratiche</h3>
+                        <p style="line-height: 1.8;">
+                            &bull; <a href="https://percorsiditutela.savethechildren.it/" target="_blank" rel="noopener noreferrer" style="color: var(--color-blue-light); text-decoration: underline;">Save the Children — Progetto STePS</a><br>
+                            &bull; <a href="https://www.sport.governo.it/" target="_blank" rel="noopener noreferrer" style="color: var(--color-blue-light); text-decoration: underline;">Dipartimento per lo Sport</a><br>
+                            &bull; Documenti operativi interni e bozze in <em>Google Drive → Direttivo/Safeguarding</em>
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="container footer-content">
+            <div class="footer-grid">
+                <div>
+                    <h3 class="footer-title">Virtus Groane ASD</h3>
+                    <p style="color: var(--text-secondary); margin-bottom: 1rem; font-size: 0.95rem;">
+                        Associazione Sportiva Dilettantistica fondata nel 1978. Atletica leggera, running e triathlon nel Parco delle Groane.
+                    </p>
+                    <p style="color: var(--text-muted); font-size: 0.85rem;">
+                        Affiliata FIDAL (MI062) &bull; FITRI &bull; AICS &bull; MSPI &bull; CONI (n. 36746)
+                    </p>
+                </div>
+                <div>
+                    <h4 class="footer-title">Link Rapidi</h4>
+                    <ul class="footer-links">
+                        <li><a href="../index.html">Home</a></li>
+                        <li><a href="../virtus/safeguarding.html">Safeguarding (Pubblica)</a></li>
+                        <li><a href="../area-riservata.html" style="color: var(--color-green-light);">Area Riservata</a></li>
+                        <li><a href="../contatti.html">Contatti</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="footer-title">Contatto Safeguarding</h4>
+                    <ul class="footer-links" style="color: var(--text-secondary);">
+                        <li>Responsabile: Emiliano Andrea Bina</li>
+                        <li>Email: safeguarding@virtusgroane.com</li>
+                        <li>Tel/WA: +39 333 218 33 57</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <p>&copy; 2026 Virtus Groane ASD. Tutti i diritti riservati. CF e P.IVA: 04577740964 &bull; <a href="../privacy-policy.html" style="color: var(--text-muted); text-decoration: underline;">Privacy &amp; Cookie Policy</a> &bull; <span style="color: var(--color-green-light); font-weight: 500;">🔒 Area Riservata Staff</span></p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- SCRIPT CLIENT LOGIC (stesso meccanismo di area-riservata.html) -->
+    <script>
+        if (window.location.hostname === 'virtusgroane.com') {
+            window.location.replace('https://www.virtusgroane.com' + window.location.pathname + window.location.search);
+        }
+
+        const DOMINIO_AUTORIZZATO = 'virtusgroane.com';
+
+        const loginContainer = document.getElementById('login-container');
+        const dashboardContainer = document.getElementById('dashboard-container');
+        const loginErrorAlert = document.getElementById('login-error-alert');
+        const loginErrorMessage = document.getElementById('login-error-message');
+        const userDisplayName = document.getElementById('user-display-name');
+        const userDisplayEmail = document.getElementById('user-display-email');
+        const userAvatarImg = document.getElementById('user-avatar-img');
+        const btnLogout = document.getElementById('btn-logout');
+
+        function parseJwt(token) {
+            try {
+                const base64Url = token.split('.')[1];
+                const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+                const jsonPayload = decodeURIComponent(atob(base64).split('').map(c => {
+                    return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+                }).join(''));
+                return JSON.parse(jsonPayload);
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function isValidStaffSession(user) {
+            if (!user || !user.email) return false;
+            const email = user.email.toLowerCase().trim();
+            if (!email.endsWith('@' + DOMINIO_AUTORIZZATO)) return false;
+
+            const now = Date.now();
+            if (user.sessionToken && user.sessionExp && (Number(user.sessionExp) * 1000) > now) return true;
+            if (user.vestiarioSessionToken && user.vestiarioSessionExp && (Number(user.vestiarioSessionExp) * 1000) > now) return true;
+
+            if (!user.idToken) return false;
+            const payload = parseJwt(user.idToken);
+            if (!payload || (payload.email || '').toLowerCase().trim() !== email) return false;
+            if (payload.email_verified === false || payload.email_verified === 'false') return false;
+            if (!payload.exp || (payload.exp * 1000) <= now) return false;
+            return true;
+        }
+
+        function escapeHtml(str) {
+            return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+        }
+
+        window.handleCredentialResponse = function(response) {
+            loginErrorAlert.style.display = 'none';
+            const data = parseJwt(response.credential);
+            if (!data || !data.email || data.email_verified === false) {
+                showLoginError("Impossibile verificare le credenziali fornite da Google.");
+                return;
+            }
+
+            const email = data.email.toLowerCase().trim();
+            if (email.endsWith('@' + DOMINIO_AUTORIZZATO)) {
+                loginSuccess({
+                    email: email,
+                    name: data.name || email,
+                    picture: data.picture || '',
+                    idToken: response.credential,
+                    exp: data.exp || 0
+                });
+            } else {
+                showLoginError(`L'account <strong>${escapeHtml(email)}</strong> non appartiene al dominio societario (@${DOMINIO_AUTORIZZATO}).`);
+            }
+        };
+
+        function showLoginError(msg) {
+            loginErrorMessage.innerHTML = msg;
+            loginErrorAlert.style.display = 'block';
+        }
+
+        function loginSuccess(user) {
+            let existing = {};
+            try {
+                const raw = sessionStorage.getItem('vg_staff_user') || localStorage.getItem('vg_staff_user');
+                if (raw) existing = JSON.parse(raw) || {};
+            } catch (e) {}
+            const merged = (existing.email && existing.email.toLowerCase() === user.email.toLowerCase())
+                ? { ...existing, ...user }
+                : user;
+            const serialized = JSON.stringify(merged);
+            sessionStorage.setItem('vg_staff_user', serialized);
+            localStorage.setItem('vg_staff_user', serialized);
+
+            userDisplayName.textContent = user.name;
+            userDisplayEmail.textContent = user.email;
+            if (user.picture) userAvatarImg.src = user.picture;
+
+            loginContainer.style.display = 'none';
+            dashboardContainer.style.display = 'block';
+        }
+
+        function logout() {
+            sessionStorage.removeItem('vg_staff_user');
+            localStorage.removeItem('vg_staff_user');
+            sessionStorage.removeItem('vg_christmas_orders');
+            localStorage.removeItem('vg_christmas_orders');
+            loginContainer.style.display = 'block';
+            dashboardContainer.style.display = 'none';
+        }
+
+        btnLogout.addEventListener('click', logout);
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const savedUser = sessionStorage.getItem('vg_staff_user') || localStorage.getItem('vg_staff_user');
+            if (savedUser) {
+                try {
+                    const user = JSON.parse(savedUser);
+                    if (isValidStaffSession(user)) {
+                        loginSuccess(user);
+                    } else {
+                        sessionStorage.removeItem('vg_staff_user');
+                        localStorage.removeItem('vg_staff_user');
+                    }
+                } catch (e) {
+                    sessionStorage.removeItem('vg_staff_user');
+                    localStorage.removeItem('vg_staff_user');
+                }
+            }
+        });
+    </script>
+</body>
+</html>
